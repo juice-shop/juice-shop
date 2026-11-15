@@ -1,0 +1,25 @@
+name: rgr
+
+services:
+  juice-shop:
+    build: .
+    env_file:
+      - .env
+    networks:
+      - isolated
+
+  proxy:
+    image: alpine/socat
+    command: tcp-listen:3000,fork,reuseaddr tcp-connect:juice-shop:3000
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - isolated
+      - edge
+    depends_on:
+      - juice-shop
+
+networks:
+  isolated:
+    internal: true
+  edge:
