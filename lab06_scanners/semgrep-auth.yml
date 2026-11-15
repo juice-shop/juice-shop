@@ -1,0 +1,38 @@
+# Локальні правила Semgrep під профіль «автентифікація» (варіант 19).
+# Запуск: semgrep --config semgrep-auth.yml routes/ lib/ models/
+rules:
+  - id: sqli-string-concatenation-login
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >
+      SQL-запит будується конкатенацією/інтерполяцією рядків із даними запиту.
+      Можлива SQL-ін'єкція (CWE-89). Використовуйте параметризовані запити.
+    metadata: { cwe: "CWE-89", owasp: "A03:2021-Injection" }
+    patterns:
+      - pattern: $MODELS.sequelize.query(`...${...}...`, ...)
+
+  - id: hardcoded-private-key
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >
+      Приватний ключ вшито безпосередньо в код (CWE-321). Будь-хто з доступом
+      до коду може підписувати власні токени. Зберігайте ключ поза кодом.
+    metadata: { cwe: "CWE-321" }
+    pattern-regex: "BEGIN (RSA )?PRIVATE KEY"
+
+  - id: weak-hash-md5
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >
+      Для хешування використовується MD5 (CWE-916). Для паролів застосовуйте
+      стійку функцію формування ключа із сіллю (bcrypt, scrypt, Argon2).
+    metadata: { cwe: "CWE-916" }
+    pattern: crypto.createHash("md5")
+
+  - id: jwt-decode-without-verify
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >
+      Дані токена беруться через decode() без перевірки підпису (CWE-347).
+    metadata: { cwe: "CWE-347" }
+    pattern: jws.decode(...)
