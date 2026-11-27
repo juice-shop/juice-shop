@@ -15,3 +15,5 @@ export function serveAngularClient () {
     }
   }
 }
+
+// Touched to exercise Devzy delta scan triggers (#1358). No behaviour change.
