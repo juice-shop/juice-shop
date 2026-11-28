@@ -50,7 +50,7 @@ SEMGREP_RULES = [
      'jws.decode() читає лише заголовок alg для відсіювання; payload береться з jwt.verify() у наступному рядку.'),
     (r'^jwt-decode-without-verify$', r'routes/verify\.ts', 'FP', 'AUTH', '—',
      'Код виявлення челенджів: після decode() викликається jwt.verify(); на автентифікацію не впливає.'),
-    (r'^remote-property-injection$', r'routes/currentUser\.ts', 'TP', 'AUTH', 'T03 (залишк.)',
+    (r'^remote-property-injection$', r'routes/currentUser\.ts', 'TP', 'AUTH', 'T16',
      'Поля відповіді whoami обираються параметром fields без білого списку: ?fields=password повертає хеш пароля (CWE-200). Вплив знижено переходом на scrypt; рекомендовано білий список.'),
     (r'^generic-api-key$', r'routes/login\.ts', 'FP', 'AUTH', '—',
      'Рядок — еталонне значення для перевірки розв’язання челенджу (порівняння з введеним паролем), а не секрет системи.'),
@@ -140,7 +140,7 @@ def npm_rows(phase):
         ids = '; '.join(f"{a['url'].rsplit('/', 1)[-1]}{(' / ' + CVE[a['url'].rsplit('/', 1)[-1]]) if a['url'].rsplit('/', 1)[-1] in CVE else ''}" for a in advs)
         cwe = ', '.join(sorted({c for a in advs for c in (a.get('cwe') or [])}))
         rows.append(dict(tool='npm audit', id=f"{name}@{v['range']}", location=('пряма' if v['isDirect'] else 'транзитивна') + (f" (через {', '.join(via)})" if via else ''),
-                         severity=v['severity'], cwe=cwe, advisories=ids or '—', verdict=verdict, profile=prof, threat='—', rationale=why))
+                         severity=v['severity'], cwe=cwe, advisories=ids or '—', verdict=verdict, profile=prof, threat=('T17' if prof == 'AUTH' else '—'), rationale=why))
     return rows
 
 
