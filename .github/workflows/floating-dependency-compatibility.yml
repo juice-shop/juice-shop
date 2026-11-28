@@ -26,7 +26,7 @@ jobs:
           npm run test:frontend
           npm run test:server
   notify-slack:
-    if: github.repository == 'juice-shop/juice-shop' && github.event_name == 'push' && (success() || failure())
+    if: github.repository == 'juice-shop/juice-shop' && failure()
     needs:
       - compatibility
     runs-on: ubuntu-latest
