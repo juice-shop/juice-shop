@@ -54,11 +54,11 @@
       }
     },
     "gitleaks": {
-      "total": 76,
-      "TP": 7,
+      "total": 71,
+      "TP": 3,
       "TP-NR": 0,
-      "FP": 69,
-      "auth_TP": 7
+      "FP": 68,
+      "auth_TP": 3
     }
   }
 }

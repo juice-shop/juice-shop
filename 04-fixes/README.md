@@ -11,6 +11,7 @@
 | T05 | Зміна пароля без поточного | Поточний пароль обов'язковий і перевіряється | `routes/changePassword.ts` |
 | T06 | Скидання пароля лише за секретним питанням; обхід ліміту через `X-Forwarded-For` | Одноразовий токен скидання (32 байти, 15 хв, одноразовий, прив'язаний до e-mail), доставка через `logs/mail-outbox.jsonl` (імітація пошти); ліміти на IP і на обліковий запис; `trust proxy` вимкнено | `lib/passwordReset.ts`, `routes/resetPassword.ts`, `server.ts` |
 | T07 | Пароль адміністратора `admin123` | Стійкий пароль | `data/static/users.yml` |
+| — | Той самий скомпрометований ключ у прикладах Terraform | Ключ прибрано, читається з файлу | `terraform/networking.tf`, `infrastructure/terraform/networking.tf` |
 
 Новий сценарій скидання пароля: `POST /rest/user/reset-password/request {email}` → лист із токеном →
 `POST /rest/user/reset-password {email, answer, new, repeat, token}`.
