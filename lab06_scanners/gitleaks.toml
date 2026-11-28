@@ -1,0 +1,13 @@
+# Конфігурація Gitleaks для РГР: стандартні правила + виключення артефактів самого аудиту.
+# Виключаються лише звіти інструментів (містять знайдені секрети як дані) і сторонні визначення правил Semgrep.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Артефакти аудиту, а не код застосунку"
+paths = [
+  '''^lab06_scanners/(before|after)/''',
+  '''^lab06_scanners/semgrep-rules/''',
+  '''^lab05_manual/evidence/''',
+  '''^lab06_scanners/(npm-audit|semgrep-report|gitleaks-report)\.json$''',
+]

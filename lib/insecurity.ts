@@ -7,7 +7,7 @@ import fs from 'node:fs'
 import crypto from 'node:crypto'
 import { type Request, type Response, type NextFunction } from 'express'
 import { type UserModel } from '@juice-shop/models/user'
-import expressJwt from 'express-jwt'
+import { expressjwt } from 'express-jwt'
 import jwt from 'jsonwebtoken'
 import jws from 'jws'
 import sanitizeHtmlLib from 'sanitize-html'
@@ -38,7 +38,33 @@ interface IAuthenticatedUsers {
   updateFrom: (req: Request, user: ResponseWithUser) => any
 }
 
+// Non-password digests (order ids, e-mail hashes for avatars etc.). NOT for passwords.
 export const hash = (data: string) => crypto.createHmac('sha256', process.env.HASH_PEPPER ?? 'pa4qacea4VK9t9nGv7yZtwmj').update(data).digest('hex')
+
+/* T03 fix: passwords are stored with scrypt (memory-hard KDF) and a unique random salt per password.
+ * Format: scrypt$<log2 N>$<r>$<p>$<salt base64>$<derived key base64>
+ * Parameters follow the OWASP Password Storage Cheat Sheet (N=2^17, r=8, p=1). */
+const SCRYPT_LOG_N = 17
+const SCRYPT_R = 8
+const SCRYPT_P = 1
+const SCRYPT_KEYLEN = 32
+const SCRYPT_MAXMEM = 256 * 1024 * 1024
+
+export const hashPassword = (password: string): string => {
+  const salt = crypto.randomBytes(16)
+  const key = crypto.scryptSync(password, salt, SCRYPT_KEYLEN, { N: 2 ** SCRYPT_LOG_N, r: SCRYPT_R, p: SCRYPT_P, maxmem: SCRYPT_MAXMEM })
+  return ['scrypt', SCRYPT_LOG_N, SCRYPT_R, SCRYPT_P, salt.toString('base64'), key.toString('base64')].join('$')
+}
+
+export const verifyPassword = (password: unknown, stored: unknown): boolean => {
+  if (typeof password !== 'string' || typeof stored !== 'string') return false
+  const parts = stored.split('$')
+  if (parts.length !== 6 || parts[0] !== 'scrypt') return false
+  const [, logN, r, p, saltB64, keyB64] = parts
+  const expected = Buffer.from(keyB64, 'base64')
+  const actual = crypto.scryptSync(password, Buffer.from(saltB64, 'base64'), expected.length, { N: 2 ** Number(logN), r: Number(r), p: Number(p), maxmem: SCRYPT_MAXMEM })
+  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected)
+}
 export const hmac = (data: string) => crypto.createHmac('sha256', 'pa4qacea4VK9t9nGv7yZtwmj').update(data).digest('hex')
 
 export const cutOffPoisonNullByte = (str: string) => {
@@ -49,11 +75,20 @@ export const cutOffPoisonNullByte = (str: string) => {
   return str
 }
 
-export const isAuthorized = () => expressJwt(({ secret: publicKey }) as any)
-export const denyAll = () => expressJwt({ secret: '' + Math.random() } as any)
+// Updated to express-jwt 8 / jsonwebtoken 9 / jws 4: the accepted algorithm is pinned to RS256,
+// so "alg: none" and HS256-with-public-key tokens are rejected.
+export const isAuthorized = () => expressjwt({ secret: publicKey, algorithms: ['RS256'] })
+export const denyAll = () => expressjwt({ secret: crypto.randomBytes(32).toString('hex'), algorithms: ['HS256'] })
 export const authorize = (user = {}) => jwt.sign(user, privateKey, { expiresIn: '6h', algorithm: 'RS256' })
-export const verify = (token: string) => token ? (jws.verify as ((token: string, secret: string) => boolean))(token, publicKey) : false
-export const decode = (token: string) => { return jws.decode(token)?.payload }
+export const verify = (token: string) => {
+  if (!token) return false
+  try {
+    return jws.verify(token, 'RS256', publicKey)
+  } catch {
+    return false
+  }
+}
+export const decode = (token: string) => { return jws.decode(token, { json: true })?.payload }
 
 export const sanitizeHtml = (html: string) => sanitizeHtmlLib(html)
 export const sanitizeLegacy = (input = '') => input.replace(/<(?:\w+)\W+?[\w]/gi, '')

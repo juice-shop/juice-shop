@@ -1,0 +1,64 @@
+{
+  "before": {
+    "semgrep": {
+      "total": 74,
+      "TP": 31,
+      "TP-NR": 0,
+      "FP": 43,
+      "auth_TP": 14
+    },
+    "npm_audit": {
+      "total": 23,
+      "TP": 10,
+      "TP-NR": 13,
+      "FP": 0,
+      "auth_TP": 6,
+      "by_severity": {
+        "info": 0,
+        "low": 2,
+        "moderate": 7,
+        "high": 8,
+        "critical": 6,
+        "total": 23
+      }
+    },
+    "gitleaks": {
+      "total": 74,
+      "TP": 6,
+      "TP-NR": 0,
+      "FP": 68,
+      "auth_TP": 6
+    }
+  },
+  "after": {
+    "semgrep": {
+      "total": 62,
+      "TP": 19,
+      "TP-NR": 0,
+      "FP": 43,
+      "auth_TP": 2
+    },
+    "npm_audit": {
+      "total": 17,
+      "TP": 5,
+      "TP-NR": 12,
+      "FP": 0,
+      "auth_TP": 0,
+      "by_severity": {
+        "info": 0,
+        "low": 2,
+        "moderate": 5,
+        "high": 5,
+        "critical": 5,
+        "total": 17
+      }
+    },
+    "gitleaks": {
+      "total": 76,
+      "TP": 7,
+      "TP-NR": 0,
+      "FP": 69,
+      "auth_TP": 7
+    }
+  }
+}

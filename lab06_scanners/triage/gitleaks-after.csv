@@ -1,0 +1,77 @@
+tool,id,location,severity,cwe,verdict,profile,threat,rationale
+Gitleaks,jwt,frontend/src/app/app.guard.spec.ts:46,—,CWE-798,FP,—,—,Фіктивні дані в модульному тесті фронтенду (тестовий JWT/пароль).
+Gitleaks,generic-api-key,frontend/src/app/last-login-ip/last-login-ip.component.spec.ts:78,—,CWE-798,FP,—,—,Фіктивні дані в модульному тесті фронтенду (тестовий JWT/пароль).
+Gitleaks,jwt,frontend/src/app/last-login-ip/last-login-ip.component.spec.ts:72,—,CWE-798,FP,—,—,Фіктивні дані в модульному тесті фронтенду (тестовий JWT/пароль).
+Gitleaks,generic-api-key,frontend/src/app/oauth/oauth.component.spec.ts:91,—,CWE-798,FP,—,—,Фіктивні дані в модульному тесті фронтенду (тестовий JWT/пароль).
+Gitleaks,generic-api-key,frontend/src/app/oauth/oauth.component.spec.ts:91,—,CWE-798,FP,—,—,Фіктивні дані в модульному тесті фронтенду (тестовий JWT/пароль).
+Gitleaks,generic-api-key,frontend/src/app/oauth/oauth.component.spec.ts:98,—,CWE-798,FP,—,—,Фіктивні дані в модульному тесті фронтенду (тестовий JWT/пароль).
+Gitleaks,private-key,04-fixes/fixes.patch:16,—,CWE-798,TP,AUTH,T02,"Видалений рядок зі старим ключем у патчі виправлень (історія зміни); ключ відкликано ротацією, застосунок його не приймає."
+Gitleaks,generic-api-key,frontend/src/app/faucet/faucet.component.ts:34,—,CWE-798,FP,—,—,"Публічна адреса смарт-контракту в мережі Ethereum, не секрет."
+Gitleaks,generic-api-key,frontend/src/app/manage-passkeys/passkey-providers.ts:9,—,CWE-798,FP,—,—,"Публічні AAGUID менеджерів паролів (ідентифікатори моделей автентифікаторів FIDO), не секрет."
+Gitleaks,generic-api-key,frontend/src/app/manage-passkeys/passkey-providers.ts:11,—,CWE-798,FP,—,—,"Публічні AAGUID менеджерів паролів (ідентифікатори моделей автентифікаторів FIDO), не секрет."
+Gitleaks,generic-api-key,frontend/src/app/manage-passkeys/passkey-providers.ts:20,—,CWE-798,FP,—,—,"Публічні AAGUID менеджерів паролів (ідентифікатори моделей автентифікаторів FIDO), не секрет."
+Gitleaks,generic-api-key,data/static/users.yml:88,—,CWE-798,TP,AUTH,T07 (залишк.),Початкові облікові дані/секрет TOTP навчальних користувачів у файлі заповнення БД; для продуктивного середовища мають надходити з менеджера секретів.
+Gitleaks,generic-api-key,data/static/users.yml:151,—,CWE-798,TP,AUTH,T07 (залишк.),Початкові облікові дані/секрет TOTP навчальних користувачів у файлі заповнення БД; для продуктивного середовища мають надходити з менеджера секретів.
+Gitleaks,generic-api-key,data/static/users.yml:296,—,CWE-798,TP,AUTH,T07 (залишк.),Початкові облікові дані/секрет TOTP навчальних користувачів у файлі заповнення БД; для продуктивного середовища мають надходити з менеджера секретів.
+Gitleaks,private-key,lab05_manual/forge.js:4,—,CWE-798,TP,AUTH,T02,Скомпрометований (вже відкликаний) ключ у скрипті-експлойті етапу 3 — свідомо збережений доказ; застосунок його не приймає (регресійний тест T02).
+Gitleaks,jwt,lab05_manual/verify_t02.sh:2,—,CWE-798,FP,AUTH,—,Підроблений токен-доказ етапу 3; після ротації ключа недійсний (401).
+Gitleaks,private-key,infrastructure/terraform/networking.tf:171,—,CWE-798,TP,AUTH,T02,"Той самий скомпрометований RSA-ключ Juice Shop у прикладі Terraform як TLS-ключ. Після ротації ключа JWT він більше нічого не підписує, але має вважатися відкликаним і не використовуватися."
+Gitleaks,private-key,terraform/networking.tf:171,—,CWE-798,TP,AUTH,T02,"Той самий скомпрометований RSA-ключ Juice Shop у прикладі Terraform як TLS-ключ. Після ротації ключа JWT він більше нічого не підписує, але має вважатися відкликаним і не використовуватися."
+Gitleaks,generic-api-key,routes/login.ts:67,—,CWE-798,FP,AUTH,—,"Еталонний рядок для перевірки челенджу, а не секрет системи."
+Gitleaks,generic-api-key,test/api/passkey.test.ts:21,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/cypress/e2e/totpSetup.spec.ts:7,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/erasure-request.test.ts:36,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/erasure-request.test.ts:55,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/erasure-request.test.ts:68,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/erasure-request.test.ts:82,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/erasure-request.test.ts:94,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/erasure-request.test.ts:106,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/data-export.test.ts:53,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/data-export.test.ts:73,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/data-export.test.ts:90,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/data-export.test.ts:110,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/product-review.test.ts:170,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/product-review.test.ts:184,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,jwt,test/cypress/e2e/forgedJwt.spec.ts:7,—,CWE-798,FP,—,—,"Синтетичний JWT у тесті (alg=none/HS256-підробки для тестів челенджів або фіктивні токени), не дійсний для жодної системи."
+Gitleaks,jwt,test/cypress/e2e/forgedJwt.spec.ts:22,—,CWE-798,FP,—,—,"Синтетичний JWT у тесті (alg=none/HS256-підробки для тестів челенджів або фіктивні токени), не дійсний для жодної системи."
+Gitleaks,jwt,test/cypress/e2e/forgedJwt.spec.ts:38,—,CWE-798,FP,—,—,"Синтетичний JWT у тесті (alg=none/HS256-підробки для тестів челенджів або фіктивні токени), не дійсний для жодної системи."
+Gitleaks,generic-api-key,test/api/2fa.test.ts:42,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/2fa.test.ts:66,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/2fa.test.ts:85,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/2fa.test.ts:104,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/2fa.test.ts:123,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/2fa.test.ts:142,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/2fa.test.ts:182,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/2fa.test.ts:214,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/2fa.test.ts:240,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/2fa.test.ts:257,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/2fa.test.ts:266,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/2fa.test.ts:292,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/2fa.test.ts:317,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/2fa.test.ts:352,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/2fa.test.ts:379,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/2fa.test.ts:412,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/helpers/passkey.ts:56,—,CWE-798,FP,—,—,Детермінований seed тестового автентифікатора passkey.
+Gitleaks,generic-api-key,test/api/basket.test.ts:115,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/basket.test.ts:241,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/feedback.test.ts:117,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/feedback.test.ts:143,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/checkKeys.test.ts:46,—,CWE-798,FP,—,—,Тестові вектори челенджу «витік ключа гаманця»; синтетичні значення.
+Gitleaks,generic-api-key,test/api/checkKeys.test.ts:57,—,CWE-798,FP,—,—,Тестові вектори челенджу «витік ключа гаманця»; синтетичні значення.
+Gitleaks,generic-api-key,test/api/checkKeys.test.ts:68,—,CWE-798,FP,—,—,Тестові вектори челенджу «витік ключа гаманця»; синтетичні значення.
+Gitleaks,generic-api-key,test/api/login.test.ts:147,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/login.test.ts:245,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/login.test.ts:267,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,jwt,test/server/currentUser.unit.test.ts:40,—,CWE-798,FP,—,—,"Синтетичний JWT у тесті (alg=none/HS256-підробки для тестів челенджів або фіктивні токени), не дійсний для жодної системи."
+Gitleaks,jwt,test/server/currentUser.unit.test.ts:43,—,CWE-798,FP,—,—,"Синтетичний JWT у тесті (alg=none/HS256-підробки для тестів челенджів або фіктивні токени), не дійсний для жодної системи."
+Gitleaks,generic-api-key,test/cypress/e2e/login.spec.ts:126,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/chat.test.ts:277,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,jwt,test/server/verify.unit.test.ts:283,—,CWE-798,FP,—,—,"Синтетичний JWT у тесті (alg=none/HS256-підробки для тестів челенджів або фіктивні токени), не дійсний для жодної системи."
+Gitleaks,jwt,test/server/verify.unit.test.ts:291,—,CWE-798,FP,—,—,"Синтетичний JWT у тесті (alg=none/HS256-підробки для тестів челенджів або фіктивні токени), не дійсний для жодної системи."
+Gitleaks,jwt,test/server/verify.unit.test.ts:308,—,CWE-798,FP,—,—,"Синтетичний JWT у тесті (alg=none/HS256-підробки для тестів челенджів або фіктивні токени), не дійсний для жодної системи."
+Gitleaks,jwt,test/server/verify.unit.test.ts:316,—,CWE-798,FP,—,—,"Синтетичний JWT у тесті (alg=none/HS256-підробки для тестів челенджів або фіктивні токени), не дійсний для жодної системи."
+Gitleaks,generic-api-key,test/api/user.test.ts:240,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/user.test.ts:289,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/user.test.ts:304,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,generic-api-key,test/api/user.test.ts:318,—,CWE-798,FP,—,—,"Тестові облікові дані/секрети TOTP навчальних користувачів, що повторюють дані заповнення БД; не секрети реальної системи."
+Gitleaks,jwt,test/api/user.test.ts:280,—,CWE-798,FP,—,—,"Синтетичний JWT у тесті (alg=none/HS256-підробки для тестів челенджів або фіктивні токени), не дійсний для жодної системи."

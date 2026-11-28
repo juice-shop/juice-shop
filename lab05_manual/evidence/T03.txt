@@ -1,0 +1,4 @@
+$ echo -n admin123 | md5sum
+0192023a7bbd73250516f069df18b500  -
+$ # поле data.password у JWT адміністратора (base64-декодування payload):
+{"email": "admin@juice-sh.op", "password": "0192023a7bbd73250516f069df18b500"}

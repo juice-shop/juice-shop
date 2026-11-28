@@ -1,5 +1,8 @@
-# Локальні правила Semgrep під профіль «автентифікація» (варіант 19).
-# Запуск: semgrep --config semgrep-auth.yml routes/ lib/ models/
+# Власні правила Semgrep під профіль «автентифікація» (варіант 19).
+# Застосовуються РАЗОМ зі стандартними наборами правил спільноти (каталог semgrep-rules/,
+# підмножина репозиторію github.com/semgrep/semgrep-rules: javascript/express, jsonwebtoken,
+# sequelize, lang, node-crypto, jose, passport-jwt, typescript/lang, generic/secrets).
+# Запуск — див. scan.sh.
 rules:
   - id: sqli-string-concatenation-login
     languages: [typescript, javascript]
@@ -28,6 +31,46 @@ rules:
       стійку функцію формування ключа із сіллю (bcrypt, scrypt, Argon2).
     metadata: { cwe: "CWE-916" }
     pattern: crypto.createHash("md5")
+
+  - id: password-stored-with-fast-hash
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >
+      Пароль у моделі зберігається через функцію, що не є KDF із сіллю (CWE-916).
+      Очікується hashPassword() (scrypt/bcrypt/Argon2 з індивідуальною сіллю).
+    metadata: { cwe: "CWE-916" }
+    patterns:
+      - pattern: "this.setDataValue('password', $SEC.$F(...))"
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(?!hashPassword$).*
+
+  - id: express-trust-proxy-enabled
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >
+      Увімкнено 'trust proxy': req.ip береться із заголовка X-Forwarded-For, який задає клієнт.
+      Ліміти частоти за IP обходяться підміною заголовка (CWE-348, CWE-307).
+      Довіряйте лише конкретним проксі (кількість переходів або їхні адреси).
+    metadata: { cwe: "CWE-348" }
+    pattern-either:
+      - pattern: $APP.enable('trust proxy')
+      - pattern: $APP.set('trust proxy', true)
+
+  - id: password-reset-without-token
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >
+      Пароль змінюється після перевірки лише відповіді на секретне питання (CWE-640).
+      Скидання має вимагати одноразовий токен, надісланий незалежним каналом.
+    metadata: { cwe: "CWE-640" }
+    patterns:
+      - pattern-inside: |
+          export function resetPassword () { ... }
+      - pattern-not-inside: |
+          if (!consumeResetToken(...)) { ... }
+          ...
+      - pattern: "$USER.update({ password: $NEW })"
 
   - id: jwt-decode-without-verify
     languages: [typescript, javascript]

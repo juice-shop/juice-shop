@@ -1,0 +1,1 @@
+Вилучено detected-slack-webhook.yaml (приклад вебхука в правилі блокується GitHub push protection; правило не стосується профілю).

