@@ -9,7 +9,7 @@ if (!npmCli) {
 const floatingDependencies = process.env.JUICE_SHOP_FLOATING_DEPENDENCIES === 'true'
 const args = floatingDependencies
   ? ['install', '--package-lock=false']
-  : ['ci']
+  : process.env.npm_command === 'ci' ? ['ci'] : ['install']
 
 const result = spawnSync(process.execPath, [npmCli, ...args], {
   cwd: fileURLToPath(new URL('../frontend/', import.meta.url)),
