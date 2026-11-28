@@ -1,44 +1,47 @@
 digraph DFD {
-  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=20, nodesep=0.35, ranksep=0.55, pad=0.3, newrank=true, splines=true];
-  node  [fontname="DejaVu Sans", fontsize=18];
-  edge  [fontname="DejaVu Sans", fontsize=17, color="#333333", arrowsize=0.9];
+  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=22, nodesep=0.5, ranksep=0.6, pad=0.3, newrank=true];
+  node  [fontname="DejaVu Sans", fontsize=20];
+  edge  [fontname="DejaVu Sans", fontsize=19, color="#444444", arrowsize=0.9, fontcolor="#222222"];
 
-  E1 [label="E1\nКористувач /\nзловмисник", shape=box, style="filled", fillcolor="#e8e8e8", penwidth=2, width=1.9, height=1.2];
+  E1 [label="E1\nКористувач", shape=box, style=filled, fillcolor="#e8e8e8", penwidth=2, width=2.0, height=0.9];
 
-  subgraph cluster_tb1 { label="МД1: браузер клієнта (недовірена зона)"; style="dashed,rounded"; color="#c0392b"; penwidth=2.5; fontcolor="#c0392b";
-    P1 [label="P1\nAngular SPA", shape=circle, style=filled, fillcolor="#dbe9f7", width=1.6, fixedsize=true];
+  subgraph cluster_1 { label="МД1  Браузер"; labeljust=l; style="dashed,rounded"; color="#c0392b"; fontcolor="#c0392b"; penwidth=2.5;
+    P1 [label="P1\nSPA", shape=circle, style=filled, fillcolor="#dbe9f7", width=1.3, fixedsize=true];
   }
-  subgraph cluster_tb2 { label="МД2: сервер застосунку (Node.js, Express)"; style="dashed,rounded"; color="#2c3e50"; penwidth=2.5; fontcolor="#2c3e50";
-    P2 [label="P2\nREST API,\nmiddleware,\nліміти частоти", shape=circle, style=filled, fillcolor="#dbe9f7", width=2.0, fixedsize=true];
-    D4 [label="D4  Журнали (logs/)", shape=underline, fontsize=17];
-    subgraph cluster_tb3 { label="МД3: підсистема автентифікації"; style="dashed,rounded"; color="#8e44ad"; penwidth=2.5; fontcolor="#8e44ad";
-      P3 [label="P3\nВхід\n(login)", shape=circle, style=filled, fillcolor="#e9dcf5", width=1.5, fixedsize=true];
-      P4 [label="P4\nВидача і\nперевірка JWT", shape=circle, style=filled, fillcolor="#e9dcf5", width=1.7, fixedsize=true];
-      P5 [label="P5\nЗміна /\nскидання\nпароля", shape=circle, style=filled, fillcolor="#e9dcf5", width=1.6, fixedsize=true];
-      P6 [label="P6\n2FA (TOTP)", shape=circle, style=filled, fillcolor="#e9dcf5", width=1.5, fixedsize=true];
-      D3 [label="D3  Ключі підпису JWT", shape=underline, fontsize=17];
-      D5 [label="D5  Кеш сесій (пам'ять)", shape=underline, fontsize=17];
+  subgraph cluster_2 { label="МД2  Сервер застосунку"; labeljust=l; style="dashed,rounded"; color="#2c3e50"; fontcolor="#2c3e50"; penwidth=2.5;
+    P2 [label="P2\nREST API", shape=circle, style=filled, fillcolor="#dbe9f7", width=1.5, fixedsize=true];
+    D4 [label="D4  Журнали", shape=underline];
+    subgraph cluster_3 { label="МД3  Автентифікація"; labeljust=l; style="dashed,rounded"; color="#8e44ad"; fontcolor="#8e44ad"; penwidth=2.5;
+      P6 [label="P6\n2FA", shape=circle, style=filled, fillcolor="#e9dcf5", width=1.3, fixedsize=true];
+      P5 [label="P5\nПароль", shape=circle, style=filled, fillcolor="#e9dcf5", width=1.3, fixedsize=true];
+      P3 [label="P3\nВхід", shape=circle, style=filled, fillcolor="#e9dcf5", width=1.3, fixedsize=true];
+      P4 [label="P4\nJWT", shape=circle, style=filled, fillcolor="#e9dcf5", width=1.3, fixedsize=true];
+      D3 [label="D3  Ключі JWT", shape=underline];
+      D5 [label="D5  Кеш сесій", shape=underline];
     }
   }
-  subgraph cluster_tb4 { label="МД4: сховища даних (SQLite)"; style="dashed,rounded"; color="#16a085"; penwidth=2.5; fontcolor="#16a085";
-    D1 [label="D1  Users\n(хеші паролів, totpSecret)", shape=underline, fontsize=17];
-    D2 [label="D2  SecurityAnswers\n(відповіді на питання)", shape=underline, fontsize=17];
+  subgraph cluster_4 { label="МД4  SQLite"; labeljust=l; style="dashed,rounded"; color="#16a085"; fontcolor="#16a085"; penwidth=2.5;
+    D1 [label="D1  Users", shape=underline];
+    D2 [label="D2  SecurityAnswers", shape=underline];
   }
 
-  E1 -> P1 [label="F1 облікові дані"];
-  P1 -> P2 [label="F2 HTTP: login, change/reset,\n2fa; F9 Bearer JWT"];
-  P2 -> P1 [label="F8 JWT, відповіді"];
-  P2 -> P3 [label="F3 email, пароль"];
-  P3 -> D1 [label="F4 SQL-запит"];
-  D1 -> P3 [label="F5 запис користувача"];
-  P3 -> P4 [label="F6 дані користувача"];
-  D3 -> P4 [label="F7 ключ"];
-  P4 -> D5 [label="F10 токен→сесія"];
-  P2 -> P4 [label="F11 перевірка JWT"];
-  P2 -> P5 [label="F12 new/current,\nemail, answer"];
-  P5 -> D2 [label="F13 перевірка\nвідповіді"];
-  P5 -> D1 [label="F14 новий пароль"];
-  P2 -> P6 [label="F15 TOTP-код"];
-  P6 -> D1 [label="F16 totpSecret"];
-  P2 -> D4 [label="F17 журнал запитів"];
+  E1 -> P1 [label=" F1"];
+  P1 -> P2 [label=" F2, F9"];
+  P2 -> P1 [label=" F8"];
+  P2 -> D4 [label=" F17"];
+  P2 -> P6 [label=" F15"];
+  P2 -> P5 [label=" F12"];
+  P2 -> P3 [label=" F3"];
+  P2 -> P4 [label=" F11"];
+  P3 -> P4 [label=" F6"];
+  D3 -> P4 [label=" F7"];
+  P4 -> D5 [label=" F10"];
+  P3 -> D1 [label=" F4/F5", dir=both];
+  P6 -> D1 [label=" F16"];
+  P5 -> D1 [label=" F14"];
+  P5 -> D2 [label=" F13"];
+  { rank=same; P6; P5; P3 }
+  D5 -> D2 [style=invis];
+  D5 -> D1 [style=invis];
+  { rank=same; D1; D2 }
 }
