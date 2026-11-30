@@ -38,6 +38,27 @@ A university cybersecurity project. We deploy OWASP Juice Shop locally with Dock
 | 11 | API-only XSS | ⭐⭐⭐ | Stored XSS through the API | `frontend/src/app/search-result/search-result.component.ts` |
 | 12 | Password Strength | ⭐⭐ | Admin account uses a weak password, no password policy | `models/user.ts` |
 
+### Optional bonus challenges
+
+These are harder, higher-star challenges for anyone who finishes their three and wants more. They are **not required**. If you do one, document it the same way as the others.
+
+| Member | Challenge | Stars | Vulnerability | Where the code is |
+|---|---|---|---|---|
+| Bashar | Forged Signed JWT | ⭐⭐⭐⭐⭐⭐ | JWT signature can be forged | `lib/insecurity.ts` |
+| Bashar | Unsigned JWT | ⭐⭐⭐⭐⭐ | Server accepts tokens with no signature | `lib/insecurity.ts` |
+| Bashar | Passkey Bypass | ⭐⭐⭐⭐⭐ | Passkey login without a valid signature | `routes/passkey.ts` |
+| Amr | NoSQL Exfiltration | ⭐⭐⭐⭐⭐ | NoSQL Injection exposing all orders | `routes/trackOrder.ts` |
+| Amr | Ephemeral Accountant | ⭐⭐⭐⭐ | SQL Injection logging in as a user that doesn't exist | `routes/login.ts` |
+| Amr | Christmas Special | ⭐⭐⭐⭐ | SQL Injection to order a deleted product | `routes/search.ts` |
+| Momen | Email Leak | ⭐⭐⭐⭐⭐ | User email leaked to other websites (JSONP) | `routes/currentUser.ts` |
+| Momen | Passkey Hijack | ⭐⭐⭐⭐⭐ | Taking over another user's passkey | `routes/passkey.ts` |
+| Momen | GDPR Data Theft | ⭐⭐⭐⭐ | Exporting another user's personal data | `routes/dataExport.ts` |
+| Ahmed | Poison Null Byte | ⭐⭐⭐⭐ | File type check bypass in file downloads | `routes/fileServer.ts` |
+| Ahmed | Forgotten Sales Backup | ⭐⭐⭐⭐ | Backup file downloadable from the server | `routes/fileServer.ts` |
+| Ahmed | Expired Coupon | ⭐⭐⭐⭐ | Using an expired coupon by trusting the client's clock | `routes/order.ts` |
+
+Some of these don't have a built-in coding challenge, so the fix is yours to design. The Pwning OWASP Juice Shop guide still explains each attack.
+
 Line numbers may shift as we edit. Search the file for `vuln-code-snippet start` to find the exact block for each challenge.
 
 ## Steps for each vulnerability
