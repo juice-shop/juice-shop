@@ -6,58 +6,59 @@ A university cybersecurity project. We deploy OWASP Juice Shop locally with Dock
 
 ## Team and vulnerabilities
 
-### Bashar Zain (249625): Rate limiting, SQL injection and redirects
+Every core vulnerability is ⭐⭐⭐ or higher. Each member has one ⭐⭐⭐ with an easy fix, plus two ⭐⭐⭐/⭐⭐⭐⭐ with a medium fix, each from a different category. All twelve have a built-in coding challenge in Juice Shop, so the correct fix can always be checked.
 
-| # | Challenge | Stars | Vulnerability | Where the code is |
-|---|---|---|---|---|
-| 1 | Reset Morty's Password | ⭐⭐⭐⭐⭐ | Rate-limit bypass on password reset | `server.ts` |
-| 2 | User Credentials | ⭐⭐⭐⭐ | UNION SQL Injection in product search | `routes/search.ts` |
-| 3 | Allowlist Bypass | ⭐⭐⭐⭐ | Open redirect | `lib/insecurity.ts` |
+### Bashar Zain (249625)
 
-### Amr Hosni (200064): Injection
+| # | Challenge | Stars | Category | Fix | Where the code is |
+|---|---|---|---|---|---|
+| 1 | Vulnerable Infrastructure | ⭐⭐⭐ | Vulnerable Components (outdated Docker image) | Easy | `infrastructure/docker-compose.yml` |
+| 2 | User Credentials | ⭐⭐⭐⭐ | Injection (UNION SQL Injection in search) | Medium | `routes/search.ts` |
+| 3 | API-only XSS | ⭐⭐⭐ | XSS (stored XSS through the API) | Medium | `frontend/src/app/search-result/search-result.component.ts` |
 
-| # | Challenge | Stars | Vulnerability | Where the code is |
-|---|---|---|---|---|
-| 4 | NoSQL Manipulation | ⭐⭐⭐⭐ | NoSQL Injection in product reviews | `routes/updateProductReviews.ts` |
-| 5 | Forged Review | ⭐⭐⭐ | Editing reviews as another user | `routes/updateProductReviews.ts` |
-| 6 | Login Bender | ⭐⭐⭐ | SQL Injection in login | `routes/login.ts` |
+### Amr Hosni (200064)
 
-### Momen Amin (241492): Access control and logging
+| # | Challenge | Stars | Category | Fix | Where the code is |
+|---|---|---|---|---|---|
+| 4 | Admin Registration | ⭐⭐⭐ | Improper Input Validation (registering as admin) | Easy | `server.ts` |
+| 5 | Access Log | ⭐⭐⭐⭐ | Sensitive Data Exposure (server access logs exposed) | Medium | `server.ts` |
+| 6 | Forged Review | ⭐⭐⭐ | Broken Access Control (editing reviews as another user) | Medium | `routes/updateProductReviews.ts` |
 
-| # | Challenge | Stars | Vulnerability | Where the code is |
-|---|---|---|---|---|
-| 7 | Access Log | ⭐⭐⭐⭐ | Server access logs exposed | `server.ts` |
-| 8 | Product Tampering | ⭐⭐⭐ | Changing products without permission | `server.ts` |
-| 9 | Admin Section | ⭐⭐ | Admin page reachable by normal users | `frontend/src/app/app.routing.ts` |
+### Momen Amin (241492)
 
-### Ahmed Ramadan (245882): Authentication and XSS
+| # | Challenge | Stars | Category | Fix | Where the code is |
+|---|---|---|---|---|---|
+| 7 | Login Jim | ⭐⭐⭐ | Injection (SQL Injection in login) | Easy | `routes/login.ts` |
+| 8 | Allowlist Bypass | ⭐⭐⭐⭐ | Unvalidated Redirects (open redirect) | Medium | `lib/insecurity.ts` |
+| 9 | Reset Bender's Password | ⭐⭐⭐⭐ | Broken Authentication (guessable security question) | Medium | `data/static/securityQuestions.yml` |
 
-| # | Challenge | Stars | Vulnerability | Where the code is |
-|---|---|---|---|---|
-| 10 | Admin Registration | ⭐⭐⭐ | Registering as admin (mass assignment) | `server.ts` |
-| 11 | API-only XSS | ⭐⭐⭐ | Stored XSS through the API | `frontend/src/app/search-result/search-result.component.ts` |
-| 12 | Password Strength | ⭐⭐ | Admin account uses a weak password, no password policy | `models/user.ts` |
+### Ahmed Ramadan (245882)
+
+| # | Challenge | Stars | Category | Fix | Where the code is |
+|---|---|---|---|---|---|
+| 10 | Product Tampering | ⭐⭐⭐ | Broken Access Control (changing products without permission) | Easy | `server.ts` |
+| 11 | NoSQL Manipulation | ⭐⭐⭐⭐ | Injection (NoSQL Injection in reviews) | Medium | `routes/updateProductReviews.ts` |
+| 12 | Login Cloud Admin | ⭐⭐⭐⭐ | Sensitive Data Exposure (private key leaked in infrastructure code) | Medium | `terraform/networking.tf` |
 
 ### Optional bonus challenges
 
-These are harder, higher-star challenges for anyone who finishes their three and wants more. They are **not required**. If you do one, document it the same way as the others.
+Harder, higher-star challenges for anyone who finishes their three and wants more. They are **not required**. If you do one, document it the same way as the others.
 
-| Member | Challenge | Stars | Vulnerability | Where the code is |
-|---|---|---|---|---|
-| Bashar | Forged Signed JWT | ⭐⭐⭐⭐⭐⭐ | JWT signature can be forged | `lib/insecurity.ts` |
-| Bashar | Unsigned JWT | ⭐⭐⭐⭐⭐ | Server accepts tokens with no signature | `lib/insecurity.ts` |
-| Bashar | Passkey Bypass | ⭐⭐⭐⭐⭐ | Passkey login without a valid signature | `routes/passkey.ts` |
-| Amr | NoSQL Exfiltration | ⭐⭐⭐⭐⭐ | NoSQL Injection exposing all orders | `routes/trackOrder.ts` |
-| Amr | Ephemeral Accountant | ⭐⭐⭐⭐ | SQL Injection logging in as a user that doesn't exist | `routes/login.ts` |
-| Amr | Christmas Special | ⭐⭐⭐⭐ | SQL Injection to order a deleted product | `routes/search.ts` |
-| Momen | Email Leak | ⭐⭐⭐⭐⭐ | User email leaked to other websites (JSONP) | `routes/currentUser.ts` |
-| Momen | Passkey Hijack | ⭐⭐⭐⭐⭐ | Taking over another user's passkey | `routes/passkey.ts` |
-| Momen | GDPR Data Theft | ⭐⭐⭐⭐ | Exporting another user's personal data | `routes/dataExport.ts` |
-| Ahmed | Poison Null Byte | ⭐⭐⭐⭐ | File type check bypass in file downloads | `routes/fileServer.ts` |
-| Ahmed | Forgotten Sales Backup | ⭐⭐⭐⭐ | Backup file downloadable from the server | `routes/fileServer.ts` |
-| Ahmed | Expired Coupon | ⭐⭐⭐⭐ | Using an expired coupon by trusting the client's clock | `routes/order.ts` |
+All of them are fixed by changing existing code. ✅ means Juice Shop also has a built-in coding challenge with the correct fix. Only one team challenge (🛠️) needs a fix designed from scratch.
 
-Some of these don't have a built-in coding challenge, so the fix is yours to design. The Pwning OWASP Juice Shop guide still explains each attack.
+| Member | Challenge | Stars | Category | Where the code is | |
+|---|---|---|---|---|---|
+| Bashar | Passkey Bypass | ⭐⭐⭐⭐⭐ | Broken Authentication | `routes/passkey.ts` | ✅ |
+| Bashar | Reset Bjoern's Password | ⭐⭐⭐⭐⭐ | Broken Authentication (security answer findable online) | `data/static/securityQuestions.yml` | ✅ |
+| Amr | Reset Morty's Password | ⭐⭐⭐⭐⭐ | Broken Anti-Automation (rate-limit bypass) | `server.ts` | ✅ |
+| Amr | Reset Uvogin's Password | ⭐⭐⭐⭐ | Sensitive Data Exposure (security answer in public info) | `data/static/securityQuestions.yml` | ✅ |
+| Momen | Passkey Hijack | ⭐⭐⭐⭐⭐ | Broken Access Control | `routes/passkey.ts` | ✅ |
+| Momen | Blockchain Hype | ⭐⭐⭐⭐⭐ | Security through Obscurity (hidden page) | `frontend/src/app/app.routing.ts` | ✅ |
+| Ahmed | GDPR Data Theft | ⭐⭐⭐⭐ | Sensitive Data Exposure (exporting another user's data) | `routes/dataExport.ts` | |
+| Ahmed | Poison Null Byte | ⭐⭐⭐⭐ | Improper Input Validation (file type check bypass) | `routes/fileServer.ts` | |
+| Anyone | Forged Signed JWT | ⭐⭐⭐⭐⭐⭐ | Vulnerable Components (JWT signature can be forged) | `lib/insecurity.ts` | 🛠️ |
+
+The Pwning OWASP Juice Shop guide explains the attack for every challenge.
 
 Line numbers may shift as we edit. Search the file for `vuln-code-snippet start` to find the exact block for each challenge.
 
@@ -72,7 +73,7 @@ Line numbers may shift as we edit. Search the file for `vuln-code-snippet start`
 
 ### Helpful: built-in coding challenges
 
-Juice Shop includes "coding challenges" for many of its vulnerabilities. Open the Score Board in the app, and challenges with a code icon `</>` show the vulnerable snippet and ask you to pick the right fix. All 12 challenges above have one. Stars show how hard the attack is, not how hard the fix is. Use them to understand the problem, but write and test the fix yourself, and make sure you can explain it in the discussion.
+Juice Shop includes "coding challenges" for many of its vulnerabilities. Open the Score Board in the app, and challenges with a code icon `</>` show the vulnerable snippet and ask you to pick the right fix. All 12 core challenges have one. Stars show how hard the attack is, not how hard the fix is. Use them to understand the problem, but write and test the fix yourself, and make sure you can explain it in the discussion.
 
 If you get stuck on the attack itself, the official guide [Pwning OWASP Juice Shop](https://pwning.owasp-juice.shop) has hints and step-by-step solutions for every challenge.
 
@@ -134,7 +135,7 @@ docker run --rm -v "%cd%":/zap/wrk:rw -t zaproxy/zap-stable zap-baseline.py -t h
    git push origin fix/<your-name>
    ```
 
-Bashar, Momen and Ahmed all edit `server.ts`, in different places. Pull the latest `master` before opening your Pull Request to avoid conflicts.
+Amr and Ahmed both edit `server.ts` and `routes/updateProductReviews.ts`, in different places. Pull the latest `master` before opening your Pull Request to avoid conflicts.
 
 ## Report template (one per vulnerability)
 
