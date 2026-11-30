@@ -12,8 +12,8 @@ We provide security patches for the latest released minor version.
 
 | Version | Supported          |
 |:--------|:-------------------|
-| 20.5.x  | :white_check_mark: |
-| <20.5   | :x:                |
+| 20.6.x  | :white_check_mark: |
+| <20.6   | :x:                |
 
 ## Reporting a Vulnerability
 
