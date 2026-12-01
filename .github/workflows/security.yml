@@ -1,31 +1,40 @@
-name: Pipeline
+name: test
 
 on:
   push:
-    branches: main
+    branches: [master]
   pull_request:
-    branches: main
+    branches: [master]
+  workflow_dispatch:
   schedule:
     - cron: "0 3 * * *"
-      timezone: "Europe/Moscow"
-  workflow_dispatch:
+
+permissions: {}
 
 jobs:
-  secrets-scan:
+  secret-scan:
     runs-on: ubuntu-latest
-
     permissions:
       contents: read
       pull-requests: read
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
 
-      - name: Run Gitleaks
-        uses: gitleaks/gitleaks-action@v2
+      - name: GitLeaks
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 #v2.3.9
         env:
           GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
+
+  summary:
+    needs: [secret-scan]
+    runs-on: ubuntu-latest
+    if: ${{always()}}
+    env:
+      SCAN_RESULT: ${{needs.secret-scan.result}}
+
+    steps:
+      - name: Result
+        run: echo "Scan result $SCAN_RESULT"
