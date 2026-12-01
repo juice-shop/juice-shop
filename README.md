@@ -6,59 +6,76 @@ A university cybersecurity project. We deploy OWASP Juice Shop locally with Dock
 
 ## Team and vulnerabilities
 
-Every core vulnerability is ⭐⭐⭐ or higher. Each member has one ⭐⭐⭐ with an easy fix, plus two ⭐⭐⭐/⭐⭐⭐⭐ with a medium fix, each from a different category. All twelve have a built-in coding challenge in Juice Shop, so the correct fix can always be checked.
+Per the requirement, **each member fixes one 3-star, one 4-star and one 5-star vulnerability**. All twelve are fixed by changing real application code, and none has a trivial one-line fix. Every challenge also has a built-in coding challenge in Juice Shop, so the correct fix can be checked.
 
 ### Bashar Zain (249625)
 
-| # | Challenge | Stars | Category | Fix | Where the code is |
-|---|---|---|---|---|---|
-| 1 | Vulnerable Infrastructure | ⭐⭐⭐ | Vulnerable Components (outdated Docker image) | Easy | `infrastructure/docker-compose.yml` |
-| 2 | User Credentials | ⭐⭐⭐⭐ | Injection (UNION SQL Injection in search) | Medium | `routes/search.ts` |
-| 3 | API-only XSS | ⭐⭐⭐ | XSS (stored XSS through the API) | Medium | `frontend/src/app/search-result/search-result.component.ts` |
+| Stars | Challenge | Category | Where the code is |
+|---|---|---|---|
+| ⭐⭐⭐ | API-only XSS | XSS | `frontend/src/app/search-result/search-result.component.ts` |
+| ⭐⭐⭐⭐ | User Credentials (SQL Injection in search) — **done** | Injection | `routes/search.ts` |
+| ⭐⭐⭐⭐⭐ | Passkey Bypass (login without a valid signature) | Broken Authentication | `routes/passkey.ts` |
 
 ### Amr Hosni (200064)
 
-| # | Challenge | Stars | Category | Fix | Where the code is |
-|---|---|---|---|---|---|
-| 4 | Admin Registration | ⭐⭐⭐ | Improper Input Validation (registering as admin) | Easy | `server.ts` |
-| 5 | Access Log | ⭐⭐⭐⭐ | Sensitive Data Exposure (server access logs exposed) | Medium | `server.ts` |
-| 6 | Forged Review | ⭐⭐⭐ | Broken Access Control (editing reviews as another user) | Medium | `routes/updateProductReviews.ts` |
+| Stars | Challenge | Category | Where the code is |
+|---|---|---|---|
+| ⭐⭐⭐ | Login Bender (SQL Injection in login) | Injection | `routes/login.ts` |
+| ⭐⭐⭐⭐ | NoSQL Manipulation (NoSQL Injection in reviews) | Injection | `routes/updateProductReviews.ts` |
+| ⭐⭐⭐⭐⭐ | Reset Morty's Password (rate-limit bypass) | Broken Anti-Automation | `server.ts` |
 
 ### Momen Amin (241492)
 
-| # | Challenge | Stars | Category | Fix | Where the code is |
-|---|---|---|---|---|---|
-| 7 | Login Jim | ⭐⭐⭐ | Injection (SQL Injection in login) | Easy | `routes/login.ts` |
-| 8 | Allowlist Bypass | ⭐⭐⭐⭐ | Unvalidated Redirects (open redirect) | Medium | `lib/insecurity.ts` |
-| 9 | Reset Bender's Password | ⭐⭐⭐⭐ | Broken Authentication (guessable security question) | Medium | `data/static/securityQuestions.yml` |
+| Stars | Challenge | Category | Where the code is |
+|---|---|---|---|
+| ⭐⭐⭐ | Product Tampering (change a product without permission) | Broken Access Control | `server.ts` |
+| ⭐⭐⭐⭐ | Access Log (server access logs exposed) | Sensitive Data Exposure | `server.ts` |
+| ⭐⭐⭐⭐⭐ | Passkey Hijack (take over another user's passkey) | Broken Access Control | `routes/passkey.ts` |
 
 ### Ahmed Ramadan (245882)
 
-| # | Challenge | Stars | Category | Fix | Where the code is |
-|---|---|---|---|---|---|
-| 10 | Product Tampering | ⭐⭐⭐ | Broken Access Control (changing products without permission) | Easy | `server.ts` |
-| 11 | NoSQL Manipulation | ⭐⭐⭐⭐ | Injection (NoSQL Injection in reviews) | Medium | `routes/updateProductReviews.ts` |
-| 12 | Login Cloud Admin | ⭐⭐⭐⭐ | Sensitive Data Exposure (private key leaked in infrastructure code) | Medium | `terraform/networking.tf` |
+| Stars | Challenge | Category | Where the code is |
+|---|---|---|---|
+| ⭐⭐⭐ | Admin Registration (register as admin — mass assignment) | Improper Input Validation | `server.ts` |
+| ⭐⭐⭐⭐ | Allowlist Bypass (open redirect) | Unvalidated Redirects | `lib/insecurity.ts` |
+| ⭐⭐⭐⭐⭐ | Blockchain Hype (hidden page protected only by obscurity) | Broken Access Control | `frontend/src/app/app.routing.ts` |
 
-### Optional bonus challenges
+### Alternates (swap pool)
 
-Harder, higher-star challenges for anyone who finishes their three and wants more. They are **not required**. If you do one, document it the same way as the others.
+If anyone gets stuck on one of their three, they can swap it for an alternate **at the same star level** so the balance stays 3 / 4 / 5. All of these are code-fixable too.
 
-All of them are fixed by changing existing code. ✅ means Juice Shop also has a built-in coding challenge with the correct fix. Only one team challenge (🛠️) needs a fix designed from scratch.
+**3-star alternates**
 
-| Member | Challenge | Stars | Category | Where the code is | |
-|---|---|---|---|---|---|
-| Bashar | Passkey Bypass | ⭐⭐⭐⭐⭐ | Broken Authentication | `routes/passkey.ts` | ✅ |
-| Bashar | Reset Bjoern's Password | ⭐⭐⭐⭐⭐ | Broken Authentication (security answer findable online) | `data/static/securityQuestions.yml` | ✅ |
-| Amr | Reset Morty's Password | ⭐⭐⭐⭐⭐ | Broken Anti-Automation (rate-limit bypass) | `server.ts` | ✅ |
-| Amr | Reset Uvogin's Password | ⭐⭐⭐⭐ | Sensitive Data Exposure (security answer in public info) | `data/static/securityQuestions.yml` | ✅ |
-| Momen | Passkey Hijack | ⭐⭐⭐⭐⭐ | Broken Access Control | `routes/passkey.ts` | ✅ |
-| Momen | Blockchain Hype | ⭐⭐⭐⭐⭐ | Security through Obscurity (hidden page) | `frontend/src/app/app.routing.ts` | ✅ |
-| Ahmed | GDPR Data Theft | ⭐⭐⭐⭐ | Sensitive Data Exposure (exporting another user's data) | `routes/dataExport.ts` | |
-| Ahmed | Poison Null Byte | ⭐⭐⭐⭐ | Improper Input Validation (file type check bypass) | `routes/fileServer.ts` | |
-| Anyone | Forged Signed JWT | ⭐⭐⭐⭐⭐⭐ | Vulnerable Components (JWT signature can be forged) | `lib/insecurity.ts` | 🛠️ |
+| Stars | Challenge | Category | Where the code is |
+|---|---|---|---|
+| ⭐⭐⭐ | Forged Review (edit a review as another user) | Broken Access Control | `routes/updateProductReviews.ts` |
+| ⭐⭐⭐ | Database Schema (SQL Injection exposing table structure) | Injection | `routes/search.ts` |
+| ⭐⭐⭐ | Login Jim (SQL Injection as a specific user) | Injection | `routes/login.ts` |
 
-The Pwning OWASP Juice Shop guide explains the attack for every challenge.
+**4-star alternates**
+
+| Stars | Challenge | Category | Where the code is |
+|---|---|---|---|
+| ⭐⭐⭐⭐ | Login Cloud Admin (private key leaked in infra code) | Sensitive Data Exposure | `terraform/networking.tf` |
+| ⭐⭐⭐⭐ | Reset Bender's Password (guessable security question) | Broken Authentication | `data/static/securityQuestions.yml` |
+
+**5-star alternates**
+
+| Stars | Challenge | Category | Where the code is |
+|---|---|---|---|
+| ⭐⭐⭐⭐⭐ | Reset Bjoern's Password (answer findable online) | Broken Authentication | `data/static/securityQuestions.yml` |
+| ⭐⭐⭐⭐⭐⭐ | Wallet Depletion (smart-contract flaw) | Miscellaneous | `contracts/*.sol` |
+
+**If you are really stuck (easier, 1–2 star — last resort only)**
+
+| Stars | Challenge | Category | Where the code is |
+|---|---|---|---|
+| ⭐⭐ | Admin Section (admin page open to normal users) | Broken Access Control | `frontend/src/app/app.routing.ts` |
+| ⭐⭐ | Login Admin (SQL Injection in login) | Injection | `routes/login.ts` |
+| ⭐ | Exposed Metrics (metrics endpoint open to everyone) | Sensitive Data Exposure | `server.ts` |
+
+Stars show how hard the **attack** is. All fixes are in code. Line numbers shift as the files are edited, so search each file for `vuln-code-snippet start` to find the exact block.
+
 
 Line numbers may shift as we edit. Search the file for `vuln-code-snippet start` to find the exact block for each challenge.
 
@@ -135,7 +152,7 @@ docker run --rm -v "%cd%":/zap/wrk:rw -t zaproxy/zap-stable zap-baseline.py -t h
    git push origin fix/<your-name>
    ```
 
-Amr and Ahmed both edit `server.ts` and `routes/updateProductReviews.ts`, in different places. Pull the latest `master` before opening your Pull Request to avoid conflicts.
+**Shared files — pull the latest `master` before opening your Pull Request:** `server.ts` is edited by Amr, Momen and Ahmed; `routes/passkey.ts` by Bashar and Momen. Each works in a different function, so conflicts stay small.
 
 ## Report template (one per vulnerability)
 
