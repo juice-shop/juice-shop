@@ -369,15 +369,21 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
   })
   app.use(morgan('combined', { stream: accessLogStream }))
 
-  // vuln-code-snippet start resetPasswordMortyChallenge
   /* Rate limiting */
   app.enable('trust proxy')
+  // patched: key the limiter on the real connection IP (req.socket.remoteAddress), not the
+  // attacker-controlled X-Forwarded-For header which could be rotated to evade the limit, and
+  // lower the ceiling so a guessable security answer can't be brute-forced in bulk. This raises
+  // the cost of guessing weak/OSINT-derived answers (resetPasswordBjoernChallenge,
+  // resetPasswordMortyChallenge). trust proxy stays enabled so passkey origin resolution is
+  // unaffected; only this limiter ignores the forwarded header.
   app.use('/rest/user/reset-password', rateLimit({
     windowMs: 5 * 60 * 1000,
-    max: 100,
-    keyGenerator ({ headers, ip }: { headers: any, ip: any }) { return headers['X-Forwarded-For'] ?? ip } // vuln-code-snippet vuln-line resetPasswordMortyChallenge
+    max: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req: any) => req.socket?.remoteAddress ?? 'unknown'
   }))
-  // vuln-code-snippet end resetPasswordMortyChallenge
 
   // vuln-code-snippet start changeProductChallenge
   /** Authorization **/

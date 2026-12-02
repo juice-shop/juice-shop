@@ -23,6 +23,12 @@ export function resetPassword () {
       next(new Error('Blocked illegal activity by ' + connection.remoteAddress))
       return
     }
+    // patched: reject non-string email/answer so a query operator object can't be smuggled
+    // into the lookup, and so comparison can't be bypassed with a crafted type.
+    if (typeof email !== 'string' || typeof answer !== 'string') {
+      res.status(400).send(res.__('Invalid request.'))
+      return
+    }
     if (!newPassword || newPassword === 'undefined') {
       res.status(401).send(res.__('Password cannot be empty.'))
       return
@@ -43,7 +49,9 @@ export function resetPassword () {
         if (user) {
           const updatedUser = await user.update({ password: newPassword })
           verifySecurityAnswerChallenges(updatedUser, answer)
-          res.json({ user: updatedUser })
+          // patched: confirm success without echoing the full user record (which includes the
+          // password hash and other sensitive fields) back to the caller.
+          res.json({ user: { id: updatedUser.id, email: updatedUser.email } })
         }
       } else {
         res.status(401).send(res.__('Wrong answer to security question.'))

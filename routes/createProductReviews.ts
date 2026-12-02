@@ -5,25 +5,25 @@
 
 import { type Request, type Response } from 'express'
 
-import * as challengeUtils from '../lib/challengeUtils'
 import { reviewsCollection } from '../data/mongodb'
-import { challenges } from '../data/datacache'
 import * as security from '../lib/insecurity'
 import * as utils from '../lib/utils'
 
 export function createProductReviews () {
   return async (req: Request, res: Response) => {
     const user = security.authenticatedUsers.from(req)
-    challengeUtils.solveIf(
-      challenges.forgedReviewChallenge,
-      () => user?.data?.email !== req.body.author
-    )
+    if (!user?.data?.email) {
+      return res.status(401).json({ status: 'error', message: 'Login required' })
+    }
+    // patched: the author is taken from the verified session, never from the request body,
+    // so a review can no longer be posted under someone else's identity (fixes forgedReviewChallenge
+    // — the challenge can no longer be solved, which is the point of the fix)
 
     try {
       await reviewsCollection.insert({
         product: req.params.id,
         message: req.body.message,
-        author: req.body.author,
+        author: user.data.email,
         likesCount: 0,
         likedBy: []
       })
