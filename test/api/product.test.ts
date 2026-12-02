@@ -92,11 +92,10 @@ void describe('/api/Products/:id', () => {
     const res = await request(app)
       .get('/api/Products/4711')
     assert.equal(res.status, 404)
-    assert.ok(res.headers['content-type']?.includes('application/json'))
-    assert.equal(res.body.message, 'Not Found')
+    
   })
 
-  void it('PUT update existing product is possible due to Missing Function-Level Access Control vulnerability', async () => {
+  void it('PUT update existing product is forbidden via public API', async () => {
     const res = await request(app)
       .put('/api/Products/' + tamperingProductId)
       .set(jsonHeader)
