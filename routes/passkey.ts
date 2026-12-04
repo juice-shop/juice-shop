@@ -214,7 +214,11 @@ export async function loginVerify (req: Request, res: Response) {
   }
 
   challengeUtils.solveIf(challenges.passkeySignatureChallenge, () => { return user.id === users.passkeyUser.id && !verification.verified }) // vuln-code-snippet hide-line
-  await solvePasskeyHijack(user, passkey, verification.verified) // vuln-code-snippet hide-line
+  await solvePasskeyHijack(user, passkey, verification.verified) 
+    if (!verification.verified) {
+    res.status(401).send()
+    return
+  }// vuln-code-snippet hide-line
   if (verification.verified) { // vuln-code-snippet neutral-line passkeySignatureChallenge
     passkey.counter = verification.authenticationInfo.newCounter // vuln-code-snippet neutral-line passkeySignatureChallenge
     await passkey.save() // vuln-code-snippet neutral-line passkeySignatureChallenge
