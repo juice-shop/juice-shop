@@ -1,7 +1,8 @@
 name: Test Discord
 
-on: 
+on:
   push:
+  pull_request:
 
 jobs:
   send-message:
@@ -10,5 +11,5 @@ jobs:
       - name: Send to Discord
         run: |
           curl -H "Content-Type: application/json" \
-          -d '{"content": "Hello! The GitHub to Discord link works!"}' \
+          -d '{"content": "Action triggered: ${{ github.event_name }} by ${{ github.actor }} on branch ${{ github.ref_name }}"}' \
           ${{ secrets.DISCORD_WEBHOOK_URL }}
