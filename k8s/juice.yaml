@@ -12,7 +12,7 @@ kind: Pod
 metadata:
   annotations:
     io.kubernetes.cri-o.SandboxID/juice: 159ab4544ae7af9c96755e45f534df787f44566335d456454c075cabe87ba204
-  creationTimestamp: "2026-12-06T17:05:08Z"
+  creationTimestamp: "2026-12-06T18:43:49Z"
   labels:
     app: podcontainer
   name: podcontainer
