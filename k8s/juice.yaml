@@ -1,0 +1,29 @@
+# Save the output of this file and use kubectl create -f to import
+# it into Kubernetes.
+#
+# Created with podman-5.7.0
+
+# NOTE: The namespace sharing for a pod has been modified by the user and is not the same as the
+# default settings for kubernetes. This can lead to unexpected behavior when running the generated
+# kube yaml in a kubernetes cluster.
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  annotations:
+    io.kubernetes.cri-o.SandboxID/juice: 159ab4544ae7af9c96755e45f534df787f44566335d456454c075cabe87ba204
+  creationTimestamp: "2026-12-06T17:05:08Z"
+  labels:
+    app: podcontainer
+  name: podcontainer
+spec:
+  containers:
+  - args:
+    - /juice-shop/build/app.js
+    image: localhost/juice-shop:1.0.0
+    name: juice
+    ports:
+    - containerPort: 3000
+      hostPort: 3000
+    securityContext:
+      runAsNonRoot: true
