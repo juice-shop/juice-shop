@@ -30,10 +30,27 @@ jobs:
               filename: f.filename,
               status: f.status,
               additions: f.additions,
-              deletions: f.deletions,
-              patch: f.patch
+              deletions: f.deletions
             }));
-            
+
+            // Evaluated here so that patches never have to be passed to later steps via env (ARG_MAX limits)
+            const isDocListOnly = filesData.length > 0 &&
+              filesData.every(f => ['REFERENCES.md', 'SOLUTIONS.md'].includes(f.filename)) &&
+              filesData.every(f => {
+                if (f.deletions > 0 || f.additions === 0 || !f.patch) return false;
+                const addedLines = f.patch.replace(/\r/g, '').split('\n')
+                  .filter(line => line.startsWith('+') && !line.startsWith('+++'))
+                  .map(line => line.slice(1));
+                if (addedLines.length === 0) return false;
+                const firstNonEmpty = addedLines.find(line => line.trim() !== '');
+                if (!firstNonEmpty || !/^\s*(?:[*+-]|\d+\.)\s+/.test(firstNonEmpty)) return false;
+                return addedLines.every(line =>
+                  /^\s*(?:[*+-]|\d+\.)\s+/.test(line) ||
+                  /^\s+\S/.test(line) ||
+                  /^\s*$/.test(line)
+                );
+              });
+
             // Fetch commits for DCO check
             const { data: commitsData } = await github.rest.pulls.listCommits({
               owner: context.repo.owner,
@@ -58,6 +75,7 @@ jobs:
             core.setOutput('author', author);
             core.setOutput('files', JSON.stringify(files));
             core.setOutput('commits', JSON.stringify(commits));
+            core.setOutput('doc_list_only', isDocListOnly ? 'true' : 'false');
             console.log(`Initialized PR information for #${pr.number} by ${author}.`);
 
       - name: "Check Org Membership"
@@ -87,31 +105,14 @@ jobs:
         with:
           script: |
             const pr = JSON.parse(process.env.PR_JSON);
-            const files = JSON.parse(process.env.FILES_JSON);
-            
-            const isDocListOnly = files.length > 0 && 
-              files.every(f => ['REFERENCES.md', 'SOLUTIONS.md'].includes(f.filename)) &&
-              files.every(f => {
-                if (f.deletions > 0 || f.additions === 0 || !f.patch) return false;
-                const addedLines = f.patch.replace(/\r/g, '').split('\n')
-                  .filter(line => line.startsWith('+') && !line.startsWith('+++'))
-                  .map(line => line.slice(1));
-                if (addedLines.length === 0) return false;
-                const firstNonEmpty = addedLines.find(line => line.trim() !== '');
-                if (!firstNonEmpty || !/^\s*(?:[*+-]|\d+\.)\s+/.test(firstNonEmpty)) return false;
-                return addedLines.every(line => 
-                  /^\s*(?:[*+-]|\d+\.)\s+/.test(line) || 
-                  /^\s+\S/.test(line) || 
-                  /^\s*$/.test(line)
-                );
-              });
+            const isDocListOnly = process.env.DOC_LIST_ONLY === 'true';
 
             const wrongBranch = pr.base.ref === 'master' && !isDocListOnly;
             core.setOutput('violation', wrongBranch ? 'true' : 'false');
             console.log(`Target branch check: ${wrongBranch ? '❌ FAILED' : '✅ PASSED'}`);
         env:
           PR_JSON: ${{ steps.init.outputs.pr }}
-          FILES_JSON: ${{ steps.init.outputs.files }}
+          DOC_LIST_ONLY: ${{ steps.init.outputs.doc_list_only }}
 
       - name: "Check AI Tool Disclosure"
         if: steps.membership.outputs.is_member == 'false'
@@ -185,23 +186,8 @@ jobs:
             const prBody = pr.body || '';
             
             let spamScore = 0;
-            
-            const isDocListOnly = files.length > 0 && 
-              files.every(f => ['REFERENCES.md', 'SOLUTIONS.md'].includes(f.filename)) &&
-              files.every(f => {
-                if (f.deletions > 0 || f.additions === 0 || !f.patch) return false;
-                const addedLines = f.patch.replace(/\r/g, '').split('\n')
-                  .filter(line => line.startsWith('+') && !line.startsWith('+++'))
-                  .map(line => line.slice(1));
-                if (addedLines.length === 0) return false;
-                const firstNonEmpty = addedLines.find(line => line.trim() !== '');
-                if (!firstNonEmpty || !/^\s*(?:[*+-]|\d+\.)\s+/.test(firstNonEmpty)) return false;
-                return addedLines.every(line => 
-                  /^\s*(?:[*+-]|\d+\.)\s+/.test(line) || 
-                  /^\s+\S/.test(line) || 
-                  /^\s*$/.test(line)
-                );
-              });
+
+            const isDocListOnly = process.env.DOC_LIST_ONLY === 'true';
 
             if (!isDocListOnly) {
               const sastDastTools = /semgrep|snyk|sonar|fortify|checkmarx|veracode|trivy|grype|zap|burp/i;
@@ -331,6 +317,7 @@ jobs:
           PR_JSON: ${{ steps.init.outputs.pr }}
           FILES_JSON: ${{ steps.init.outputs.files }}
           COMMITS_JSON: ${{ steps.init.outputs.commits }}
+          DOC_LIST_ONLY: ${{ steps.init.outputs.doc_list_only }}
           BRANCH_VIOLATION: ${{ steps.branch.outputs.violation }}
           AI_VIOLATION: ${{ steps.ai.outputs.violation }}
           AFFIRMATION_VIOLATION: ${{ steps.affirmation.outputs.violation }}
