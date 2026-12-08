@@ -63,9 +63,16 @@ jobs:
               }
             }));
             
+            // Cap the body so PR_JSON stays well below the 128 KiB per-env-var limit (MAX_ARG_STRLEN) in later steps.
+            // Measured on the JSON-encoded form, as escaping can inflate the size by up to 6x.
+            let body = pr.body || '';
+            while (Buffer.byteLength(JSON.stringify(body)) > 64000) {
+              body = body.slice(0, Math.floor(body.length * 0.9));
+            }
+
             const filteredPr = {
               number: pr.number,
-              body: pr.body,
+              body: body,
               title: pr.title,
               base: { ref: pr.base.ref },
               user: { login: pr.user.login }
