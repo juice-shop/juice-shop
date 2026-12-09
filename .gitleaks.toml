@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore intentional OWASP Juice Shop test fixtures"
+paths = [
+  '''test/.*''',
+  '''data/static/.*''',
+  '''(infrastructure/)?terraform/.*''',
+  '''frontend/src/app/manage-passkeys/.*'''
+]
