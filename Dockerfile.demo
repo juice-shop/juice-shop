@@ -1,5 +1,7 @@
-FROM python:3.12-slim
+FROM python:3.12-alpine
 WORKDIR /app
-RUN useradd -m -u 10001 appuser
+RUN apk upgrade --no-cache \
+    && pip install --no-cache-dir --upgrade pip \
+    && adduser -D -u 10001 appuser
 USER 10001
 CMD ["python", "--version"]
