@@ -1,7 +1,7 @@
 FROM python:3.12-alpine
 WORKDIR /app
 RUN apk upgrade --no-cache \
-    && pip install --no-cache-dir --upgrade pip \
+    && pip uninstall -y pip \
     && adduser -D -u 10001 appuser
 USER 10001
 CMD ["python", "--version"]
