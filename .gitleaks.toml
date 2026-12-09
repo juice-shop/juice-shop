@@ -2,10 +2,16 @@
 useDefault = true
 
 [allowlist]
-description = "Ignore intentional OWASP Juice Shop test fixtures"
+description = "Ignore intentional legacy OWASP Juice Shop fixtures (2014-2026)"
 paths = [
   '''test/.*''',
-  '''data/static/.*''',
+  '''cypress/.*''',
+  '''.*\.spec\.ts$''',
+  '''data/.*''',
   '''(infrastructure/)?terraform/.*''',
-  '''frontend/src/app/manage-passkeys/.*'''
+  '''frontend/src/app/(manage-passkeys|faucet)/.*''',
+  '''routes/login\.(ts|js)$''',
+  '''lib/insecurity\.js$''',
+  '''server\.js$''',
+  '''\.travis\.yml$'''
 ]
