@@ -38,3 +38,18 @@ jobs:
     steps:
       - name: Result
         run: echo "Scan result $SCAN_RESULT"
+
+  lint-dockerfile:
+    runs-on: ububntu-latest
+    needs: [summary, secret-scan]
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: lint Dockerfile
+        uses: actions/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387
+        with:
+          dockerfile: Dockerfile
+          failure-threshold: warning
