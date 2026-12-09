@@ -29,7 +29,7 @@ jobs:
           GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
 
   summary:
-    needs: [secret-scan]
+    needs: [secret-scan, lint-dockerfile, build-and-scan]
     runs-on: ubuntu-latest
     if: ${{always()}}
     env:
@@ -41,7 +41,6 @@ jobs:
 
   lint-dockerfile:
     runs-on: ubuntu-latest
-    needs: [summary, secret-scan]
     permissions:
       contents: read
     steps:
@@ -51,5 +50,35 @@ jobs:
       - name: lint Dockerfile
         uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387
         with:
-          dockerfile: Dockerfile
+          dockerfile: Dockerfile.demo
           failure-threshold: warning
+
+  build-and-scan:
+    needs: [lint-dockerfile]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Build Docker image
+        run: docker build -f Dockerfile.demo -t demo-app:ci .
+
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1
+        with:
+          scan-type: "image"
+          image-ref: "demo-app:ci"
+          format: "sarif"
+          output: "trivy-results.sarif"
+          severity: "HIGH,CRITICAL"
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Upload Trivy SARIF
+        if: ${{ always() }}
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: "trivy-results.sarif"
