@@ -33,3 +33,26 @@ jobs:
       - uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: semgrep.sarif
+
+  sca:
+    name: Bibliotheques vulnerables (Trivy fs)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "${{ github.workspace }}:/src" aquasec/trivy fs --scanners vuln --severity HIGH,CRITICAL --format sarif --output /src/trivy-fs.sarif /src
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-fs.sarif
+          category: trivy-fs
+
+  image:
+    name: Image Docker et SBOM (Trivy image)
+    runs-on: ubuntu-latest
+    steps:
+      - run: mkdir -p resultats
+      - run: docker run --rm -v "${{ github.workspace }}/resultats:/out" aquasec/trivy image --severity HIGH,CRITICAL --format table --output /out/trivy-image.txt bkimminich/juice-shop
+      - run: docker run --rm -v "${{ github.workspace }}/resultats:/out" aquasec/trivy image --format cyclonedx --output /out/sbom.cdx.json bkimminich/juice-shop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trivy-image-et-sbom
+          path: resultats/
