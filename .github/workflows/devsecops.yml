@@ -56,3 +56,24 @@ jobs:
         with:
           name: trivy-image-et-sbom
           path: resultats/
+
+  dast:
+    name: Scan dynamique (OWASP ZAP)
+    runs-on: ubuntu-latest
+    services:
+      juiceshop:
+        image: bkimminich/juice-shop
+        ports:
+          - 3000:3000
+    steps:
+      - name: Attendre que Juice Shop soit pret
+        run: curl --retry 30 --retry-delay 5 --retry-all-errors -s -o /dev/null http://localhost:3000
+      - name: Lancer ZAP
+        run: |
+          mkdir -p zap && chmod 777 zap
+          docker run --rm --network host -v "${{ github.workspace }}/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:3000 -r zap-rapport.html -I
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rapport-zap
+          path: zap/
