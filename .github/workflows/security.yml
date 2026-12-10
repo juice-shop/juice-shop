@@ -29,15 +29,18 @@ jobs:
           GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
 
   summary:
-    needs: [secret-scan, lint-dockerfile, build-and-scan]
+    needs: [secret-scan, lint-dockerfile, build-and-scan, deps-scan]
     runs-on: ubuntu-latest
     if: ${{always()}}
     env:
       SCAN_RESULT: ${{needs.secret-scan.result}}
+      DEPS_RESULT: ${{ needs.deps-scan.result }}
 
     steps:
       - name: Result
-        run: echo "Scan result $SCAN_RESULT"
+        run: |
+          echo "Scan result $SCAN_RESULT" 
+          echo "Deps scan: $DEPS_RESULT"
 
   lint-dockerfile:
     runs-on: ubuntu-latest
@@ -82,8 +85,9 @@ jobs:
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: "trivy-results.sarif"
+          category: "trivy-image"
+
   deps-scan:
-    needs: [summary]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -100,7 +104,14 @@ jobs:
           scan-ref: "."
           scanners: "vuln"
           format: "sarif"
-          output: "trivy-results.sarif"
+          output: "trivy-fs.sarif"
           severity: "HIGH,CRITICAL"
           ignore-unfixed: true
           exit-code: "1"
+
+      - name: Upload Trivy fs SARIF
+        if: ${{ always() }}
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: "trivy-fs.sarif"
+          category: "trivy-fs"
