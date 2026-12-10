@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule: 
+      interval: "weekly"
+    open-pull-weekly-limit: 3
+
+ - package-ecosystem: "npm"
+    directory: "/"
+    schedule: 
+      interval: "weekly"
+    open-pull-weekly-limit: 3
+
+ - package-ecosystem: "docker"
+    directory: "/"
+    schedule: 
+      interval: "weekly"
+    open-pull-weekly-limit: 3
+
