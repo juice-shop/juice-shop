@@ -13,6 +13,7 @@ permissions:
 jobs:
   secrets:
     name: Detection de secrets (Gitleaks)
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,37 +22,45 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        continue-on-error: true
 
   sast:
     name: Analyse du code (Semgrep)
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     container: semgrep/semgrep
     steps:
       - uses: actions/checkout@v4
-      - run: semgrep scan --config p/javascript --config p/owasp-top-ten --sarif --output semgrep.sarif || true
+      - name: Scan complet (rapport)
+        run: semgrep scan --config p/javascript --config p/owasp-top-ten --sarif --output semgrep.sarif || true
       - uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: semgrep.sarif
+      - name: Security gate (bloque sur les alertes ERROR)
+        run: semgrep scan --config p/javascript --config p/owasp-top-ten --severity ERROR --error
 
   sca:
     name: Bibliotheques vulnerables (Trivy fs)
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker run --rm -v "${{ github.workspace }}:/src" aquasec/trivy fs --scanners vuln --severity HIGH,CRITICAL --format sarif --output /src/trivy-fs.sarif /src
+      - name: Scan complet (rapport)
+        run: docker run --rm -v "${{ github.workspace }}:/src" aquasec/trivy fs --db-repository public.ecr.aws/aquasecurity/trivy-db --scanners vuln --severity HIGH,CRITICAL --format sarif --output /src/trivy-fs.sarif /src
       - uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: trivy-fs.sarif
           category: trivy-fs
+      - name: Security gate (bloque sur les failles CRITICAL)
+        run: docker run --rm -v "${{ github.workspace }}:/src" aquasec/trivy fs --db-repository public.ecr.aws/aquasecurity/trivy-db --scanners vuln --severity CRITICAL --exit-code 1 /src
 
   image:
     name: Image Docker et SBOM (Trivy image)
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - run: mkdir -p resultats
-      - run: docker run --rm -v "${{ github.workspace }}/resultats:/out" aquasec/trivy image --severity HIGH,CRITICAL --format table --output /out/trivy-image.txt bkimminich/juice-shop
-      - run: docker run --rm -v "${{ github.workspace }}/resultats:/out" aquasec/trivy image --format cyclonedx --output /out/sbom.cdx.json bkimminich/juice-shop
+      - run: docker run --rm -v "${{ github.workspace }}/resultats:/out" aquasec/trivy image --db-repository public.ecr.aws/aquasecurity/trivy-db --severity HIGH,CRITICAL --format table --output /out/trivy-image.txt bkimminich/juice-shop
+      - run: docker run --rm -v "${{ github.workspace }}/resultats:/out" aquasec/trivy image --db-repository public.ecr.aws/aquasecurity/trivy-db --format cyclonedx --output /out/sbom.cdx.json bkimminich/juice-shop
       - uses: actions/upload-artifact@v4
         with:
           name: trivy-image-et-sbom
@@ -59,6 +68,7 @@ jobs:
 
   dast:
     name: Scan dynamique (OWASP ZAP)
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     services:
       juiceshop:
@@ -71,7 +81,7 @@ jobs:
       - name: Lancer ZAP
         run: |
           mkdir -p zap && chmod 777 zap
-          docker run --rm --network host -v "${{ github.workspace }}/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:3000 -r zap-rapport.html -I
+          docker run --rm --network host -v "${{ github.workspace }}/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:3000 -r zap-rapport.html -I -m 2 -T 10
       - uses: actions/upload-artifact@v4
         if: always()
         with:
