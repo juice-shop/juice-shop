@@ -213,5 +213,9 @@
     "esbuild@0.28.1": true,
     "@scarf/scarf": false,
     "cypress@16.2.0": true
+  },
+  "overrides": {
+    "handlebars": "4.7.10",
+    "proxy-addr": "2.0.8"
   }
 }

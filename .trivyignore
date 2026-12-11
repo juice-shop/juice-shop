@@ -1,0 +1,13 @@
+# Risques acceptes - revus le 11/12/2026
+# jsonwebtoken : version vulnerable utilisee volontairement par les challenges Juice Shop
+CVE-2015-9235
+# crypto-js : mise a jour majeure (3 -> 4), risque de casser l'application
+CVE-2023-46233
+CVE-2026-71851
+# lodash : mise a jour majeure (2 -> 4), vulnerabilite volontaire de Juice Shop
+CVE-2019-10744
+# marsdb : aucune version corrigee n'existe
+GHSA-5mrr-rgp6-x4gr
+# tar : mise a jour majeure (6 -> 7), outil d'installation, pas expose aux utilisateurs
+CVE-2026-59873
+CVE-XXXX
