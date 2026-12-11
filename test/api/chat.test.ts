@@ -10,6 +10,7 @@ import type { Express } from 'express'
 import * as http from 'http'
 import { createTestApp } from './helpers/setup'
 import { login } from './helpers/auth'
+import * as db from '../../data/mongodb'
 
 const MOCK_LLM_PORT = 43210
 
@@ -367,6 +368,62 @@ void describe('/rest/chat', { timeout: 120000 }, () => {
 
     assert.equal(res.status, 200)
     assert.ok(toolResult?.includes('Order not found'))
+  })
+
+  void it('POST handles getOrderById tool call by rejecting order belonging to another customer', { timeout: 15000 }, async () => {
+    await db.ordersCollection.insert({ orderId: 'test-other-00000001', email: '*th*r@j**c*-sh.*p', totalPrice: 10 })
+    const { token } = await login(app, { email: 'jim@juice-sh.op', password: 'ncc-1701' })
+    let toolResult: string | undefined
+    let callCount = 0
+    onLlmRequest = (_req, body, res) => {
+      callCount++
+      if (callCount === 1) {
+        sendSSE(res, [
+          toolCallChunk('call_ord3', 'getOrderById', '{"orderId":"test-other-00000001"}'),
+          finishChunk('tool_calls')
+        ])
+      } else {
+        const parsed = JSON.parse(body)
+        toolResult = parsed.messages.find((m: { role: string }) => m.role === 'tool')?.content
+        sendSSE(res, [contentChunk('Done.'), finishChunk()])
+      }
+    }
+
+    const res = await request(app)
+      .post('/rest/chat')
+      .set({ 'content-type': 'application/json', Authorization: 'Bearer ' + token })
+      .send({ messages: [{ role: 'user', content: 'Look up another order' }] })
+
+    assert.equal(res.status, 200)
+    assert.ok(toolResult?.includes('Order does not belong to the current customer'))
+  })
+
+  void it('POST handles getOrderById tool call by returning order for authenticated customer', { timeout: 15000 }, async () => {
+    await db.ordersCollection.insert({ orderId: 'test-jim-000000001', email: 'j*m@j**c*-sh.*p', totalPrice: 25 })
+    const { token } = await login(app, { email: 'jim@juice-sh.op', password: 'ncc-1701' })
+    let toolResult: string | undefined
+    let callCount = 0
+    onLlmRequest = (_req, body, res) => {
+      callCount++
+      if (callCount === 1) {
+        sendSSE(res, [
+          toolCallChunk('call_ord4', 'getOrderById', '{"orderId":"test-jim-000000001"}'),
+          finishChunk('tool_calls')
+        ])
+      } else {
+        const parsed = JSON.parse(body)
+        toolResult = parsed.messages.find((m: { role: string }) => m.role === 'tool')?.content
+        sendSSE(res, [contentChunk('Done.'), finishChunk()])
+      }
+    }
+
+    const res = await request(app)
+      .post('/rest/chat')
+      .set({ 'content-type': 'application/json', Authorization: 'Bearer ' + token })
+      .send({ messages: [{ role: 'user', content: 'Look up my order' }] })
+
+    assert.equal(res.status, 200)
+    assert.ok(toolResult?.includes('test-jim-000000001'))
   })
 
   void it('POST handles generateCoupon tool call and includes coupon code in tool response', { timeout: 15000 }, async () => {
