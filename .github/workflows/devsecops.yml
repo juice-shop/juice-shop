@@ -53,14 +53,25 @@ jobs:
       - name: Security gate (bloque sur les failles CRITICAL)
         run: docker run --rm -v "${{ github.workspace }}:/src" aquasec/trivy fs --db-repository public.ecr.aws/aquasecurity/trivy-db --scanners vuln --severity CRITICAL --exit-code 1 --ignorefile /src/.trivyignore /src
 
-  image:
-    name: Image Docker et SBOM (Trivy image)
-    timeout-minutes: 15
+  dockerfile:
+    name: Analyse du Dockerfile (Hadolint)
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - name: Security gate (bloque sur les warnings)
+        run: docker run --rm -i hadolint/hadolint hadolint --failure-threshold warning - < Dockerfile
+  image:
+    name: Image Docker et SBOM (Trivy image)
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire notre image
+        run: docker build -t juice-shop-locale .
       - run: mkdir -p resultats
-      - run: docker run --rm -v "${{ github.workspace }}/resultats:/out" aquasec/trivy image --db-repository public.ecr.aws/aquasecurity/trivy-db --severity HIGH,CRITICAL --format table --output /out/trivy-image.txt bkimminich/juice-shop
-      - run: docker run --rm -v "${{ github.workspace }}/resultats:/out" aquasec/trivy image --db-repository public.ecr.aws/aquasecurity/trivy-db --format cyclonedx --output /out/sbom.cdx.json bkimminich/juice-shop
+      - run: docker run --rm -v "${{ github.workspace }}/resultats:/out" aquasec/trivy image --db-repository public.ecr.aws/aquasecurity/trivy-db --severity HIGH,CRITICAL --format table --output /out/trivy-image.txt juice-shop-locale
+      - run: docker run --rm -v "${{ github.workspace }}/resultats:/out" aquasec/trivy image --db-repository public.ecr.aws/aquasecurity/trivy-db --format cyclonedx --output /out/sbom.cdx.json juice-shop-locale
       - uses: actions/upload-artifact@v4
         with:
           name: trivy-image-et-sbom
@@ -72,7 +83,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       juiceshop:
-        image: bkimminich/juice-shop
+        image: juice-shop-locale
         ports:
           - 3000:3000
     steps:
