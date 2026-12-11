@@ -115,3 +115,28 @@ jobs:
         with:
           sarif_file: "trivy-fs.sarif"
           category: "trivy-fs"
+
+  sast-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+
+      - name: Run Semgrep SAST
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/src" semgrep/semgrep \
+            semgrep scan \
+            --config p/owasp-top-ten \
+            --sarif \
+            --output /src/semgrep.sarif \
+            --error
+
+      - name: Upload Semgrep SARIF
+        if: ${{ always() }}
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep-sast
