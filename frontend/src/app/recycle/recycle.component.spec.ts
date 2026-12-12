@@ -16,7 +16,6 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing'
 
 import { RecycleComponent } from './recycle.component'
 import { MatFormFieldModule } from '@angular/material/form-field'
-import { ReactiveFormsModule } from '@angular/forms'
 import { MatCheckboxModule } from '@angular/material/checkbox'
 import { MatNativeDateModule } from '@angular/material/core'
 import { of, throwError } from 'rxjs'
@@ -72,7 +71,6 @@ describe('RecycleComponent', () => {
         TestBed.configureTestingModule({
             imports: [RouterTestingModule,
                 TranslateModule.forRoot(),
-                ReactiveFormsModule,
                 MatFormFieldModule,
                 MatInputModule,
                 MatButtonModule,
@@ -111,20 +109,26 @@ describe('RecycleComponent', () => {
         expect(component).toBeTruthy()
     })
 
+    const setRecycle = (values: Partial<{ quantity: number | null, pickUpDate: Date | string | null, pickup: boolean }>) => {
+        component.recycleModel.update((model) => ({
+            ...model,
+            ...values,
+            pickUpDate: values.pickUpDate === undefined ? model.pickUpDate : values.pickUpDate as Date | null
+        }))
+    }
+
     it('should reset the form by calling resetForm', () => {
         component.addressId = '1'
-        component.recycleQuantityControl.setValue('100')
-        component.pickUpDateControl.setValue('10/7/2018')
-        component.pickup.setValue(true)
+        setRecycle({ quantity: 100, pickUpDate: new Date('10/7/2018'), pickup: true })
         component.resetForm()
         expect(component.addressId).toBeUndefined()
-        expect(component.recycleQuantityControl.value).toBe('')
-        expect(component.recycleQuantityControl.untouched).toBe(true)
-        expect(component.recycleQuantityControl.pristine).toBe(true)
-        expect(component.pickUpDateControl.value).toBe('')
-        expect(component.pickUpDateControl.untouched).toBe(true)
-        expect(component.pickUpDateControl.pristine).toBe(true)
-        expect(component.pickup.value).toBe(false)
+        expect(component.recycleModel().quantity).toBe(null)
+        expect(component.recycleForm.quantity().touched()).toBe(false)
+        expect(component.recycleForm.quantity().dirty()).toBe(false)
+        expect(component.recycleModel().pickUpDate).toBe(null)
+        expect(component.recycleForm.pickUpDate().touched()).toBe(false)
+        expect(component.recycleForm.pickUpDate().dirty()).toBe(false)
+        expect(component.recycleModel().pickup).toBe(false)
     })
 
     it('should hold the user id of the currently logged in user', () => {
@@ -152,8 +156,7 @@ describe('RecycleComponent', () => {
         vi.spyOn(component, 'initRecycle')
         vi.spyOn(component.addressComponent, 'load')
         component.addressId = '1'
-        component.recycleQuantityControl.setValue(100)
-        component.pickup.setValue(false)
+        setRecycle({ quantity: 100, pickup: false })
         const recycle = { UserId: undefined, AddressId: '1', quantity: 100 }
         component.save()
         expect(vi.mocked(recycleService.save).mock.calls.length).toBe(1)
@@ -170,9 +173,7 @@ describe('RecycleComponent', () => {
         vi.spyOn(component, 'initRecycle')
         vi.spyOn(component.addressComponent, 'load')
         component.addressId = '1'
-        component.recycleQuantityControl.setValue(100)
-        component.pickup.setValue(true)
-        component.pickUpDateControl.setValue('10/7/2018')
+        setRecycle({ quantity: 100, pickup: true, pickUpDate: '10/7/2018' as any })
         const recycle = { isPickUp: true, date: '10/7/2018', UserId: undefined, AddressId: '1', quantity: 100 }
         component.save()
         expect(vi.mocked(recycleService.save).mock.calls.length).toBe(1)
@@ -230,13 +231,13 @@ describe('RecycleComponent', () => {
     })
 
     it('should show pickup controls for recycling quantities above 100 liters', () => {
-        component.recycleQuantityControl.setValue(101)
+        setRecycle({ quantity: 101 })
         fixture.detectChanges()
 
         expect(fixture.nativeElement.querySelector('mat-checkbox')).toBeTruthy()
         const formFieldsBeforePickup = fixture.nativeElement.querySelectorAll('mat-form-field').length
 
-        component.pickup.setValue(true)
+        setRecycle({ pickup: true })
         fixture.detectChanges()
 
         expect(fixture.nativeElement.querySelectorAll('mat-form-field').length).toBe(formFieldsBeforePickup + 1)
