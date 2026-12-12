@@ -5,7 +5,6 @@
 
 import { ComplaintService } from '../Services/complaint.service'
 import { UserService } from '../Services/user.service'
-import { ReactiveFormsModule } from '@angular/forms'
 import { MatCardModule } from '@angular/material/card'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { FileItem, FileUploadModule } from 'ng2-file-upload'
@@ -47,8 +46,7 @@ describe('ComplaintComponent', () => {
         translateService.onDefaultLangChange = new EventEmitter()
 
         await TestBed.configureTestingModule({
-            imports: [ReactiveFormsModule,
-                FileUploadModule,
+            imports: [FileUploadModule,
                 TranslateModule.forRoot(),
                 MatCardModule,
                 MatFormFieldModule,
@@ -77,29 +75,29 @@ describe('ComplaintComponent', () => {
     })
 
     it('should have customerControl as disabled', () => {
-        expect(component.customerControl.disabled).toBe(true)
+        expect(component.complaintForm.customer().disabled()).toBe(true)
     })
 
     it('should be compulsory to provide a message', () => {
-        component.messageControl.setValue('')
-        expect(component.messageControl.valid).toBeFalsy()
-        component.messageControl.setValue('aa')
-        expect(component.messageControl.valid).toBe(true)
+        component.complaintModel.update((model) => ({ ...model, message: '' }))
+        expect(component.complaintForm.message().valid()).toBeFalsy()
+        component.complaintModel.update((model) => ({ ...model, message: 'aa' }))
+        expect(component.complaintForm.message().valid()).toBe(true)
     })
 
     it('should have a message of maximum 4096 characters', () => {
-        component.messageControl.setValue('a'.repeat(4096 + 1))
-        expect(component.messageControl.valid).toBeFalsy()
-        component.messageControl.setValue("a")
-        expect(component.messageControl.valid).toBe(true)
+        component.complaintModel.update((model) => ({ ...model, message: 'a'.repeat(4096 + 1) }))
+        expect(component.complaintForm.message().valid()).toBeFalsy()
+        component.complaintModel.update((model) => ({ ...model, message: 'a' }))
+        expect(component.complaintForm.message().valid()).toBe(true)
     })
 
     it('should reset form by calling resetForm', () => {
-        component.messageControl.setValue('Message')
+        component.complaintModel.update((model) => ({ ...model, message: 'Message' }))
         component.resetForm()
-        expect(component.messageControl.pristine).toBe(true)
-        expect(component.messageControl.untouched).toBe(true)
-        expect(component.messageControl.value).toBe('')
+        expect(component.complaintForm.message().dirty()).toBe(false)
+        expect(component.complaintForm.message().touched()).toBe(false)
+        expect(component.complaintModel().message).toBe('')
     })
 
     it('should miss complaint object if retrieving currently logged in user fails', () => {
@@ -119,7 +117,7 @@ describe('ComplaintComponent', () => {
         userService.whoAmI.mockReturnValue(of({}))
         component.ngOnInit()
         expect(component.userEmail).toBeUndefined()
-        expect(component.customerControl.value).toBeUndefined()
+        expect(component.complaintModel().customer).toBeUndefined()
     })
 
     it('should display support message with #id and reset complaint form on saving complaint', () => {
@@ -164,7 +162,7 @@ describe('ComplaintComponent', () => {
             complaintService.save.mockReturnValue(of({ id: 99 }))
             translateService.get.mockReturnValue(throwError(() => 'CUSTOMER_SUPPORT_COMPLAINT_REPLY'))
             component.complaint = {}
-            component.messageControl.setValue('a complaint message')
+            component.complaintModel.update((model) => ({ ...model, message: 'a complaint message' }))
             component.saveComplaint()
             expect(component.confirmation).toBe('CUSTOMER_SUPPORT_COMPLAINT_REPLY')
         })

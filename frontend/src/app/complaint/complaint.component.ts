@@ -6,8 +6,8 @@
 import { environment } from '../../environments/environment'
 import { ComplaintService } from '../Services/complaint.service'
 import { UserService } from '../Services/user.service'
-import { Component, ElementRef, type OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core'
-import { UntypedFormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
+import { Component, ElementRef, type OnInit, ViewChild, inject, signal, ChangeDetectionStrategy } from '@angular/core'
+import { disabled, FormField, form, maxLength, required } from '@angular/forms/signals'
 import { FileUploader, FileUploadModule } from 'ng2-file-upload'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faBomb } from '@fortawesome/free-solid-svg-icons'
@@ -27,7 +27,7 @@ library.add(faBomb)
   selector: 'app-complaint',
   templateUrl: './complaint.component.html',
   styleUrls: ['./complaint.component.scss'],
-  imports: [MatCardModule, TranslateModule, MatFormFieldModule, MatLabel, MatInputModule, FormsModule, ReactiveFormsModule, MatHint, MatError, FileUploadModule, MatButtonModule, MatIconModule]
+  imports: [MatCardModule, TranslateModule, MatFormFieldModule, MatLabel, MatInputModule, FormField, MatHint, MatError, FileUploadModule, MatButtonModule, MatIconModule]
 })
 export class ComplaintComponent implements OnInit {
   private readonly userService = inject(UserService)
@@ -36,8 +36,14 @@ export class ComplaintComponent implements OnInit {
 
   public readonly maxMessageLength = 4096
 
-  public customerControl: UntypedFormControl = new UntypedFormControl({ value: '', disabled: true }, [])
-  public messageControl: UntypedFormControl = new UntypedFormControl('', [Validators.required, Validators.maxLength(this.maxMessageLength)])
+  public readonly complaintModel = signal({ customer: '', message: '' })
+
+  public readonly complaintForm = form(this.complaintModel, (s) => {
+    disabled(s.customer, { when: () => true })
+    required(s.message)
+    maxLength(s.message, 4096)
+  })
+
   @ViewChild('fileControl', { static: true }) fileControl!: ElementRef // For controlling the DOM Element for file input.
   public fileUploadError: any = undefined // For controlling error handling related to file input.
   public uploader: FileUploader = new FileUploader({
@@ -73,7 +79,7 @@ export class ComplaintComponent implements OnInit {
         this.complaint = {}
         this.complaint.UserId = user.id
         this.userEmail = user.email
-        this.customerControl.setValue(this.userEmail)
+        this.complaintModel.update((model) => ({ ...model, customer: this.userEmail }))
       },
       error: (err) => {
         this.complaint = undefined
@@ -92,7 +98,7 @@ export class ComplaintComponent implements OnInit {
   }
 
   saveComplaint () {
-    this.complaint.message = this.messageControl.value
+    this.complaint.message = this.complaintModel().message
     this.complaintService.save(this.complaint).subscribe({
       next: (savedComplaint: any) => {
         this.translate.get('CUSTOMER_SUPPORT_COMPLAINT_REPLY', { ref: savedComplaint.id }).subscribe({
@@ -112,9 +118,7 @@ export class ComplaintComponent implements OnInit {
   }
 
   resetForm () {
-    this.messageControl.setValue('')
-    this.messageControl.markAsUntouched()
-    this.messageControl.markAsPristine()
+    this.complaintForm.message().reset('')
     this.fileControl.nativeElement.value = null
   }
 }
