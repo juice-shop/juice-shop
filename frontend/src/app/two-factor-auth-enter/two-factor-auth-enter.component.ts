@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Component, NgZone, inject, ChangeDetectionStrategy } from '@angular/core'
-import { UntypedFormControl, UntypedFormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
+import { Component, NgZone, inject, signal, ChangeDetectionStrategy } from '@angular/core'
+import { FormField, FormRoot, form, maxLength, minLength, pattern, required } from '@angular/forms/signals'
 import { TwoFactorAuthService } from '../Services/two-factor-auth-service'
 import { CookieService } from 'ngy-cookie'
 import { UserService } from '../Services/user.service'
@@ -22,16 +22,12 @@ import { MatCardModule } from '@angular/material/card'
 
 library.add(faUnlockAlt)
 
-interface TokenEnterFormFields {
-  token: string
-}
-
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-two-factor-auth-enter',
   templateUrl: './two-factor-auth-enter.component.html',
   styleUrls: ['./two-factor-auth-enter.component.scss'],
-  imports: [MatCardModule, TranslateModule, FormsModule, ReactiveFormsModule, MatFormFieldModule, MatLabel, MatInputModule, MatIconModule, MatSuffix, MatTooltip, MatHint, MatError, MatButtonModule, MatIconModule]
+  imports: [MatCardModule, TranslateModule, FormRoot, FormField, MatFormFieldModule, MatLabel, MatInputModule, MatIconModule, MatSuffix, MatTooltip, MatHint, MatError, MatButtonModule, MatIconModule]
 })
 export class TwoFactorAuthEnterComponent {
   private readonly twoFactorAuthService = inject(TwoFactorAuthService)
@@ -40,16 +36,21 @@ export class TwoFactorAuthEnterComponent {
   private readonly router = inject(Router)
   private readonly ngZone = inject(NgZone)
 
-  public twoFactorForm: UntypedFormGroup = new UntypedFormGroup({
-    token: new UntypedFormControl('', [Validators.minLength(6), Validators.maxLength(6), Validators.required, Validators.pattern('^[\\d]{6}$')])
+  public readonly twoFactorModel = signal({ token: '' })
+
+  public readonly twoFactorForm = form(this.twoFactorModel, (s) => {
+    required(s.token)
+    minLength(s.token, 6)
+    maxLength(s.token, 6)
+    pattern(s.token, /^\d{6}$/)
   })
 
   public errored = false
 
   verify () {
-    const fields: TokenEnterFormFields = this.twoFactorForm.value
+    const token = this.twoFactorModel().token
 
-    this.twoFactorAuthService.verify(fields.token).subscribe({
+    this.twoFactorAuthService.verify(token).subscribe({
       next: (authentication) => {
         localStorage.setItem('token', authentication.token)
         const expires = new Date()
