@@ -9,7 +9,6 @@ import { MatCardModule } from '@angular/material/card'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { MatInputModule } from '@angular/material/input'
-import { ReactiveFormsModule } from '@angular/forms'
 
 import { of, throwError } from 'rxjs'
 import { MatTableModule } from '@angular/material/table'
@@ -53,7 +52,6 @@ describe('PaymentMethodComponent', () => {
 
         TestBed.configureTestingModule({
             imports: [TranslateModule.forRoot(),
-                ReactiveFormsModule,
                 MatCardModule,
                 MatTableModule,
                 MatFormFieldModule,
@@ -112,59 +110,60 @@ describe('PaymentMethodComponent', () => {
         expect(console.log).toHaveBeenCalledWith('Error')
     })
 
+    const setPaymentMethod = (values: Partial<{ name: string, number: number | null, month: string, year: string }>) => {
+        component.paymentMethodModel.update((model) => ({ ...model, ...values }))
+    }
+
     it('should reinitizalise new payment method form by calling resetForm', () => {
-        component.nameControl.setValue('jim')
-        component.numberControl.setValue(1234567887654321)
-        component.monthControl.setValue(12)
-        component.yearControl.setValue(2085)
+        setPaymentMethod({ name: 'jim', number: 1234567887654321, month: '12', year: '2085' })
         component.resetForm()
-        expect(component.nameControl.value).toBe('')
-        expect(component.nameControl.pristine).toBe(true)
-        expect(component.nameControl.untouched).toBe(true)
-        expect(component.numberControl.value).toBe('')
-        expect(component.numberControl.pristine).toBe(true)
-        expect(component.numberControl.untouched).toBe(true)
-        expect(component.monthControl.value).toBe('')
-        expect(component.monthControl.pristine).toBe(true)
-        expect(component.monthControl.untouched).toBe(true)
-        expect(component.yearControl.value).toBe('')
-        expect(component.yearControl.pristine).toBe(true)
-        expect(component.yearControl.untouched).toBe(true)
+        expect(component.paymentMethodModel().name).toBe('')
+        expect(component.paymentMethodForm.name().dirty()).toBe(false)
+        expect(component.paymentMethodForm.name().touched()).toBe(false)
+        expect(component.paymentMethodModel().number).toBe(null)
+        expect(component.paymentMethodForm.number().dirty()).toBe(false)
+        expect(component.paymentMethodForm.number().touched()).toBe(false)
+        expect(component.paymentMethodModel().month).toBe('')
+        expect(component.paymentMethodForm.month().dirty()).toBe(false)
+        expect(component.paymentMethodForm.month().touched()).toBe(false)
+        expect(component.paymentMethodModel().year).toBe('')
+        expect(component.paymentMethodForm.year().dirty()).toBe(false)
+        expect(component.paymentMethodForm.year().touched()).toBe(false)
     })
 
     it('should be compulsory to provide name', () => {
-        component.nameControl.setValue('')
-        expect(component.nameControl.valid).toBeFalsy()
+        setPaymentMethod({ name: '' })
+        expect(component.paymentMethodForm.name().valid()).toBeFalsy()
     })
 
     it('should be compulsory to provide card number', () => {
-        component.numberControl.setValue('')
-        expect(component.numberControl.valid).toBeFalsy()
+        setPaymentMethod({ number: null })
+        expect(component.paymentMethodForm.number().valid()).toBeFalsy()
     })
 
     it('should be compulsory to provide month', () => {
-        component.monthControl.setValue('')
-        expect(component.monthControl.valid).toBeFalsy()
+        setPaymentMethod({ month: '' })
+        expect(component.paymentMethodForm.month().valid()).toBeFalsy()
     })
 
     it('should be compulsory to provide year', () => {
-        component.yearControl.setValue('')
-        expect(component.yearControl.valid).toBeFalsy()
+        setPaymentMethod({ year: '' })
+        expect(component.paymentMethodForm.year().valid()).toBeFalsy()
     })
 
     it('card number should be in the range [1000000000000000, 9999999999999999]', () => {
-        component.numberControl.setValue(1111110)
-        expect(component.numberControl.valid).toBeFalsy()
+        setPaymentMethod({ number: 1111110 })
+        expect(component.paymentMethodForm.number().valid()).toBeFalsy()
 
         // eslint-disable-next-line no-loss-of-precision
-        component.numberControl.setValue(99999999999999999)
-        expect(component.numberControl.valid).toBeFalsy()
+        setPaymentMethod({ number: 99999999999999999 })
+        expect(component.paymentMethodForm.number().valid()).toBeFalsy()
 
         // eslint-disable-next-line no-loss-of-precision
-        component.numberControl.setValue(9999999999999999)
-        expect(component.numberControl.valid).toBe(true)
-        component.numberControl.setValue(1234567887654321)
-        expect(component.numberControl.valid).toBe(true)
+        setPaymentMethod({ number: 9999999999999999 })
+        expect(component.paymentMethodForm.number().valid()).toBe(true)
+        setPaymentMethod({ number: 1234567887654321 })
+        expect(component.paymentMethodForm.number().valid()).toBe(true)
     })
 
     it('should reset the form on saving card and show confirmation', () => {
@@ -292,10 +291,7 @@ describe('PaymentMethodComponent', () => {
         it('should disable the submit button until all controls are valid', () => {
             const submit = (fixture.nativeElement as HTMLElement).querySelector('#submitButton') as HTMLButtonElement
             expect(submit.disabled).toBe(true)
-            component.nameControl.setValue('John Doe')
-            component.numberControl.setValue(1234567887654321)
-            component.monthControl.setValue(5)
-            component.yearControl.setValue(2090)
+            setPaymentMethod({ name: 'John Doe', number: 1234567887654321, month: '5', year: '2090' })
             fixture.detectChanges()
             expect(submit.disabled).toBe(false)
         })

@@ -50,8 +50,8 @@
       <div>
         <mat-form-field appearance="outline" color="tertiary">
           <mat-label translate>LABEL_NAME</mat-label>
-          <input [formControl]="nameControl" type="text" matInput>
-          @if (nameControl.invalid && nameControl.errors.required) {
+          <input [formField]="paymentMethodForm.name" type="text" matInput>
+          @if (paymentMethodForm.name().getError('required')) {
             <mat-error translate>
               MANDATORY_NAME
             </mat-error>
@@ -59,14 +59,14 @@
         </mat-form-field>
         <mat-form-field appearance="outline" color="tertiary">
           <mat-label translate>LABEL_CARD_NUMBER</mat-label>
-          <input #cardIn [formControl]="numberControl" type="number" matInput>
+          <input #cardIn [formField]="paymentMethodForm.number" type="number" matInput>
           <mat-hint align="end">{{cardIn .value?.length || 0}}/16</mat-hint>
-          @if (numberControl.invalid && numberControl.errors.required) {
+          @if (paymentMethodForm.number().getError('required')) {
             <mat-error translate>
               MANDATORY_CARD_NUMBER
             </mat-error>
           }
-          @if (numberControl.invalid && (numberControl.errors.min || numberControl.errors.max)) {
+          @if (paymentMethodForm.number().getError('min') || paymentMethodForm.number().getError('max')) {
             <mat-error translate>
               VALID_CARD_NUMBER
             </mat-error>
@@ -74,12 +74,12 @@
         </mat-form-field>
         <mat-form-field class="half-field" appearance="outline" color="tertiary">
           <mat-label translate>LABEL_EXPIRY_MONTH</mat-label>
-          <select matNativeControl [formControl]="monthControl" required>
+          <select matNativeControl [formField]="paymentMethodForm.month">
             @for (month of monthRange; track month) {
               <option value="{{ month }}">{{ month }}</option>
             }
           </select>
-          @if (monthControl.invalid && monthControl.errors.required) {
+          @if (paymentMethodForm.month().getError('required')) {
             <mat-error translate>
               MANDATORY_EXPIRY_MONTH
             </mat-error>
@@ -87,12 +87,12 @@
         </mat-form-field>
         <mat-form-field class="half-field" appearance="outline" color="tertiary">
           <mat-label translate>LABEL_EXPIRY_YEAR</mat-label>
-          <select matNativeControl [formControl]="yearControl" required>
+          <select matNativeControl [formField]="paymentMethodForm.year">
             @for (year of yearRange; track year) {
               <option value="{{ year }}">{{ year }}</option>
             }
           </select>
-          @if (yearControl.invalid && yearControl.errors.required) {
+          @if (paymentMethodForm.year().getError('required')) {
             <mat-error translate>
               MANDATORY_EXPIRY_YEAR
             </mat-error>
@@ -100,7 +100,7 @@
         </mat-form-field>
       </div>
       <button type="submit" id="submitButton" class="submit-button" mat-raised-button color="primary"
-        [disabled]="nameControl.invalid || numberControl.invalid || monthControl.invalid || yearControl.invalid"
+        [disabled]="paymentMethodForm().invalid()"
         (click)="save()">
         <mat-icon>send</mat-icon>
         {{'BTN_SUBMIT' | translate}}

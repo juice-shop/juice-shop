@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { UntypedFormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
-import { Component, EventEmitter, Input, type OnInit, Output, inject, ChangeDetectionStrategy } from '@angular/core'
+import { FormField, form, max, min, required } from '@angular/forms/signals'
+import { Component, EventEmitter, Input, type OnInit, Output, inject, signal, ChangeDetectionStrategy } from '@angular/core'
 import { PaymentService } from '../Services/payment.service'
 import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table'
 import { library } from '@fortawesome/fontawesome-svg-core'
@@ -22,12 +22,15 @@ import { MatIconModule } from '@angular/material/icon'
 
 library.add(faPaperPlane, faTrashAlt)
 
+const MIN_CARD_NUMBER = 1000000000000000
+const MAX_CARD_NUMBER = 9999999999999999
+
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-payment-method',
   templateUrl: './payment-method.component.html',
   styleUrls: ['./payment-method.component.scss'],
-  imports: [MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatRadioButton, MatIconButton, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatFormFieldModule, MatLabel, TranslateModule, MatInputModule, FormsModule, ReactiveFormsModule, MatError, MatHint, MatButtonModule, MatIconModule]
+  imports: [MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatRadioButton, MatIconButton, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatFormFieldModule, MatLabel, TranslateModule, MatInputModule, FormField, MatError, MatHint, MatButtonModule, MatIconModule]
 })
 
 export class PaymentMethodComponent implements OnInit {
@@ -38,11 +41,23 @@ export class PaymentMethodComponent implements OnInit {
   @Output() emitSelection = new EventEmitter()
   @Input() public allowDelete = false
   public displayedColumns = ['Number', 'Name', 'Expiry']
-  public nameControl: UntypedFormControl = new UntypedFormControl('', [Validators.required])
-  // eslint-disable-next-line no-loss-of-precision
-  public numberControl: UntypedFormControl = new UntypedFormControl('', [Validators.required, Validators.min(1000000000000000), Validators.max(9999999999999999)])
-  public monthControl: UntypedFormControl = new UntypedFormControl('', [Validators.required])
-  public yearControl: UntypedFormControl = new UntypedFormControl('', [Validators.required])
+
+  public readonly paymentMethodModel = signal({
+    name: '',
+    number: null as number | null,
+    month: '',
+    year: ''
+  })
+
+  public readonly paymentMethodForm = form(this.paymentMethodModel, (s) => {
+    required(s.name)
+    required(s.number)
+    min(s.number, MIN_CARD_NUMBER)
+    max(s.number, MAX_CARD_NUMBER)
+    required(s.month)
+    required(s.year)
+  })
+
   public confirmation: any
   public error: any
   public storedCards: any
@@ -74,10 +89,11 @@ export class PaymentMethodComponent implements OnInit {
   }
 
   save () {
-    this.card.fullName = this.nameControl.value
-    this.card.cardNum = this.numberControl.value
-    this.card.expMonth = this.monthControl.value
-    this.card.expYear = this.yearControl.value
+    const { name, number, month, year } = this.paymentMethodModel()
+    this.card.fullName = name
+    this.card.cardNum = number
+    this.card.expMonth = month
+    this.card.expYear = year
     this.paymentService.save(this.card).subscribe({
       next: (savedCards) => {
         this.error = null
@@ -113,17 +129,11 @@ export class PaymentMethodComponent implements OnInit {
   }
 
   resetForm () {
-    this.nameControl.markAsUntouched()
-    this.nameControl.markAsPristine()
-    this.nameControl.setValue('')
-    this.numberControl.markAsUntouched()
-    this.numberControl.markAsPristine()
-    this.numberControl.setValue('')
-    this.monthControl.markAsUntouched()
-    this.monthControl.markAsPristine()
-    this.monthControl.setValue('')
-    this.yearControl.markAsUntouched()
-    this.yearControl.markAsPristine()
-    this.yearControl.setValue('')
+    this.paymentMethodForm().reset({
+      name: '',
+      number: null,
+      month: '',
+      year: ''
+    })
   }
 }
