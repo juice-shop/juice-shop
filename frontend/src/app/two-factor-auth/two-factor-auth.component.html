@@ -15,14 +15,14 @@
           <form
             class="form-container"
             id="two-factor-auth-disable"
-            [formGroup]="twoFactorDisableForm"
+            [formRoot]="twoFactorDisableForm"
             (ngSubmit)="disable()"
             >
             <h2 id="two-factor-auth-disable-title" translate>REMOVE_TWO_FACTOR_AUTH</h2>
-            <div class="error" [hidden]="!(errored && !twoFactorDisableForm.dirty)" translate>2FA_SETUP_ERROR</div>
+            <div class="error" [hidden]="!(errored && !twoFactorDisableForm.password().dirty())" translate>2FA_SETUP_ERROR</div>
             <mat-form-field appearance="outline" color="tertiary">
               <mat-label translate>LABEL_CURRENT_PASSWORD</mat-label>
-              <input id="currentPasswordDisable" formControlName="passwordControl" type="password" matInput
+              <input id="currentPasswordDisable" [formField]="twoFactorDisableForm.password" type="password" matInput
                 aria-label="Field to enter the current password"
                 placeholder="{{'MANDATORY_CURRENT_PASSWORD' | translate }}"
                 autocomplete="off">
@@ -30,7 +30,7 @@
               <button
                 type="submit"
                 id="disableTwoFactorAuth"
-                [disabled]="twoFactorDisableForm.invalid"
+                [disabled]="twoFactorDisableForm().invalid()"
                 mat-raised-button
                 color="error"
                 aria-label="Button to remove the two-factor authentication"
@@ -44,7 +44,7 @@
         <form
           class="form-container"
           id="two-factor-auth-setup"
-          [formGroup]="twoFactorSetupForm"
+          [formRoot]="twoFactorSetupForm"
           (ngSubmit)="setup()"
           >
           <span id="2fa-setup-instructions" translate>2FA_AUTH_SETUP_INSTRUCTIONS</span>
@@ -55,10 +55,10 @@
               [errorCorrectionLevel]="'L'"
             ></qrcode>
           </div>
-          <div class="error" [hidden]="!(errored && !twoFactorSetupForm.dirty)" translate>2FA_SETUP_ERROR</div>
+          <div class="error" [hidden]="!(errored && !twoFactorSetupForm.password().dirty() && !twoFactorSetupForm.initialToken().dirty())" translate>2FA_SETUP_ERROR</div>
           <mat-form-field appearance="outline" color="tertiary">
             <mat-label translate>LABEL_CURRENT_PASSWORD</mat-label>
-            <input id="currentPasswordSetup" formControlName="passwordControl" type="password" matInput
+            <input id="currentPasswordSetup" [formField]="twoFactorSetupForm.password" type="password" matInput
               aria-label="Field to enter the current password"
               placeholder="{{'MANDATORY_CURRENT_PASSWORD' | translate }}"
               autocomplete="off">
@@ -68,13 +68,12 @@
             <input
               #initToken
               id="initialToken"
-              formControlName="initialTokenControl"
+              [formField]="twoFactorSetupForm.initialToken"
               type="text"
               matInput
               [attr.data-test-totp-secret]="totpSecret"
               aria-label="Field to enter the initial token. This must have 6 digits."
               placeholder="{{'INITIAL_CODE_PLACEHOLDER' | translate }}"
-              minlength="6" maxlength="6" pattern="^[\d]{6}$"
             >
             <mat-error translate>INVALID_TWO_FACTOR_AUTH_TOKEN</mat-error>
             <mat-icon matSuffix matTooltip="{{ 'INITIAL_TOKEN_TOOLTIP' | translate}}"
@@ -87,7 +86,7 @@
           <button
             type="submit"
             id="setupTwoFactorAuth"
-            [disabled]="twoFactorSetupForm.invalid"
+            [disabled]="twoFactorSetupForm().invalid()"
             mat-raised-button
             color="primary"
             aria-label="Button to complete the two-factor configuration"

@@ -6,7 +6,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { TwoFactorAuthComponent } from './two-factor-auth.component'
 
-import { ReactiveFormsModule } from '@angular/forms'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 
 import { TranslateModule } from '@ngx-translate/core'
@@ -53,7 +52,7 @@ describe('TwoFactorAuthComponent', () => {
         configurationService.getApplicationConfiguration.mockReturnValue(of({ application: { name: 'OWASP Juice Shop' } }))
         snackBarHelperService = { open: vi.fn().mockName('SnackBarHelperService.open') }
         TestBed.configureTestingModule({
-            imports: [ReactiveFormsModule,
+            imports: [
                 TranslateModule.forRoot(),
                 MatCheckboxModule,
                 MatFormFieldModule,
@@ -115,37 +114,36 @@ describe('TwoFactorAuthComponent', () => {
     it('should confirm successful setup of 2FA', () => {
         twoFactorAuthService.setup.mockReturnValue(of({}))
         component.setupStatus = false
-        component.twoFactorSetupForm.get('passwordControl').setValue('password')
-        component.twoFactorSetupForm.get('initialTokenControl').setValue('12345')
+        component.twoFactorSetupModel.update((model) => ({ ...model, password: 'password', initialToken: '123456' }))
 
         component.setup()
 
         expect(component.setupStatus).toBe(true)
-        expect(twoFactorAuthService.setup).toHaveBeenCalledWith('password', '12345', undefined)
+        expect(twoFactorAuthService.setup).toHaveBeenCalledWith('password', '123456', undefined)
     })
 
     it('should reset and mark form as errored when 2FA setup fails', () => {
         twoFactorAuthService.setup.mockReturnValue(throwError(new Error('Error')))
         component.setupStatus = false
         component.errored = false
-        component.twoFactorSetupForm.get('passwordControl').markAsDirty()
-        component.twoFactorSetupForm.get('initialTokenControl').markAsDirty()
+        component.twoFactorSetupForm.password().markAsDirty()
+        component.twoFactorSetupForm.initialToken().markAsDirty()
 
-        expect(component.twoFactorSetupForm.get('passwordControl').pristine).toBe(false)
-        expect(component.twoFactorSetupForm.get('initialTokenControl').pristine).toBe(false)
+        expect(component.twoFactorSetupForm.password().dirty()).toBe(true)
+        expect(component.twoFactorSetupForm.initialToken().dirty()).toBe(true)
         component.setup()
 
         expect(component.setupStatus).toBe(false)
         expect(component.errored).toBe(true)
-        expect(component.twoFactorSetupForm.get('passwordControl').pristine).toBe(true)
-        expect(component.twoFactorSetupForm.get('initialTokenControl').pristine).toBe(true)
+        expect(component.twoFactorSetupForm.password().dirty()).toBe(false)
+        expect(component.twoFactorSetupForm.initialToken().dirty()).toBe(false)
     })
 
     it('should confirm successfully disabling 2FA', () => {
         twoFactorAuthService.status.mockReturnValue(of({ setup: true, email: 'email', secret: 'secret', setupToken: '12345' }))
         twoFactorAuthService.disable.mockReturnValue(of({}))
         component.setupStatus = true
-        component.twoFactorDisableForm.get('passwordControl').setValue('password')
+        component.twoFactorDisableModel.update((model) => ({ ...model, password: 'password' }))
 
         component.disable()
 
@@ -157,14 +155,14 @@ describe('TwoFactorAuthComponent', () => {
         twoFactorAuthService.disable.mockReturnValue(throwError(new Error('Error')))
         component.setupStatus = true
         component.errored = false
-        component.twoFactorDisableForm.get('passwordControl').markAsDirty()
+        component.twoFactorDisableForm.password().markAsDirty()
 
-        expect(component.twoFactorDisableForm.get('passwordControl').pristine).toBe(false)
+        expect(component.twoFactorDisableForm.password().dirty()).toBe(true)
         component.disable()
 
         expect(component.setupStatus).toBe(true)
         expect(component.errored).toBe(true)
-        expect(component.twoFactorDisableForm.get('passwordControl').pristine).toBe(true)
+        expect(component.twoFactorDisableForm.password().dirty()).toBe(false)
     })
 
     it('should log when fetching 2FA status fails', () => {

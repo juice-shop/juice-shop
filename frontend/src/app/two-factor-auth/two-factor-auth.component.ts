@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core'
-import { UntypedFormControl, UntypedFormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core'
+import { FormField, FormRoot, form, pattern, required } from '@angular/forms/signals'
 
 import { TwoFactorAuthService } from '../Services/two-factor-auth-service'
 import { ConfigurationService } from '../Services/configuration.service'
@@ -32,7 +32,7 @@ library.add(faUnlockAlt, faSave)
   selector: 'app-two-factor-auth',
   templateUrl: './two-factor-auth.component.html',
   styleUrls: ['./two-factor-auth.component.scss'],
-  imports: [MatCardModule, TranslateModule, FormsModule, ReactiveFormsModule, MatFormFieldModule, MatLabel, MatInputModule, MatButtonModule, QRCodeComponent, MatError, MatIconModule, MatSuffix, MatTooltip, MatHint, MatIconModule]
+  imports: [MatCardModule, TranslateModule, FormRoot, FormField, MatFormFieldModule, MatLabel, MatInputModule, MatButtonModule, QRCodeComponent, MatError, MatIconModule, MatSuffix, MatTooltip, MatHint, MatIconModule]
 })
 export class TwoFactorAuthComponent implements OnInit {
   private readonly twoFactorAuthService = inject(TwoFactorAuthService)
@@ -43,13 +43,21 @@ export class TwoFactorAuthComponent implements OnInit {
 
   public data?: string
 
-  public twoFactorSetupForm: UntypedFormGroup = new UntypedFormGroup({
-    passwordControl: new UntypedFormControl('', [Validators.required]),
-    initialTokenControl: new UntypedFormControl('', [Validators.required, Validators.pattern('^[\\d]{6}$')])
+  public readonly twoFactorSetupModel = signal({
+    password: '',
+    initialToken: ''
   })
 
-  public twoFactorDisableForm: UntypedFormGroup = new UntypedFormGroup({
-    passwordControl: new UntypedFormControl('', [Validators.required])
+  public readonly twoFactorSetupForm = form(this.twoFactorSetupModel, (s) => {
+    required(s.password)
+    required(s.initialToken)
+    pattern(s.initialToken, /^\d{6}$/)
+  })
+
+  public readonly twoFactorDisableModel = signal({ password: '' })
+
+  public readonly twoFactorDisableForm = form(this.twoFactorDisableModel, (s) => {
+    required(s.password)
   })
 
   public setupStatus: boolean | null = null
@@ -88,9 +96,10 @@ export class TwoFactorAuthComponent implements OnInit {
   }
 
   setup () {
+    const { password, initialToken } = this.twoFactorSetupModel()
     this.twoFactorAuthService.setup(
-      this.twoFactorSetupForm.get('passwordControl')?.value,
-      this.twoFactorSetupForm.get('initialTokenControl')?.value,
+      password,
+      initialToken,
       this.setupToken
     ).subscribe({
       next: () => {
@@ -98,8 +107,8 @@ export class TwoFactorAuthComponent implements OnInit {
         this.snackBarHelperService.open('CONFIRM_2FA_SETUP')
       },
       error: () => {
-        this.twoFactorSetupForm.get('passwordControl')?.markAsPristine()
-        this.twoFactorSetupForm.get('initialTokenControl')?.markAsPristine()
+        this.twoFactorSetupForm.password().reset()
+        this.twoFactorSetupForm.initialToken().reset()
         this.errored = true
       }
     })
@@ -107,7 +116,7 @@ export class TwoFactorAuthComponent implements OnInit {
 
   disable () {
     this.twoFactorAuthService.disable(
-      this.twoFactorDisableForm.get('passwordControl')?.value
+      this.twoFactorDisableModel().password
     ).subscribe({
       next: () => {
         this.updateStatus().subscribe(
@@ -118,7 +127,7 @@ export class TwoFactorAuthComponent implements OnInit {
         this.snackBarHelperService.open('CONFIRM_2FA_DISABLE')
       },
       error: () => {
-        this.twoFactorDisableForm.get('passwordControl')?.markAsPristine()
+        this.twoFactorDisableForm.password().reset()
         this.errored = true
       }
     })
