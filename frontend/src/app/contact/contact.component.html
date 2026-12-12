@@ -8,13 +8,11 @@
     <div class="mdc-card">
       <h1 class="mat-headline-medium" translate>SECTION_CUSTOMER_FEEDBACK</h1>
 
-      <form #feedbackForm="ngForm" class="form-container" id="feedback-form" (ngSubmit)="save()">
-
-        <input hidden type="text" id="userId" ngDefaultControl [formControl]="userIdControl"/>
+      <form class="form-container" id="feedback-form" (ngSubmit)="save()">
 
         <mat-form-field appearance="outline" color="tertiary">
           <mat-label translate>LABEL_AUTHOR</mat-label>
-          <input ngDefaultControl [formControl]="authorControl" matInput type="text" aria-label="Field with the name of the author">
+          <input [formField]="contactForm.author" matInput type="text" aria-label="Field with the name of the author">
         </mat-form-field>
 
         <mat-form-field appearance="outline" color="tertiary">
@@ -23,12 +21,12 @@
             <i class="fas fa-exclamation-circle"></i>
             <em class="feedback-hint" translate>{{ 'MAX_TEXTAREA_LENGTH' | translate: {length: '160'} }}</em>
           </mat-hint>
-          <textarea #comment id="comment" ngDefaultControl [formControl]="feedbackControl" matInput
-            matAutosizeMinRows="4" matAutosizeMaxRows="4" matTextareaAutosize cols="50" maxlength="160"
+          <textarea id="comment" [formField]="contactForm.feedback" matInput
+            matAutosizeMinRows="4" matAutosizeMaxRows="4" matTextareaAutosize cols="50"
             placeholder="{{ 'WRITE_REVIEW_PLACEHOLDER' | translate}}"
           aria-label="Field for entering the comment or the feedback"></textarea>
-          <mat-hint align="end">{{comment.value?.length || 0}}/160</mat-hint>
-          @if (feedbackControl.invalid && feedbackControl.errors.required) {
+          <mat-hint align="end">{{contactForm.feedback().value()?.length || 0}}/160</mat-hint>
+          @if (contactForm.feedback().getError('required')) {
             <mat-error translate>MANDATORY_COMMENT
             </mat-error>
           }
@@ -49,21 +47,21 @@
     </div>
     <mat-form-field appearance="outline" color="tertiary">
       <mat-label translate>LABEL_RESULT</mat-label>
-      <input id="captchaControl" ngDefaultControl [formControl]="captchaControl" matInput type="text"
+      <input id="captchaControl" [formField]="contactForm.captcha" matInput type="text"
         placeholder="{{ 'MANDATORY_CAPTCHA' | translate}}"
-        aria-label="Field for the result of the CAPTCHA code" pattern="-?[\d]*">
-        @if (captchaControl.invalid && captchaControl.errors.required) {
+        aria-label="Field for the result of the CAPTCHA code">
+        @if (contactForm.captcha().getError('required')) {
           <mat-error translate>MANDATORY_CAPTCHA
           </mat-error>
         }
-        @if (captchaControl.invalid && captchaControl.errors.pattern) {
+        @if (contactForm.captcha().getError('pattern')) {
           <mat-error translate>INVALID_CAPTCHA
           </mat-error>
         }
       </mat-form-field>
 
     <button type="submit" id="submitButton" mat-raised-button color="primary"
-      [disabled]="authorControl.invalid || feedbackControl.invalid || captchaControl.invalid || !rating"
+      [disabled]="contactForm().invalid() || !rating"
       aria-label="Button to send the review">
       <mat-icon>send</mat-icon>
       {{'BTN_SUBMIT' | translate}}

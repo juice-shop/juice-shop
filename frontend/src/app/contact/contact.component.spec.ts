@@ -14,7 +14,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar'
 import { EventEmitter } from '@angular/core'
 import { ContactComponent } from './contact.component'
 import { MatInputModule } from '@angular/material/input'
-import { ReactiveFormsModule } from '@angular/forms'
+import { FormsModule } from '@angular/forms'
 import { FeedbackService } from '../Services/feedback.service'
 import { MatSliderModule } from '@angular/material/slider'
 import { of, throwError } from 'rxjs'
@@ -56,7 +56,7 @@ describe('ContactComponent', () => {
 
         await TestBed.configureTestingModule({
             imports: [TranslateModule.forRoot(),
-                ReactiveFormsModule,
+                FormsModule,
                 MatSliderModule,
                 MatCardModule,
                 MatFormFieldModule,
@@ -87,28 +87,31 @@ describe('ContactComponent', () => {
     })
 
     it('should reinitizalise forms by calling resetForm', () => {
-        component.feedbackControl.setValue('feedback')
-        component.captchaControl.setValue('captcha')
-        component.authorControl.setValue('author')
+        component.contactModel.update((model) => ({
+            ...model,
+            feedback: 'feedback',
+            captcha: 'captcha',
+            author: 'author'
+        }))
         component.resetForm()
-        expect(component.feedbackControl.value).toBe('')
-        expect(component.feedbackControl.pristine).toBe(true)
-        expect(component.feedbackControl.untouched).toBe(true)
-        expect(component.captchaControl.value).toBe('')
-        expect(component.captchaControl.pristine).toBe(true)
-        expect(component.captchaControl.untouched).toBe(true)
-        expect(component.authorControl.value).toBe('')
-        expect(component.authorControl.pristine).toBe(true)
-        expect(component.authorControl.untouched).toBe(true)
+        expect(component.contactModel().feedback).toBe('')
+        expect(component.contactForm.feedback().dirty()).toBe(false)
+        expect(component.contactForm.feedback().touched()).toBe(false)
+        expect(component.contactModel().captcha).toBe('')
+        expect(component.contactForm.captcha().dirty()).toBe(false)
+        expect(component.contactForm.captcha().touched()).toBe(false)
+        expect(component.contactModel().author).toBe('')
+        expect(component.contactForm.author().dirty()).toBe(false)
+        expect(component.contactForm.author().touched()).toBe(false)
     })
 
-    it('author formControl should be disabled', () => {
-        expect(component.authorControl.disabled).toBe(true)
+    it('author form field should be disabled', () => {
+        expect(component.contactForm.author().disabled()).toBe(true)
     })
 
     it('should be compulsory to provide feedback', () => {
-        component.feedbackControl.setValue('')
-        expect(component.feedbackControl.valid).toBeFalsy()
+        component.contactModel.update((model) => ({ ...model, feedback: '' }))
+        expect(component.contactForm.feedback().valid()).toBeFalsy()
     })
 
     it('feedback should not be more than 160 characters', () => {
@@ -116,18 +119,18 @@ describe('ContactComponent', () => {
         for (let i = 0; i < 161; ++i) {
             str += 'a'
         }
-        component.feedbackControl.setValue(str)
-        expect(component.feedbackControl.valid).toBeFalsy()
+        component.contactModel.update((model) => ({ ...model, feedback: str }))
+        expect(component.contactForm.feedback().valid()).toBeFalsy()
         str = str.slice(1)
-        component.feedbackControl.setValue(str)
-        expect(component.feedbackControl.valid).toBe(true)
+        component.contactModel.update((model) => ({ ...model, feedback: str }))
+        expect(component.contactForm.feedback().valid()).toBe(true)
     })
 
     it('should be compulsory to answer the captcha', () => {
-        component.captchaControl.setValue('')
-        expect(component.captchaControl.valid).toBeFalsy()
-        component.captchaControl.setValue('1')
-        expect(component.captchaControl.valid).toBe(true)
+        component.contactModel.update((model) => ({ ...model, captcha: '' }))
+        expect(component.contactForm.captcha().valid()).toBeFalsy()
+        component.contactModel.update((model) => ({ ...model, captcha: '1' }))
+        expect(component.contactForm.captcha().valid()).toBe(true)
     })
 
     it('should store the captcha and the captchaId on getting new captcha', () => {
@@ -140,14 +143,14 @@ describe('ContactComponent', () => {
     it('should hold the user id of the currently logged in user', () => {
         userService.whoAmI.mockReturnValue(of({ id: 42 }))
         component.ngOnInit()
-        expect(component.userIdControl.value).toBe(42)
+        expect(component.userId).toBe(42)
     })
 
     it('should hold no user id if current user is not logged in', () => {
         vi.spyOn(console, 'log').mockImplementation(() => {})
         userService.whoAmI.mockReturnValue(throwError('Error'))
         component.ngOnInit()
-        expect(component.userIdControl.value).toBeUndefined()
+        expect(component.userId).toBeUndefined()
     })
 
     it('should miss feedback object if retrieving currently logged in user fails', () => {
@@ -167,21 +170,25 @@ describe('ContactComponent', () => {
     it('should hold the anonymized email of the currently logged in user', () => {
         userService.whoAmI.mockReturnValue(of({ email: 'xxxx@x.xx' }))
         component.ngOnInit()
-        expect(component.authorControl.value).toBe('***x@x.xx')
+        expect(component.contactModel().author).toBe('***x@x.xx')
     })
 
     it('should hold anonymous placeholder for email if current user is not logged in', () => {
         userService.whoAmI.mockReturnValue(of({ user: {} }))
         component.ngOnInit()
-        expect(component.authorControl.value).toBe('anonymous')
+        expect(component.contactModel().author).toBe('anonymous')
     })
 
     it('should populate the feedback object and send it via the feedback service on saving', () => {
         component.captchaId = 2
-        component.captchaControl.setValue('2')
-        component.feedbackControl.setValue('feedback')
+        component.userId = '2'
+        component.contactModel.update((model) => ({
+            ...model,
+            captcha: '2',
+            feedback: 'feedback',
+            author: 'anonymous'
+        }))
         component.rating = 5
-        component.userIdControl.setValue('2')
         component.save()
         expect(feedbackService.save).toHaveBeenCalledWith({ captchaId: 2, captcha: '2', comment: 'feedback (anonymous)', rating: 5, UserId: '2' })
     })
@@ -243,14 +250,17 @@ describe('ContactComponent', () => {
         })
 
         it('should not display error messages or render fields as invalid after submitting feedback', () => {
-            component.authorControl.setValue('anonymous')
-            component.feedbackControl.setValue('Great shop!')
-            component.captchaControl.setValue('42')
+            component.contactModel.update((model) => ({
+                ...model,
+                author: 'anonymous',
+                feedback: 'Great shop!',
+                captcha: '42'
+            }))
             component.rating = 5
             fixture.detectChanges()
 
-            const form = fixture.nativeElement.querySelector('form') as HTMLFormElement
-            form.dispatchEvent(new Event('submit'))
+            const formEl = fixture.nativeElement.querySelector('form') as HTMLFormElement
+            formEl.dispatchEvent(new Event('submit'))
             fixture.detectChanges()
 
             const compiled: HTMLElement = fixture.nativeElement

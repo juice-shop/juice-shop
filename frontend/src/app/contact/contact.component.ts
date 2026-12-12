@@ -6,8 +6,9 @@
 import { FeedbackService } from '../Services/feedback.service'
 import { CaptchaService } from '../Services/captcha.service'
 import { UserService } from '../Services/user.service'
-import { UntypedFormControl, Validators, FormsModule, ReactiveFormsModule, NgForm } from '@angular/forms'
-import { Component, type OnInit, inject, ChangeDetectionStrategy, ViewChild } from '@angular/core'
+import { FormsModule } from '@angular/forms'
+import { FormField, disabled, form, maxLength, pattern, required } from '@angular/forms/signals'
+import { Component, type OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faPaperPlane, faStar } from '@fortawesome/free-solid-svg-icons'
 import { TranslateService, TranslateModule } from '@ngx-translate/core'
@@ -23,12 +24,18 @@ import { MatIconModule } from '@angular/material/icon'
 
 library.add(faStar, faPaperPlane)
 
+const initialContactModel = {
+  author: '',
+  feedback: '',
+  captcha: ''
+}
+
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-contact',
   templateUrl: './contact.component.html',
   styleUrls: ['./contact.component.scss'],
-  imports: [MatCardModule, TranslateModule, FormsModule, ReactiveFormsModule, MatFormFieldModule, MatLabel, MatInputModule, MatHint, MatError, MatSliderModule, MatButtonModule, MatIconModule]
+  imports: [MatCardModule, TranslateModule, FormsModule, FormField, MatFormFieldModule, MatLabel, MatInputModule, MatHint, MatError, MatSliderModule, MatButtonModule, MatIconModule]
 })
 export class ContactComponent implements OnInit {
   private readonly userService = inject(UserService)
@@ -37,11 +44,17 @@ export class ContactComponent implements OnInit {
   private readonly translate = inject(TranslateService)
   private readonly snackBarHelperService = inject(SnackBarHelperService)
 
-  public authorControl: UntypedFormControl = new UntypedFormControl({ value: '', disabled: true }, [])
-  public feedbackControl: UntypedFormControl = new UntypedFormControl('', [Validators.required, Validators.maxLength(160)])
-  public captchaControl: UntypedFormControl = new UntypedFormControl('', [Validators.required, Validators.pattern('-?[\\d]*')])
-  public userIdControl: UntypedFormControl = new UntypedFormControl('', [])
-  @ViewChild('feedbackForm', { static: true }) public feedbackForm?: NgForm
+  public readonly contactModel = signal({ ...initialContactModel })
+
+  public readonly contactForm = form(this.contactModel, (s) => {
+    disabled(s.author, { when: () => true })
+    required(s.feedback)
+    maxLength(s.feedback, 160)
+    required(s.captcha)
+    pattern(s.captcha, /^-?\d*$/)
+  })
+
+  public userId: any
   public rating = 0
   public feedback: any = undefined
   public captcha: any
@@ -53,10 +66,12 @@ export class ContactComponent implements OnInit {
     this.userService.whoAmI(['id', 'email']).subscribe({
       next: (data: any) => {
         this.feedback = {}
-        this.userIdControl.setValue(data.id)
+        this.userId = data.id
         this.feedback.UserId = data.id
-
-        this.authorControl.setValue(data.email ? `***${data.email.slice(3)}` : 'anonymous')
+        this.contactModel.update((model) => ({
+          ...model,
+          author: data.email ? `***${data.email.slice(3)}` : 'anonymous'
+        }))
       },
       error: (err) => {
         this.feedback = undefined
@@ -78,11 +93,11 @@ export class ContactComponent implements OnInit {
 
   save () {
     this.feedback.captchaId = this.captchaId
-    this.feedback.captcha = this.captchaControl.value
+    this.feedback.captcha = this.contactModel().captcha
 
-    this.feedback.comment = `${this.feedbackControl.value} (${this.authorControl.value})`
+    this.feedback.comment = `${this.contactModel().feedback} (${this.contactModel().author})`
     this.feedback.rating = this.rating
-    this.feedback.UserId = this.userIdControl.value
+    this.feedback.UserId = this.userId
     this.feedbackService.save(this.feedback).subscribe({
       next: (savedFeedback) => {
         if (savedFeedback.rating === 5) {
@@ -118,24 +133,12 @@ export class ContactComponent implements OnInit {
   }
 
   resetForm () {
-    this.authorControl.markAsUntouched()
-    this.authorControl.markAsPristine()
-    this.authorControl.setValue('')
-    this.feedbackControl.markAsUntouched()
-    this.feedbackControl.markAsPristine()
-    this.feedbackControl.setValue('')
+    this.contactForm().reset({ ...initialContactModel })
     this.rating = 0
-    this.captchaControl.markAsUntouched()
-    this.captchaControl.markAsPristine()
-    this.captchaControl.setValue('')
-    this.feedbackForm?.resetForm()
   }
 
   resetCaptcha () {
-    this.captchaControl.markAsUntouched()
-    this.captchaControl.markAsPristine()
-    this.captchaControl.setValue('')
-    this.feedbackForm?.resetForm()
+    this.contactForm.captcha().reset('')
   }
 
   formatRating (value: number) {
