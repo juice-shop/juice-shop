@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Component, NgZone, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
+import { Component, NgZone, type OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core'
 import { WalletService } from '../Services/wallet.service'
-import { UntypedFormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
+import { FormField, form, max, min, required } from '@angular/forms/signals'
 import { Router } from '@angular/router'
 import { MatButtonModule } from '@angular/material/button'
 
@@ -20,7 +20,7 @@ import { MatIconModule } from '@angular/material/icon'
   selector: 'app-wallet',
   templateUrl: './wallet.component.html',
   styleUrls: ['./wallet.component.scss'],
-  imports: [MatCardModule, TranslateModule, MatFormFieldModule, MatLabel, FormsModule, MatInputModule, ReactiveFormsModule, MatError, MatButtonModule, MatIconModule]
+  imports: [MatCardModule, TranslateModule, MatFormFieldModule, MatLabel, FormField, MatInputModule, MatError, MatButtonModule, MatIconModule]
 })
 export class WalletComponent implements OnInit {
   private readonly router = inject(Router)
@@ -28,7 +28,14 @@ export class WalletComponent implements OnInit {
   private readonly ngZone = inject(NgZone)
 
   public balance: string
-  public balanceControl: UntypedFormControl = new UntypedFormControl('', [Validators.required, Validators.min(10), Validators.max(1000)])
+
+  public readonly walletModel = signal<{ amount: number | null }>({ amount: null })
+
+  public readonly walletForm = form(this.walletModel, (s) => {
+    required(s.amount)
+    min(s.amount, 10)
+    max(s.amount, 1000)
+  })
 
   ngOnInit (): void {
     this.walletService.get().subscribe({
@@ -42,7 +49,7 @@ export class WalletComponent implements OnInit {
   }
 
   continue () {
-    sessionStorage.setItem('walletTotal', this.balanceControl.value)
+    sessionStorage.setItem('walletTotal', String(this.walletModel().amount))
     this.ngZone.run(async () => await this.router.navigate(['/payment', 'wallet']))
   }
 }

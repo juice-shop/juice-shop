@@ -9,7 +9,6 @@ import { MatCardModule } from '@angular/material/card'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { MatInputModule } from '@angular/material/input'
-import { ReactiveFormsModule } from '@angular/forms'
 
 import { of, throwError } from 'rxjs'
 import { RouterTestingModule } from '@angular/router/testing'
@@ -49,7 +48,6 @@ describe('WalletComponent', () => {
         TestBed.configureTestingModule({
             imports: [RouterTestingModule,
                 TranslateModule.forRoot(),
-                ReactiveFormsModule,
                 MatCardModule,
                 MatFormFieldModule,
                 MatInputModule,
@@ -78,19 +76,19 @@ describe('WalletComponent', () => {
     })
 
     it('should be compulsory to provide amount', () => {
-        component.balanceControl.setValue('')
-        expect(component.balanceControl.valid).toBeFalsy()
+        component.walletModel.update((model) => ({ ...model, amount: null }))
+        expect(component.walletForm.amount().valid()).toBeFalsy()
     })
 
     it('amount should be in the range [10, 1000]', () => {
-        component.balanceControl.setValue(-1)
-        expect(component.balanceControl.valid).toBeFalsy()
-        component.balanceControl.setValue(10000000000)
-        expect(component.balanceControl.valid).toBeFalsy()
-        component.balanceControl.setValue(10)
-        expect(component.balanceControl.valid).toBe(true)
-        component.balanceControl.setValue(1000)
-        expect(component.balanceControl.valid).toBe(true)
+        component.walletModel.update((model) => ({ ...model, amount: -1 }))
+        expect(component.walletForm.amount().valid()).toBeFalsy()
+        component.walletModel.update((model) => ({ ...model, amount: 10000000000 }))
+        expect(component.walletForm.amount().valid()).toBeFalsy()
+        component.walletModel.update((model) => ({ ...model, amount: 10 }))
+        expect(component.walletForm.amount().valid()).toBe(true)
+        component.walletModel.update((model) => ({ ...model, amount: 1000 }))
+        expect(component.walletForm.amount().valid()).toBe(true)
     })
 
     it('should hold balance returned by backend API', () => {
