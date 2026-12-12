@@ -39,12 +39,12 @@
           {{"VOUCHERS_AND_PROMOTIONAL_CODE" | translate}}
         </mat-panel-description>
       </mat-expansion-panel-header>
-      @if (couponConfirmation && !couponControl.dirty) {
+      @if (couponConfirmation && !couponForm.coupon().dirty()) {
       <div class="confirmation message-spacing">{{
         couponConfirmation }}
       </div>
       }
-      @if (couponError && !couponControl.dirty) {
+      @if (couponError && !couponForm.coupon().dirty()) {
       <div class="error message-spacing">{{couponError?.error}}
       </div>
       }
@@ -53,16 +53,16 @@
         <mat-hint
           [innerHtml]="'FOLLOW_FOR_MONTHLY_COUPONS' | translate:{blueSky: blueSkyUrl, reddit: redditUrl}">
         </mat-hint>
-        <input #coupon id="coupon" [formControl]="couponControl" matInput type="text" placeholder="{{ 'ENTER_COUPON_CODE' | translate}}">
+        <input #coupon id="coupon" [formField]="couponForm.coupon" matInput type="text" placeholder="{{ 'ENTER_COUPON_CODE' | translate}}">
         <mat-hint align="end">{{coupon.value?.length || 0}}/10</mat-hint>
-        @if (couponControl.invalid && (couponControl.errors.minlength || couponControl.errors.maxlength)) {
+        @if (couponForm.coupon().getError('minLength') || couponForm.coupon().getError('maxLength')) {
         <mat-error>
           {{'COUPON_CODE_HINT' | translate}}
         </mat-error>
         }
       </mat-form-field>
       <button type="submit" id="applyCouponButton" color="tertiary" class="btn-float-right-spacing"
-        (click)="applyCoupon()" [disabled]="couponControl.invalid" mat-raised-button>
+        (click)="applyCoupon()" [disabled]="couponForm.coupon().invalid()" mat-raised-button>
         <mat-icon>
           redeem
         </mat-icon>

@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { UntypedFormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
-import { Component, NgZone, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
+import { FormField, form, maxLength, minLength, required } from '@angular/forms/signals'
+import { Component, NgZone, type OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core'
 import { ConfigurationService } from '../Services/configuration.service'
 import { BasketService } from '../Services/basket.service'
 import { TranslateService, TranslateModule } from '@ngx-translate/core'
@@ -48,7 +48,7 @@ library.add(faCartArrowDown, faGift, faHeart, faLeanpub, faThumbsUp, faTshirt, f
   selector: 'app-payment',
   templateUrl: './payment.component.html',
   styleUrls: ['./payment.component.scss'],
-  imports: [MatCardModule, PaymentMethodComponent, MatDivider, TranslateModule, MatButtonModule, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatFormFieldModule, MatLabel, MatHint, MatInputModule, FormsModule, ReactiveFormsModule, MatError, MatIconModule]
+  imports: [MatCardModule, PaymentMethodComponent, MatDivider, TranslateModule, MatButtonModule, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatFormFieldModule, MatLabel, MatHint, MatInputModule, FormField, MatError, MatIconModule]
 })
 export class PaymentComponent implements OnInit {
   private readonly location = inject(Location)
@@ -72,7 +72,13 @@ export class PaymentComponent implements OnInit {
   public redditUrl = null
   public applicationName = 'OWASP Juice Shop'
   private campaignCoupon: string
-  public couponControl: UntypedFormControl = new UntypedFormControl('', [Validators.required, Validators.minLength(10), Validators.maxLength(10)])
+  public readonly couponModel = signal({ coupon: '' })
+
+  public readonly couponForm = form(this.couponModel, (s) => {
+    required(s.coupon)
+    minLength(s.coupon, 10)
+    maxLength(s.coupon, 10)
+  })
   public clientDate: any
   public paymentId: any = undefined
   public couponPanelExpanded = false
@@ -151,7 +157,7 @@ export class PaymentComponent implements OnInit {
   }
 
   applyCoupon () {
-    this.campaignCoupon = this.couponControl.value
+    this.campaignCoupon = this.couponModel().coupon
     this.clientDate = new Date()
 
     const offsetTimeZone = (this.clientDate.getTimezoneOffset() + 60) * 60 * 1000
@@ -159,7 +165,7 @@ export class PaymentComponent implements OnInit {
     this.clientDate = this.clientDate.getTime() - offsetTimeZone
 
     sessionStorage.setItem('couponDetails', `${this.campaignCoupon}-${this.clientDate}`)
-    const campaign = this.campaigns[this.couponControl.value]
+    const campaign = this.campaigns[this.couponModel().coupon]
     if (campaign) {
       if (this.clientDate === campaign.validOn) {
         this.showConfirmation(campaign.discount)
@@ -176,7 +182,7 @@ export class PaymentComponent implements OnInit {
         this.resetCouponForm()
       }
     } else {
-      this.basketService.applyCoupon(Number(sessionStorage.getItem('bid')), encodeURIComponent(this.couponControl.value)).subscribe({
+      this.basketService.applyCoupon(Number(sessionStorage.getItem('bid')), encodeURIComponent(this.couponModel().coupon)).subscribe({
         next: (discount: any) => {
           this.showConfirmation(discount)
         },
@@ -292,8 +298,6 @@ export class PaymentComponent implements OnInit {
   }
 
   resetCouponForm () {
-    this.couponControl.setValue('')
-    this.couponControl.markAsPristine()
-    this.couponControl.markAsUntouched()
+    this.couponForm().reset({ coupon: '' })
   }
 }

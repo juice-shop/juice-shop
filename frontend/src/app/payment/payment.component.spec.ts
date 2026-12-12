@@ -10,7 +10,6 @@ import { MatFormFieldModule } from '@angular/material/form-field'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { PaymentComponent } from './payment.component'
 import { MatInputModule } from '@angular/material/input'
-import { ReactiveFormsModule } from '@angular/forms'
 
 import { of, throwError } from 'rxjs'
 import { MatTableModule } from '@angular/material/table'
@@ -116,7 +115,6 @@ describe('PaymentComponent', () => {
                     { path: 'deluxe-membership', component: DummyDeluxeMembershipComponent }
                 ]),
                 TranslateModule.forRoot(),
-                ReactiveFormsModule,
                 MatCardModule,
                 MatTableModule,
                 MatFormFieldModule,
@@ -192,22 +190,22 @@ describe('PaymentComponent', () => {
         expect(console.log).toHaveBeenCalledWith('Error')
     })
 
+    const setCoupon = (coupon: string) => {
+        component.couponModel.update((model) => ({ ...model, coupon }))
+    }
+
     it('should reinitizalise coupon code form by calling resetCouponForm', () => {
-        component.couponControl.setValue('1234567890')
+        setCoupon('1234567890')
         component.resetCouponForm()
-        expect(component.couponControl.value).toBe('')
-        expect(component.couponControl.pristine).toBe(true)
-        expect(component.couponControl.untouched).toBe(true)
+        expect(component.couponModel().coupon).toBe('')
+        expect(component.couponForm.coupon().dirty()).toBe(false)
+        expect(component.couponForm.coupon().touched()).toBe(false)
     })
 
     it('should reject an invalid coupon code', () => {
         basketService.applyCoupon.mockReturnValue(throwError('Error'))
 
-        component.couponControl.setValue('')
-        component.couponControl.markAsPristine()
-        component.couponControl.markAsUntouched()
-
-        component.couponControl.setValue('invalid_base85')
+        setCoupon('invalid_base85')
         component.applyCoupon()
 
         expect(component.couponConfirmation).toBeUndefined()
@@ -218,11 +216,7 @@ describe('PaymentComponent', () => {
         basketService.applyCoupon.mockReturnValue(of(42))
         translateService.get.mockReturnValue(of('DISCOUNT_APPLIED'))
 
-        component.couponControl.setValue('')
-        component.couponControl.markAsPristine()
-        component.couponControl.markAsUntouched()
-
-        component.couponControl.setValue('valid_base85')
+        setCoupon('valid_base85')
         component.applyCoupon()
 
         expect(translateService.get).toHaveBeenCalledWith('DISCOUNT_APPLIED', { discount: 42 })
@@ -232,11 +226,7 @@ describe('PaymentComponent', () => {
     it('should translate DISCOUNT_APPLIED message', () => {
         basketService.applyCoupon.mockReturnValue(of(42))
         translateService.get.mockReturnValue(of('Translation of DISCOUNT_APPLIED'))
-        component.couponControl.setValue('')
-        component.couponControl.markAsPristine()
-        component.couponControl.markAsUntouched()
-
-        component.couponControl.setValue('valid_base85')
+        setCoupon('valid_base85')
         component.applyCoupon()
 
         expect(component.couponConfirmation).toBe('Translation of DISCOUNT_APPLIED')
@@ -456,14 +446,14 @@ describe('PaymentComponent', () => {
             const expectedClientDate = today.getTime() - offsetTimeZone
             ;(component as any).campaigns = { TESTCAMPAIGN: { validOn: expectedClientDate, discount: 50 } }
             translateService.get.mockReturnValue(of('DISCOUNT_APPLIED'))
-            component.couponControl.setValue('TESTCAMPAIGN')
+            setCoupon('TESTCAMPAIGN')
             component.applyCoupon()
             expect(component.couponConfirmation).toBe('DISCOUNT_APPLIED')
         })
 
         it('should set INVALID_COUPON error when campaign date does not match', () => {
             translateService.get.mockReturnValue(of('INVALID_COUPON_MSG'))
-            component.couponControl.setValue('WMNSDY2019')
+            setCoupon('WMNSDY2019')
             component.applyCoupon()
             expect(component.couponError).toEqual({ error: 'INVALID_COUPON_MSG' })
             expect(component.couponConfirmation).toBeUndefined()
@@ -471,7 +461,7 @@ describe('PaymentComponent', () => {
 
         it('should fall back to translation id when INVALID_COUPON translation errors out', () => {
             translateService.get.mockReturnValue(throwError('FALLBACK_ID'))
-            component.couponControl.setValue('WMNSDY2019')
+            setCoupon('WMNSDY2019')
             component.applyCoupon()
             expect(component.couponError).toEqual({ error: 'FALLBACK_ID' })
         })
