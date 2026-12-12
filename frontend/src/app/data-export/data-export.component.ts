@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Component, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
-import { UntypedFormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
+import { Component, type OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core'
+import { FormField, form, required, validate } from '@angular/forms/signals'
 import { ImageCaptchaService } from '../Services/image-captcha.service'
 import { DataSubjectService } from '../Services/data-subject.service'
 import { DomSanitizer } from '@angular/platform-browser'
@@ -23,15 +23,31 @@ import { MatIconModule } from '@angular/material/icon'
   selector: 'app-data-export',
   templateUrl: './data-export.component.html',
   styleUrls: ['./data-export.component.scss'],
-  imports: [MatCardModule, TranslateModule, MatRadioGroup, FormsModule, ReactiveFormsModule, MatLabel, MatRadioButton, MatFormFieldModule, MatInputModule, MatHint, MatError, MatButtonModule, MatIconModule]
+  imports: [MatCardModule, TranslateModule, MatRadioGroup, FormField, MatLabel, MatRadioButton, MatFormFieldModule, MatInputModule, MatHint, MatError, MatButtonModule, MatIconModule]
 })
 export class DataExportComponent implements OnInit {
   sanitizer = inject(DomSanitizer)
   private readonly imageCaptchaService = inject(ImageCaptchaService)
   private readonly dataSubjectService = inject(DataSubjectService)
 
-  public captchaControl: UntypedFormControl = new UntypedFormControl('', [Validators.required, Validators.minLength(5)])
-  public formatControl: UntypedFormControl = new UntypedFormControl('', [Validators.required])
+  public readonly dataExportModel = signal({ format: '', captcha: '' })
+
+  public readonly dataExportForm = form(this.dataExportModel, (s) => {
+    required(s.format)
+    validate(s.captcha, ({ value }) => {
+      if (!this.presenceOfCaptcha) {
+        return undefined
+      }
+      if (!value()) {
+        return { kind: 'required' }
+      }
+      if (value().length < 5) {
+        return { kind: 'minLength' }
+      }
+      return undefined
+    })
+  })
+
   public captcha: any
   private dataRequest: any = undefined
   public confirmation: any
@@ -61,9 +77,9 @@ export class DataExportComponent implements OnInit {
 
   save () {
     if (this.presenceOfCaptcha) {
-      this.dataRequest.answer = this.captchaControl.value
+      this.dataRequest.answer = this.dataExportModel().captcha
     }
-    this.dataRequest.format = this.formatControl.value
+    this.dataRequest.format = this.dataExportModel().format
     this.dataSubjectService.dataExport(this.dataRequest).subscribe({
       next: (data: any) => {
         this.error = null
@@ -84,17 +100,10 @@ export class DataExportComponent implements OnInit {
   }
 
   resetForm () {
-    this.captchaControl.markAsUntouched()
-    this.captchaControl.markAsPristine()
-    this.captchaControl.setValue('')
-    this.formatControl.markAsUntouched()
-    this.formatControl.markAsPristine()
-    this.formatControl.setValue('')
+    this.dataExportForm().reset({ format: '', captcha: '' })
   }
 
   resetFormError () {
-    this.captchaControl.markAsUntouched()
-    this.captchaControl.markAsPristine()
-    this.captchaControl.setValue('')
+    this.dataExportForm.captcha().reset('')
   }
 }

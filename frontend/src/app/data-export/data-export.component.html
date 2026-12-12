@@ -15,7 +15,7 @@
       }
 
       <div class="form-container" id="data-export-form">
-        <mat-radio-group id="formatControl" [formControl]="formatControl" aria-label="Select an option">
+        <mat-radio-group id="formatControl" [formField]="dataExportForm.format" aria-label="Select an option">
           <mat-label class="radio-label" translate>EXPORT_LABEL <span>:</span></mat-label>
           <mat-radio-button value="1" aria-label="Export Option JSON">JSON</mat-radio-button>
           <mat-radio-button value="2" aria-label="Export Option PDF" disabled>PDF</mat-radio-button>
@@ -30,15 +30,15 @@
             </div>
             <mat-form-field class="captcha-input-field" appearance="outline" color="tertiary">
               <mat-label translate>ENTER_CAPTCHA</mat-label>
-              <input #captchaInput [formControl]="captchaControl" type="text" matInput
-                placeholder="{{ 'TYPE_THESE_LETTERS' | translate: {length: '5'} }}" maxlength="5"
+              <input #captchaInput [formField]="dataExportForm.captcha" type="text" matInput
+                placeholder="{{ 'TYPE_THESE_LETTERS' | translate: {length: '5'} }}"
                 aria-label="Input for the CAPTCHA">
                 <mat-hint align="end">{{captchaInput.value?.length || 0}}/5</mat-hint>
-                @if (captchaControl.invalid && captchaControl.errors.required ) {
+                @if (dataExportForm.captcha().getError('required')) {
                   <mat-error translate>MANDATORY_CAPTCHA
                   </mat-error>
                 }
-                @if (captchaControl.invalid && captchaControl.errors.minlength) {
+                @if (dataExportForm.captcha().getError('minLength')) {
                   <mat-error translate>MANDATORY_CAPTCHA
                   </mat-error>
                 }
@@ -47,7 +47,7 @@
           }
         </div>
         <button type="submit" id="submitButton" color="primary" mat-raised-button (click)="save()"
-          [disabled]="formatControl.invalid || (captchaControl.invalid && presenceOfCaptcha)"
+          [disabled]="dataExportForm.format().invalid() || (dataExportForm.captcha().invalid() && presenceOfCaptcha)"
           aria-label="Button to send the request">
           <mat-icon aria-hidden="true" fontIcon="file_download"></mat-icon>
           {{'BTN_REQUEST' | translate}}

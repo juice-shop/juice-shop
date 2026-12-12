@@ -8,7 +8,6 @@ import { DataExportComponent } from './data-export.component'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { ImageCaptchaService } from '../Services/image-captcha.service'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { ReactiveFormsModule } from '@angular/forms'
 import { of, throwError } from 'rxjs'
 import { DomSanitizer } from '@angular/platform-browser'
 import { SecurityContext } from '@angular/core'
@@ -39,7 +38,6 @@ describe('DataExportComponent', () => {
         TestBed.configureTestingModule({
             imports: [TranslateModule.forRoot(),
                 MatFormFieldModule,
-                ReactiveFormsModule,
                 MatInputModule,
                 MatCardModule,
                 MatRadioModule,
@@ -67,27 +65,27 @@ describe('DataExportComponent', () => {
     })
 
     it('should reinitizalise form by calling resetForm', () => {
-        component.captchaControl.setValue('captcha')
-        component.formatControl.setValue('1')
+        component.dataExportModel.update((model) => ({ ...model, captcha: 'captcha', format: '1' }))
         component.resetForm()
-        expect(component.captchaControl.value).toBe('')
-        expect(component.captchaControl.pristine).toBe(true)
-        expect(component.captchaControl.untouched).toBe(true)
-        expect(component.formatControl.value).toBe('')
-        expect(component.formatControl.pristine).toBe(true)
-        expect(component.formatControl.untouched).toBe(true)
+        expect(component.dataExportModel().captcha).toBe('')
+        expect(component.dataExportModel().format).toBe('')
+        expect(component.dataExportForm.captcha().dirty()).toBe(false)
+        expect(component.dataExportForm.captcha().touched()).toBe(false)
+        expect(component.dataExportForm.format().dirty()).toBe(false)
+        expect(component.dataExportForm.format().touched()).toBe(false)
     })
 
     it('should be compulsory to select export format', () => {
-        component.formatControl.setValue('')
-        expect(component.formatControl.valid).toBeFalsy()
+        component.dataExportModel.update((model) => ({ ...model, format: '' }))
+        expect(component.dataExportForm.format().valid()).toBeFalsy()
     })
 
     it('should be compulsory to answer the captcha when captcha is present', () => {
-        component.captchaControl.setValue('')
-        expect(component.captchaControl.valid).toBeFalsy()
-        component.captchaControl.setValue('12345')
-        expect(component.captchaControl.valid).toBe(true)
+        component.presenceOfCaptcha = true
+        component.dataExportModel.update((model) => ({ ...model, captcha: '' }))
+        expect(component.dataExportForm.captcha().valid()).toBeFalsy()
+        component.dataExportModel.update((model) => ({ ...model, captcha: '12345' }))
+        expect(component.dataExportForm.captcha().valid()).toBe(true)
     })
 
     it('should store the captcha on getting new captcha', () => {
