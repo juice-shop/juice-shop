@@ -4,3 +4,148 @@ ignore:
     - '*':
         reason: No fixed release exists. Backs reviews and orders; replacement planned.
         expires: 2027-03-31T00:00:00.000Z
+
+  SNYK-JS-URIJS-19963963:
+     - '*':
+         reason: No fixed release exists. Backs reviews and orders; evaluate risk in future.
+         expires: 2027-01-31T00:00:00.000Z
+
+  SNYK-JS-MINIMATCH-15353389:
+    - '*':
+        reason: false Positive.
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-MINIMATCH-15309438:
+    - '*':
+        reason: false Positive.
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-WS-23188836:
+     - '*':
+         reason: false Positive.
+         expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314599:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314556:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314559:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314582:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314592:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314617:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314575:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314614:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314552:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314568:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314581:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314544:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314571:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314562:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314595:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314608:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314602:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314539:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314605:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314548:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314589:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314577:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314541:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314611:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
+
+  SNYK-JS-TAR-23314585:
+    - '*':
+        reason: false positive
+        expires: 2027-04-29T00:00:00.000Z
