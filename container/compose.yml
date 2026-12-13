@@ -1,0 +1,7 @@
+services:
+  juice-shop:
+    image: juice-shop:1.0.0
+    container_name: juice
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
