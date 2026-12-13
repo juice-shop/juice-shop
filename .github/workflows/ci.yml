@@ -1,0 +1,56 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Podman
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y podman
+
+      - name: Build image
+        run: podman build -t juice-shop:ci -f container/Containerfile ./juice-shop
+
+      - name: Run container
+        run: podman run -d --name juice -p 3000:3000 juice-shop:ci
+
+      - name: Wait and test the app
+        run: |
+          sleep 10
+          curl --fail --retry 5 --retry-delay 3 http://localhost:3000
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: podman logs juice
+
+  notify:
+    name: Notify Discord
+    needs: build-and-test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Discord notification
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          RESULT: ${{ needs.build-and-test.result }}
+        run: |
+          if [ "$RESULT" = "success" ]; then
+            curl -sS -H "Content-Type: application/json" \
+              -d '{"content": "✅ CI Passed by ${{ github.actor }} on ${{ github.ref_name }}\n🔗 [View Code](${{ github.event.pull_request.html_url || github.event.head_commit.url }})"}' \
+              "$DISCORD_WEBHOOK_URL"
+          else
+            curl -sS -H "Content-Type: application/json" \
+              -d '{"content": "❌ CI Failed by ${{ github.actor }} on ${{ github.ref_name }}\n🔗 [View Code](${{ github.event.pull_request.html_url || github.event.head_commit.url }})"}' \
+              "$DISCORD_WEBHOOK_URL"
+          fi
