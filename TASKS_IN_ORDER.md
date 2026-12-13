@@ -4,12 +4,12 @@
 
 | Code | Person | Main job | Extra |
 |---|---|---|---|
-| **P1** | Chief (project lead) | Coordination, Discord, board, docs, slides, demo | Monitoring (Prometheus + Grafana) |
+| **P1** | Chief + GitHub + pipeline owner | Coordination, Discord, board, docs, slides, demo | GitHub: repo, invites, protected `main`, secrets. Pipeline: Actions workflow, Discord notifications |
 | **P2** | Containers | Podman: Containerfile, compose.yml, pinned images | Trivy + Gitleaks |
-| **P3** | Pipeline | GitHub, protected `main`, GitHub Actions, Discord notifications | Semgrep + npm audit |
-| **P4** | Kubernetes | minikube, manifests, probes, limits, deploy | Helps P1 with the Grafana dashboard |
+| **P3** | Security scans + deploy | Semgrep, npm audit, security report, deploy to Kubernetes from the pipeline | Adds its jobs to P1's workflow |
+| **P4** | Kubernetes + monitoring | minikube, manifests, probes, limits | Prometheus + Grafana, dashboard |
 
-**Pairs:** P1 + P4 (monitoring and Kubernetes) and P2 + P3 (image and pipeline).
+**Pairs:** P1 + P3 (P3 adds security jobs and the deploy to P1's workflow) and P2 + P4 (image and Kubernetes + monitoring). P2 and P3 also work together on the security scans.
 
 **Levels:** 🟢 easy, 🟡 medium, 🔴 hard
 
@@ -24,10 +24,10 @@
 | 1 | P1 | Ask the professor: presentation date and length, deliverables, is Kubernetes mandatory? | 🟢 | Answers written in `docs/decisions.md` |
 | 2 | P1 | Choose **one** repo and one owner. Send the exact link to everyone | 🟢 | Everyone confirms they see the same repo |
 | 3 | P1 | Create the Discord server: `#github-feed`, `#pipeline`, `#décisions`, `#aide` | 🟢 | All 4 members joined |
-| 4 | P3 | Invite all members to the repo | 🟢 | Everyone accepted and can clone |
-| 5 | P3 | Protect `main`: Pull Request + 1 review required | 🟢 | Direct push to `main` is refused |
+| 4 | P1 | Invite all members to the repo | 🟢 | Everyone accepted and can clone |
+| 5 | P1 | Protect `main`: Pull Request + 1 review required | 🟢 | Direct push to `main` is refused |
 | 6 | P1 | Create the GitHub Projects board, one issue per task in this file, one owner per issue | 🟡 | Every task has an owner |
-| 7 | P3 | Create the repo structure: `container/`, `k8s/`, `.github/workflows/`, `docs/`, README, `.gitignore` | 🟢 | Folders visible on GitHub |
+| 7 | P1 | Create the repo structure: `container/`, `k8s/`, `.github/workflows/`, `docs/`, README, `.gitignore` | 🟢 | Folders visible on GitHub |
 | 8 | P1 | **Connect the GitHub webhook to Discord** (commits, PRs, deploys in `#github-feed`) | 🔴 | A test commit shows up in Discord |
 
 ---
@@ -48,13 +48,13 @@
 
 ## PHASE 2: Pipeline and Kubernetes (in parallel)
 
-### Pipeline (P3)
+### Pipeline (P1)
 
 | # | Owner | Task | Level | Done when |
 |---|---|---|---|---|
-| 16 | P3 | Store `DISCORD_WEBHOOK` in GitHub Secrets (never in files) | 🟢 | Secret exists, nothing in the repo |
-| 17 | P3 | **Write the workflow**: build with Podman, then test that the app responds | 🔴 | Green run on a Pull Request |
-| 18 | P3 | **Discord notification** on success and failure (who, what, result) | 🔴 | Message appears in `#pipeline` |
+| 16 | P1 | Store `DISCORD_WEBHOOK` in GitHub Secrets (never in files) | 🟢 | Secret exists, nothing in the repo |
+| 17 | P1 | **Write the workflow**: build with Podman, then test that the app responds | 🔴 | Green run on a Pull Request |
+| 18 | P1 | **Discord notification** on success and failure (who, what, result) | 🔴 | Message appears in `#pipeline` |
 
 ### Kubernetes (P4)
 
@@ -87,8 +87,8 @@
 | # | Owner | Task | Level | Done when |
 |---|---|---|---|---|
 | 29 | P3 + P4 | **Deploy to Kubernetes only on `main`**, from the pipeline | 🔴 | A merge to `main` updates the cluster |
-| 30 | P1 | **Set up Prometheus + Grafana** with Podman Compose, reading the app's metrics | 🔴 | Prometheus shows the app as a target |
-| 31 | P1 + P4 | **Build a clear Grafana dashboard** for the demo | 🔴 | Dashboard shows live numbers |
+| 30 | P4 | **Set up Prometheus + Grafana** with Podman Compose, reading the app's metrics | 🔴 | Prometheus shows the app as a target |
+| 31 | P4 + P1 | **Build a clear Grafana dashboard** for the demo | 🔴 | Dashboard shows live numbers |
 | 32 | P1 | Check that Discord shows commits, pipelines and deployments | 🟡 | Full trace of who did what |
 
 ---
@@ -134,12 +134,10 @@ Give it to whoever finishes first.
 
 ## Summary per person
 
-**P1 (chief):** 1, 2, 3, 6, 8, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39
+**P1 (chief + GitHub + pipeline):** 1, 2, 3, 4, 5, 6, 7, 8, 16, 17, 18, 32, 33, 34, 35, 36, 37, 38, 39
 
-**P2 (containers):** 9, 10, 11, 12, 13, 14, 15, 24, 25, 26, 27, 28, 38, 39
+**P2 (containers + image scans):** 9, 10, 11, 12, 13, 14, 15, 24, 25, 26, 27, 28, 38, 39
 
-**P3 (pipeline):** 4, 5, 7, 16, 17, 18, 22, 23, 26, 27, 28, 29, 38, 39
+**P3 (security scans + deploy):** 22, 23, 26, 27, 28, 29, 38, 39
 
-**P4 (Kubernetes):** 19, 20, 21, 29, 31, 38, 39
-
-P4 has fewer tasks, so P4 should also take the bonus tasks or help P3 with task 29 and P1 with the dashboard.
+**P4 (Kubernetes + monitoring):** 19, 20, 21, 29, 30, 31, 38, 39
