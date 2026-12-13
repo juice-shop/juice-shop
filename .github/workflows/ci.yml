@@ -68,9 +68,7 @@ jobs:
         uses: medyagh/setup-minikube@master
 
       - name: Build image into Minikube
-        run: |
-          eval $(minikube docker-env)
-          podman build -t juice-shop:ci -f container/Containerfile ./juice-shop
+        run: minikube image build -t juice-shop:ci -f container/Containerfile ./juice-shop
 
       - name: Apply Kubernetes manifests
         run: kubectl apply -f k8s/ || true
