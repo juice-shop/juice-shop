@@ -44,7 +44,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: ./juice-shop
-        run: npm ci --ignore-scripts
+        run: npm install --ignore-scripts
 
       - name: Run npm audit (report-only)
         working-directory: ./juice-shop
