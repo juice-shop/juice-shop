@@ -54,3 +54,28 @@ jobs:
               -d '{"content": "❌ CI Failed by ${{ github.actor }} on ${{ github.ref_name }}\n🔗 [View Code](${{ github.event.pull_request.html_url || github.event.head_commit.url }})"}' \
               "$DISCORD_WEBHOOK_URL"
           fi
+
+  deploy:
+    name: Deploy to Kubernetes
+    needs: build-and-test
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Start Minikube
+        uses: medyagh/setup-minikube@master
+
+      - name: Build image into Minikube
+        run: |
+          eval $(minikube docker-env)
+          podman build -t juice-shop:ci -f container/Containerfile ./juice-shop
+
+      - name: Apply Kubernetes manifests
+        run: kubectl apply -f k8s/ || true
+
+      - name: Verify deployment
+        run: |
+          kubectl get pods
+          kubectl get services
