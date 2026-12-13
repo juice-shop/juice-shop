@@ -44,14 +44,13 @@ jobs:
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           RESULT: ${{ needs.build-and-test.result }}
-          ACTOR: ${{ github.actor }}
-          BRANCH: ${{ github.ref_name }}
         run: |
           if [ "$RESULT" = "success" ]; then
-            MSG="✅ CI Passed by $ACTOR on $BRANCH"
+            curl -sS -H "Content-Type: application/json" \
+              -d '{"content": "✅ CI Passed by ${{ github.actor }} on ${{ github.ref_name }}\n🔗 [View Code](${{ github.event.pull_request.html_url || github.event.head_commit.url }})"}' \
+              "$DISCORD_WEBHOOK_URL"
           else
-            MSG="❌ CI Failed by $ACTOR on $BRANCH"
+            curl -sS -H "Content-Type: application/json" \
+              -d '{"content": "❌ CI Failed by ${{ github.actor }} on ${{ github.ref_name }}\n🔗 [View Code](${{ github.event.pull_request.html_url || github.event.head_commit.url }})"}' \
+              "$DISCORD_WEBHOOK_URL"
           fi
-          curl -sS -H "Content-Type: application/json" \
-            -d "{\"content\": \"$MSG\"}" \
-            "$DISCORD_WEBHOOK_URL"
