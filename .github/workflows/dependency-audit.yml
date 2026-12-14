@@ -1,0 +1,41 @@
+name: dependency-audit
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-audit-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  npm-audit:
+    name: npm audit (dependencies)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      # Installs exactly what package-lock.json pins and fails on any integrity mismatch.
+      - name: Install (verified)
+        run: npm ci --ignore-scripts
+
+      # Verifies registry signatures and provenance attestations of the installed packages.
+      - name: Verify package signatures
+        run: npm audit signatures
+
+      # Fails on high/critical advisories in the production dependency tree.
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      # Full tree (dev included) for visibility only; does not fail the check.
+      - name: Audit all dependencies (report only)
+        if: always()
+        continue-on-error: true
+        run: npm audit
