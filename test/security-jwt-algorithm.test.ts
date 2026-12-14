@@ -89,7 +89,7 @@ void describe('RC01: forged JWTs are rejected', () => {
   })
 
   void it('a genuine RS256 token from login still passes the gate and whoami', async () => {
-    const login = await request(app).post('/rest/user/login').send({ email: 'jim@juice-sh.op', password: 'ncc-1701' })
+    const login = await request(app).post('/rest/user/login').send({ email: 'admin@juice-sh.op', password: 'admin123' })
     const token: string = login.body.authentication.token
     const name = 'RC01-genuine-rs256'
     const created = await request(app).post('/api/Products')
@@ -98,7 +98,7 @@ void describe('RC01: forged JWTs are rejected', () => {
     assert.equal(created.status, 201)
     assert.equal(await productExists(name), true)
     const whoami = await request(app).get('/rest/user/whoami').set('Cookie', `token=${token}`)
-    assert.equal(whoami.body.user.email, 'jim@juice-sh.op')
+    assert.equal(whoami.body.user.email, 'admin@juice-sh.op')
   })
 
   void it('installed JWT libraries and parsers are not downgraded', () => {

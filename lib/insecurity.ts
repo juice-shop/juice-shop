@@ -27,6 +27,16 @@ export const hash = (data: string) => crypto.createHash('md5').update(data).dige
 export const JWT_ALGORITHMS: jwt.Algorithm[] = ['RS256']
 
 export const isAuthorized = () => expressjwt({ secret: publicKey, algorithms: JWT_ALGORITHMS })
+
+// Must run after isAuthorized(): express-jwt 8 places the verified payload on req.auth.
+export const requireRole = (role: string) => (req: Request, res: Response, next: NextFunction) => {
+  const actual = (req as Request & { auth?: { data?: { role?: unknown } } }).auth?.data?.role
+  if (typeof actual !== 'string' || actual !== role) {
+    res.status(403).json({ status: 'error', message: 'Forbidden' })
+    return
+  }
+  next()
+}
 // The bundled 1024-bit keypair is replaced by RC05; until then jsonwebtoken 9 needs allowInsecureKeySizes to sign with it.
 export const authorize = (user = {}) => jwt.sign(user, privateKey, { expiresIn: '6h', algorithm: 'RS256', allowInsecureKeySizes: true })
 export const verify = (token?: string): boolean => {
