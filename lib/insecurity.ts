@@ -84,6 +84,10 @@ export const requireRole = (role: string) => (req: Request, res: Response, next:
   next()
 }
 export const TOKEN_LIFETIME = '6h'
+
+// Attributes for every write and clear of the `token` session cookie: not readable by JavaScript,
+// sent only over HTTPS and never on cross-site requests.
+export const SESSION_COOKIE_OPTIONS = { httpOnly: true, secure: true, sameSite: 'strict', path: '/' } as const
 export const authorize = (user = {}) => jwt.sign(user, privateKey, { expiresIn: TOKEN_LIFETIME, algorithm: 'RS256' })
 
 // Full verification: RS256 signature and expiry (jsonwebtoken checks `exp`). Returns the payload or undefined.
@@ -178,7 +182,7 @@ export const updateAuthenticatedUsers = () => (req: Request, res: Response, next
     authenticatedUsers.remove(token)
   } else if (authenticatedUsers.get(token) === undefined) {
     authenticatedUsers.put(token, decoded)
-    res.cookie('token', token)
+    res.cookie('token', token, SESSION_COOKIE_OPTIONS)
   }
   next()
 }

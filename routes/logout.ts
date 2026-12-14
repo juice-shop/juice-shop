@@ -18,7 +18,7 @@ export function logout () {
         security.revokeToken(token)
       }
     }
-    res.clearCookie('token')
+    res.clearCookie('token', security.SESSION_COOKIE_OPTIONS)
     res.status(204).end()
   }
 }
