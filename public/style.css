@@ -1,0 +1,15 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f6f6f6; color: #222; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 2rem; background: #263238; color: #fff; }
+header h1 { margin: 0; font-size: 1.4rem; }
+header small { color: #ffb74d; font-weight: normal; }
+main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+form { display: flex; gap: .5rem; align-items: center; }
+input { padding: .5rem; border: 1px solid #ccc; border-radius: 4px; }
+#q { flex: 1; }
+button { padding: .5rem 1rem; border: 0; border-radius: 4px; background: #ff9800; color: #fff; cursor: pointer; }
+#who { font-size: .9rem; }
+#products { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.card { background: #fff; border-radius: 8px; padding: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.card h3 { margin: 0 0 .5rem; font-size: 1rem; }
+.card p { margin: 0 0 .75rem; color: #666; font-size: .9rem; }
+.price { font-weight: bold; color: #e65100; }

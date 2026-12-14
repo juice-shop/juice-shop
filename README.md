@@ -4,7 +4,7 @@ Recorte mínimo do [OWASP Juice Shop](https://github.com/juice-shop/juice-shop) 
 
 ```sh
 npm install
-npm run build && npm start   # http://localhost:3000
+npm run build && npm start   # http://localhost:3000 (página estática em public/)
 npm test
 ```
 
