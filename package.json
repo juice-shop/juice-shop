@@ -8,7 +8,7 @@
     "build": "tsc",
     "start": "node build/app",
     "dev": "tsx watch app.ts",
-    "test": "node --import tsx --test --test-force-exit test/*.test.ts",
+    "test": "node --import tsx --import ./test/setup.ts --test --test-force-exit test/*.test.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },

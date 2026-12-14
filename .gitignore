@@ -4,3 +4,4 @@ coverage/
 *.sqlite
 *.log
 .DS_Store
+.env

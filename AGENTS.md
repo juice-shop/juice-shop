@@ -20,7 +20,7 @@ Minimal subset of OWASP Juice Shop: Express + TypeScript API, Sequelize + SQLite
 - `routes/`: one module per handler.
 - `lib/insecurity.ts`: JWT sign/verify, password hash, auth middleware.
 - `models/`: Sequelize models `User`, `Product`; DB `data/juiceshop.sqlite`, recreated and seeded at startup by `data/datacreator.ts`.
-- `encryptionkeys/jwt.pub`: JWT public key.
+- JWT signing key: injected via `JWT_PRIVATE_KEY` (see `.env.example`); public key derived at startup. Tests generate one in `test/setup.ts`.
 
 ## 3. Conventions
 
