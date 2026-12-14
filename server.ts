@@ -27,7 +27,7 @@ export function configureApp (app: Express) {
   app.get('/rest/products/search', searchProducts())
 
   app.post('/api/Products', security.isAuthorized())
-  // app.put('/api/Products/:id', security.isAuthorized())
+  app.put('/api/Products/:id', security.isAuthorized())
   app.get('/api/Products', listProducts())
   app.post('/api/Products', createProduct())
   app.put('/api/Products/:id', updateProduct())
