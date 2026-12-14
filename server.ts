@@ -7,6 +7,7 @@ import http from 'node:http'
 import express, { type Express, type Request, type Response, type NextFunction } from 'express'
 import cookieParser from 'cookie-parser'
 import helmet from 'helmet'
+import { ValidationError } from 'sequelize'
 import * as security from './lib/insecurity'
 import { sequelize, createSequelize, initModels, setSequelize } from './models/index'
 import { datacreator, provisionAdmin } from './data/datacreator'
@@ -40,6 +41,10 @@ export function configureApp (app: Express) {
     res.status(404).json({ status: 'error', message: 'Not Found' })
   })
   app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+    if (err instanceof ValidationError) {
+      res.status(400).json({ status: 'error', message: http.STATUS_CODES[400] })
+      return
+    }
     const status = Number.isInteger(err?.status) && err.status >= 400 && err.status < 500 ? err.status : 500
     if (status === 500) console.error(err)
     res.status(status).json({ status: 'error', message: http.STATUS_CODES[status] })

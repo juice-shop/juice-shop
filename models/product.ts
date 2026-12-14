@@ -16,9 +16,9 @@ const ProductModelInit = (sequelize: Sequelize) => {
   Product.init(
     {
       id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
-      name: DataTypes.STRING,
-      description: DataTypes.STRING,
-      price: DataTypes.DECIMAL
+      name: { type: DataTypes.STRING, allowNull: false, validate: { len: [1, 255] } },
+      description: { type: DataTypes.STRING, validate: { len: [0, 1000] } },
+      price: { type: DataTypes.DECIMAL, allowNull: false, validate: { isDecimal: true, min: 0 } }
     },
     { tableName: 'Products', paranoid: true, sequelize }
   )

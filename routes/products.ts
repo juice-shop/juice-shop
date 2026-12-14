@@ -15,7 +15,8 @@ export function listProducts () {
 
 export function createProduct () {
   return (req: Request, res: Response, next: NextFunction) => {
-    ProductModel.create(req.body).then(product => res.status(201).json(utils.queryResultToJson(product))).catch(next)
+    // Allowlist: id, timestamps and deletedAt stay server-managed.
+    ProductModel.create(req.body, { fields: ['name', 'description', 'price'] }).then(product => res.status(201).json(utils.queryResultToJson(product))).catch(next)
   }
 }
 
@@ -26,7 +27,7 @@ export function updateProduct () {
         res.status(404).json({ status: 'error', message: 'Not Found' })
         return
       }
-      await product.update(req.body)
+      await product.update(req.body, { fields: ['name', 'description', 'price'] })
       res.json(utils.queryResultToJson(product))
     }).catch(next)
   }
