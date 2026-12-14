@@ -6,6 +6,10 @@
 import { type Request, type Response, type NextFunction } from 'express'
 import { ProductModel } from '../models/product'
 import * as utils from '../lib/utils'
+import { securityLog } from '../lib/logger'
+
+// Actor id from the payload verified by isAuthorized() (express-jwt places it on req.auth).
+const actorIdOf = (req: Request): unknown => (req as Request & { auth?: { data?: { id?: unknown } } }).auth?.data?.id
 
 export function listProducts () {
   return (req: Request, res: Response, next: NextFunction) => {
@@ -16,7 +20,10 @@ export function listProducts () {
 export function createProduct () {
   return (req: Request, res: Response, next: NextFunction) => {
     // Allowlist: id, timestamps and deletedAt stay server-managed.
-    ProductModel.create(req.body, { fields: ['name', 'description', 'price'] }).then(product => res.status(201).json(utils.queryResultToJson(product))).catch(next)
+    ProductModel.create(req.body, { fields: ['name', 'description', 'price'] }).then(product => {
+      securityLog('product.create', { actorId: actorIdOf(req), productId: product.id })
+      res.status(201).json(utils.queryResultToJson(product))
+    }).catch(next)
   }
 }
 
@@ -28,6 +35,7 @@ export function updateProduct () {
         return
       }
       await product.update(req.body, { fields: ['name', 'description', 'price'] })
+      securityLog('product.update', { actorId: actorIdOf(req), productId: product.id })
       res.json(utils.queryResultToJson(product))
     }).catch(next)
   }

@@ -9,6 +9,7 @@ import cookieParser from 'cookie-parser'
 import helmet from 'helmet'
 import { ValidationError } from 'sequelize'
 import * as security from './lib/insecurity'
+import { errorLog } from './lib/logger'
 import { sequelize, createSequelize, initModels, setSequelize } from './models/index'
 import { datacreator, provisionAdmin } from './data/datacreator'
 import { login } from './routes/login'
@@ -46,7 +47,7 @@ export function configureApp (app: Express) {
       return
     }
     const status = Number.isInteger(err?.status) && err.status >= 400 && err.status < 500 ? err.status : 500
-    if (status === 500) console.error(err)
+    if (status === 500) errorLog(err, req)
     res.status(status).json({ status: 'error', message: http.STATUS_CODES[status] })
   })
 }
