@@ -7,8 +7,9 @@ export const queryResultToJson = <T>(data: T, status: string = 'success'): { dat
   return { status, data }
 }
 
+// Non-string input (e.g. a cookie-parser "j:" JSON cookie) is returned unchanged, never thrown on.
 export const unquote = function (str: string) {
-  if (str && str.startsWith('"') && str.endsWith('"')) {
+  if (typeof str === 'string' && str.startsWith('"') && str.endsWith('"')) {
     return str.substring(1, str.length - 1)
   } else {
     return str

@@ -171,18 +171,24 @@ export const authenticatedUsers = {
 }
 
 // Always re-verifies signature and expiry, even for tokens already cached.
+// The `token` cookie is used only when it is a string; any failure reading or verifying the token
+// treats it as absent, so this middleware never fails the request and calls next() exactly once.
 export const updateAuthenticatedUsers = () => (req: Request, res: Response, next: NextFunction) => {
-  const token = req.cookies?.token || utils.jwtFrom(req)
-  if (!token || typeof token !== 'string') {
-    next()
-    return
-  }
-  const decoded = verifyToken(token)
-  if (decoded === undefined || decoded.data === undefined || isTokenRevoked(token)) {
-    authenticatedUsers.remove(token)
-  } else if (authenticatedUsers.get(token) === undefined) {
-    authenticatedUsers.put(token, decoded)
-    res.cookie('token', token, SESSION_COOKIE_OPTIONS)
+  try {
+    const cookieToken: unknown = req.cookies?.token
+    const token: unknown = typeof cookieToken === 'string' && cookieToken !== '' ? cookieToken : utils.jwtFrom(req)
+    if (typeof token === 'string' && token !== '') {
+      const raw = utils.unquote(token)
+      const decoded = verifyToken(raw)
+      if (decoded === undefined || decoded.data === undefined || isTokenRevoked(raw)) {
+        authenticatedUsers.remove(raw)
+      } else if (authenticatedUsers.get(raw) === undefined) {
+        authenticatedUsers.put(raw, decoded)
+        res.cookie('token', token, SESSION_COOKIE_OPTIONS)
+      }
+    }
+  } catch {
+    // Invalid token: proceed as an anonymous request.
   }
   next()
 }
