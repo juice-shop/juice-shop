@@ -8,10 +8,9 @@ import * as security from '../lib/insecurity'
 
 export function retrieveLoggedInUser () {
   return (req: Request, res: Response) => {
-    let user
-    if (security.verify(req.cookies.token)) {
-      user = security.authenticatedUsers.get(req.cookies.token)
-    }
+    // verify() checks signature, expiry and revocation; get() drops expired or revoked cache entries.
+    const token = req.cookies?.token
+    const user = security.verify(token) ? security.authenticatedUsers.get(token) : undefined
     res.json({ user: { id: user?.data?.id, email: user?.data?.email, role: user?.data?.role } })
   }
 }

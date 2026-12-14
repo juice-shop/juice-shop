@@ -7,7 +7,6 @@ import crypto from 'node:crypto'
 import { type Request, type Response, type NextFunction } from 'express'
 import { expressjwt } from 'express-jwt'
 import jwt from 'jsonwebtoken'
-import jws from 'jws'
 import * as utils from './utils'
 
 // The signing key is never stored in the repository: it is injected at startup through JWT_PRIVATE_KEY
@@ -39,7 +38,11 @@ export const hash = (data: string) => crypto.createHash('md5').update(data).dige
 // Single allowlist for every JWT verification: the algorithm is never taken from the token header.
 export const JWT_ALGORITHMS: jwt.Algorithm[] = ['RS256']
 
-export const isAuthorized = () => expressjwt({ secret: publicKey, algorithms: JWT_ALGORITHMS })
+export const isAuthorized = () => expressjwt({
+  secret: publicKey,
+  algorithms: JWT_ALGORITHMS,
+  isRevoked: async (req: Request) => isTokenRevoked(utils.jwtFrom(req))
+})
 
 // Must run after isAuthorized(): express-jwt 8 places the verified payload on req.auth.
 export const requireRole = (role: string) => (req: Request, res: Response, next: NextFunction) => {
@@ -50,35 +53,102 @@ export const requireRole = (role: string) => (req: Request, res: Response, next:
   }
   next()
 }
-export const authorize = (user = {}) => jwt.sign(user, privateKey, { expiresIn: '6h', algorithm: 'RS256' })
-export const verify = (token?: string): boolean => {
-  if (!token || typeof token !== 'string') return false
+export const TOKEN_LIFETIME = '6h'
+export const authorize = (user = {}) => jwt.sign(user, privateKey, { expiresIn: TOKEN_LIFETIME, algorithm: 'RS256' })
+
+// Full verification: RS256 signature and expiry (jsonwebtoken checks `exp`). Returns the payload or undefined.
+export const verifyToken = (token?: unknown): ResponseWithUser | undefined => {
+  if (!token || typeof token !== 'string') return undefined
   try {
-    return jws.verify(token, JWT_ALGORITHMS[0], publicKey)
+    const decoded = jwt.verify(utils.unquote(token), publicKey, { algorithms: JWT_ALGORITHMS })
+    return typeof decoded === 'object' && decoded !== null ? decoded as ResponseWithUser : undefined
   } catch {
-    return false
+    return undefined
   }
 }
 
+export const verify = (token?: unknown): boolean => verifyToken(token) !== undefined && !isTokenRevoked(token)
+
+const nowInSeconds = () => Math.floor(Date.now() / 1000)
+const isExpired = (exp?: number) => typeof exp !== 'number' || exp <= nowInSeconds()
+const expOf = (token: string): number | undefined => {
+  const decoded = jwt.decode(token)
+  return typeof decoded === 'object' && decoded !== null && typeof decoded.exp === 'number' ? decoded.exp : undefined
+}
+
+// Revoked tokens (logout), each kept only until its own `exp`: after that jwt.verify rejects it anyway.
+// Keyed by a hash of the signed part (`header.payload`), never by the raw string: the base64url
+// signature segment is malleable (re-encodings of the same bytes still pass jwt.verify), so a raw-string
+// key would let a re-encoded copy of a revoked token through.
+const revokedTokens = new Map<string, number>()
+
+const revocationKey = (token: string): string => {
+  const [header = '', payload = ''] = utils.unquote(token).split('.')
+  return crypto.createHash('sha256').update(`${header}.${payload}`).digest('hex')
+}
+
+const pruneRevokedTokens = () => {
+  for (const [key, exp] of revokedTokens) {
+    if (isExpired(exp)) revokedTokens.delete(key)
+  }
+}
+
+export const revokeToken = (token: string) => {
+  const raw = utils.unquote(token)
+  const exp = expOf(raw)
+  pruneRevokedTokens()
+  if (!isExpired(exp)) revokedTokens.set(revocationKey(raw), exp as number)
+  authenticatedUsers.remove(raw)
+}
+
+export const isTokenRevoked = (token?: unknown): boolean => {
+  if (!token || typeof token !== 'string') return false
+  const key = revocationKey(token)
+  const exp = revokedTokens.get(key)
+  if (exp === undefined) return false
+  if (isExpired(exp)) {
+    revokedTokens.delete(key)
+    return false
+  }
+  return true
+}
+
+// Session cache keyed by token. An entry lives at most until the token's `exp` and is dropped on revocation.
 export const authenticatedUsers = {
   tokenMap: {} as Record<string, ResponseWithUser>,
   put: function (token: string, user: ResponseWithUser) {
-    this.tokenMap[token] = user
+    const raw = utils.unquote(token)
+    this.tokenMap[raw] = { ...user, exp: user.exp ?? expOf(raw) }
   },
-  get: function (token?: string) {
-    return token ? this.tokenMap[utils.unquote(token)] : undefined
+  get: function (token?: unknown): ResponseWithUser | undefined {
+    if (!token || typeof token !== 'string') return undefined
+    const raw = utils.unquote(token)
+    const entry = this.tokenMap[raw]
+    if (entry === undefined) return undefined
+    if (isExpired(entry.exp) || isTokenRevoked(raw)) {
+      this.remove(raw)
+      return undefined
+    }
+    return entry
+  },
+  remove: function (token: string) {
+    delete this.tokenMap[utils.unquote(token)]
   }
 }
 
+// Always re-verifies signature and expiry, even for tokens already cached.
 export const updateAuthenticatedUsers = () => (req: Request, res: Response, next: NextFunction) => {
-  const token = req.cookies.token || utils.jwtFrom(req)
-  if (token && authenticatedUsers.get(token) === undefined) {
-    jwt.verify(token, publicKey, { algorithms: JWT_ALGORITHMS }, (err: jwt.VerifyErrors | null, decoded: any) => {
-      if (err === null && decoded?.data !== undefined) {
-        authenticatedUsers.put(token, decoded)
-        res.cookie('token', token)
-      }
-    })
+  const token = req.cookies?.token || utils.jwtFrom(req)
+  if (!token || typeof token !== 'string') {
+    next()
+    return
+  }
+  const decoded = verifyToken(token)
+  if (decoded === undefined || decoded.data === undefined || isTokenRevoked(token)) {
+    authenticatedUsers.remove(token)
+  } else if (authenticatedUsers.get(token) === undefined) {
+    authenticatedUsers.put(token, decoded)
+    res.cookie('token', token)
   }
   next()
 }

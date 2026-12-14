@@ -11,6 +11,7 @@ import * as security from './lib/insecurity'
 import { sequelize, createSequelize, initModels, setSequelize } from './models/index'
 import { datacreator, provisionAdmin } from './data/datacreator'
 import { login } from './routes/login'
+import { logout } from './routes/logout'
 import { retrieveLoggedInUser } from './routes/currentUser'
 import { searchProducts } from './routes/search'
 import { listProducts, createProduct, updateProduct } from './routes/products'
@@ -23,6 +24,7 @@ export function configureApp (app: Express) {
   app.use(security.updateAuthenticatedUsers())
 
   app.post('/rest/user/login', login())
+  app.post('/rest/user/logout', logout())
   app.get('/rest/user/whoami', retrieveLoggedInUser())
   app.get('/rest/products/search', searchProducts())
 
