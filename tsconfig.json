@@ -1,51 +1,29 @@
 {
-  "ts-node": {
-    "compilerOptions": {
-      "moduleResolution": "node",
-      "ignoreDeprecations": "6.0"
-    }
-  },
   "compilerOptions": {
     "rootDir": "./",
     "outDir": "./build",
-    "allowJs": true,
     "module": "commonjs",
     "target": "es2020",
-    "moduleResolution": "bundler",
-    "paths": {
-      "@juice-shop/*": ["./*"]
-    },
+    "moduleResolution": "node",
+    "ignoreDeprecations": "6.0",
     "sourceMap": true,
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "resolveJsonModule": true,
     "lib": [
       "es2020"
     ]
   },
   "include": [
-    "cypress/**/*.ts",
+    "*.ts",
     "data/**/*.ts",
     "lib/**/*.ts",
-    "lib/**/*.js",
     "models/**/*.ts",
     "routes/**/*.ts",
-    "test/**/*.ts",
-    "views/**/*.ts",
-    "views/**/*.js",
-    "rsn/**/*.ts",
-    "*.ts"
+    "test/**/*.ts"
   ],
   "exclude": [
     "node_modules",
-    "frontend",
-    "dist",
-    "build",
-    "vagrant",
-    "data/static/codefixes/**",
-    "test/cypress/**",
-    "**/*.d.ts"
+    "build"
   ]
 }

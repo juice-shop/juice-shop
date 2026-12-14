@@ -3,15 +3,9 @@
  * SPDX-License-Identifier: MIT
  */
 
-async function app () {
-  const { default: validateDependencies } = await import('./lib/startup/validateDependenciesBasic')
-  await validateDependencies()
+import { start } from './server'
 
-  const server = await import('./server')
-  await server.start()
-}
-
-app()
-  .catch(err => {
-    throw err
-  })
+start().catch((err) => {
+  console.error(err)
+  process.exit(1)
+})

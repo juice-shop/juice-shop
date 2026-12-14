@@ -13,15 +13,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 
 export default [
   {
-    ignores: [
-      'app/private/**',
-      'vagrant/**',
-      'frontend/**',
-      'data/static/codefixes/**',
-      'dist/**',
-      'build/**',
-      'node_modules/**'
-    ]
+    ignores: ['build/**', 'node_modules/**', '.spec/**', '.phases/**']
   },
   ...neostandard({ ts: true }),
   {
