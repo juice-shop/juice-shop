@@ -33,7 +33,37 @@ interface ResponseWithUser {
   exp?: number
 }
 
-export const hash = (data: string) => crypto.createHash('md5').update(data).digest('hex')
+// Password storage: scrypt with a random 16-byte salt per call, stored as `scrypt$<salt hex>$<hash hex>`.
+const SCRYPT_KEYLEN = 64
+const SCRYPT_SALT_BYTES = 16
+const LEGACY_MD5_FORMAT = /^[0-9a-f]{32}$/
+
+export const hashPassword = (plain: string): string => {
+  const salt = crypto.randomBytes(SCRYPT_SALT_BYTES)
+  const derived = crypto.scryptSync(plain, salt, SCRYPT_KEYLEN)
+  return `scrypt$${salt.toString('hex')}$${derived.toString('hex')}`
+}
+
+// True when the stored value is an unsalted MD5 digest from before the scrypt migration.
+export const isLegacyPasswordHash = (stored: unknown): boolean =>
+  typeof stored === 'string' && LEGACY_MD5_FORMAT.test(stored)
+
+const safeEqual = (a: Buffer, b: Buffer) => a.length === b.length && crypto.timingSafeEqual(a, b)
+
+// Constant-time comparison. Legacy MD5 values are accepted only so they can be rehashed on login.
+export const verifyPassword = (plain: unknown, stored: unknown): boolean => {
+  if (typeof plain !== 'string' || typeof stored !== 'string') return false
+  if (isLegacyPasswordHash(stored)) {
+    const legacy = crypto.createHash('md5').update(plain).digest()
+    return safeEqual(legacy, Buffer.from(stored, 'hex'))
+  }
+  const parts = stored.split('$')
+  if (parts.length !== 3 || parts[0] !== 'scrypt') return false
+  const [, saltHex, hashHex] = parts
+  if (!/^[0-9a-f]+$/.test(saltHex) || !/^[0-9a-f]+$/.test(hashHex) || hashHex.length !== SCRYPT_KEYLEN * 2) return false
+  const derived = crypto.scryptSync(plain, Buffer.from(saltHex, 'hex'), SCRYPT_KEYLEN)
+  return safeEqual(derived, Buffer.from(hashHex, 'hex'))
+}
 
 // Single allowlist for every JWT verification: the algorithm is never taken from the token header.
 export const JWT_ALGORITHMS: jwt.Algorithm[] = ['RS256']

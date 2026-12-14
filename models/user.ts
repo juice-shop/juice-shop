@@ -21,7 +21,7 @@ const UserModelInit = (sequelize: Sequelize) => {
       password: {
         type: DataTypes.STRING,
         set (clearTextPassword: string) {
-          this.setDataValue('password', security.hash(clearTextPassword))
+          this.setDataValue('password', security.hashPassword(clearTextPassword))
         }
       },
       role: {

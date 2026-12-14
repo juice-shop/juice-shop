@@ -15,17 +15,22 @@ export function login () {
       res.status(401).send('Invalid email or password.')
       return
     }
-    UserModel.findOne({ where: { email, password: security.hash(password) } })
-      .then((authenticatedUser) => {
-        const user = utils.queryResultToJson(authenticatedUser?.toJSON())
-        if (user.data?.id) {
-          const authenticatedUser = { data: user.data }
-          const token = security.authorize(authenticatedUser)
-          security.authenticatedUsers.put(token, authenticatedUser)
-          res.json({ authentication: { token, umail: user.data.email } })
-        } else {
+    // Look the user up by e-mail only; the password is checked in code, never in SQL.
+    UserModel.findOne({ where: { email } })
+      .then(async (candidate) => {
+        if (candidate === null || !security.verifyPassword(password, candidate.password)) {
           res.status(401).send('Invalid email or password.')
+          return
         }
+        // Migrate legacy unsalted MD5 values: the model setter stores hashPassword(password).
+        if (security.isLegacyPasswordHash(candidate.password)) {
+          await candidate.update({ password })
+        }
+        const user = utils.queryResultToJson(candidate.toJSON())
+        const authenticatedUser = { data: user.data }
+        const token = security.authorize(authenticatedUser)
+        security.authenticatedUsers.put(token, authenticatedUser)
+        res.json({ authentication: { token, umail: user.data.email } })
       }).catch((error: Error) => {
         next(error)
       })
