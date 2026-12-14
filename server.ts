@@ -9,7 +9,7 @@ import cookieParser from 'cookie-parser'
 import helmet from 'helmet'
 import * as security from './lib/insecurity'
 import { sequelize, createSequelize, initModels, setSequelize } from './models/index'
-import { datacreator } from './data/datacreator'
+import { datacreator, provisionAdmin } from './data/datacreator'
 import { login } from './routes/login'
 import { retrieveLoggedInUser } from './routes/currentUser'
 import { searchProducts } from './routes/search'
@@ -42,7 +42,9 @@ export function configureApp (app: Express) {
   })
 }
 
-export async function createApp (options?: { inMemoryDb?: boolean }) {
+// Demo seed (fixed, publicly known credentials) and the destructive `sync({ force: true })` only run
+// by explicit opt-in: `options.seed === true` or SEED_DEMO_DATA=true. Development only.
+export async function createApp (options?: { inMemoryDb?: boolean, seed?: boolean }) {
   const seq = options?.inMemoryDb ? createSequelize({ inMemory: true }) : sequelize
   if (options?.inMemoryDb) {
     initModels(seq)
@@ -50,8 +52,14 @@ export async function createApp (options?: { inMemoryDb?: boolean }) {
   }
   const app = express()
   configureApp(app)
-  await seq.sync({ force: true })
-  await datacreator()
+  const seed = options?.seed === true || process.env.SEED_DEMO_DATA === 'true'
+  if (seed) {
+    await seq.sync({ force: true })
+    await datacreator()
+  } else {
+    await seq.sync()
+  }
+  await provisionAdmin()
   return { app, sequelize: seq }
 }
 

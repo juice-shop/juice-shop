@@ -45,7 +45,7 @@ const atLeast = (actual: string, minimum: string) => {
 }
 
 before(async () => {
-  app = (await createApp({ inMemoryDb: true })).app
+  app = (await createApp({ inMemoryDb: true, seed: true })).app
 })
 
 void describe('RC01: forged JWTs are rejected', () => {

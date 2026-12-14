@@ -12,7 +12,7 @@ import { createApp } from '../server'
 let app: Express
 
 before(async () => {
-  app = (await createApp({ inMemoryDb: true })).app
+  app = (await createApp({ inMemoryDb: true, seed: true })).app
 })
 
 void describe('API', () => {

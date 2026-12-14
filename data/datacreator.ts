@@ -6,7 +6,7 @@
 import { UserModel } from '../models/user'
 import { ProductModel } from '../models/product'
 
-const users = [
+export const users = [
   { email: 'admin@juice-sh.op', password: 'admin123', role: 'admin' },
   { email: 'jim@juice-sh.op', password: 'ncc-1701', role: 'customer' }
 ]
@@ -22,4 +22,15 @@ const products = [
 export async function datacreator () {
   for (const user of users) await UserModel.create(user)
   for (const product of products) await ProductModel.create(product)
+}
+
+// Creates the admin account from ADMIN_EMAIL / ADMIN_PASSWORD when both are set and no user with that
+// e-mail exists yet. Without both variables no admin is created.
+export async function provisionAdmin () {
+  const email = process.env.ADMIN_EMAIL
+  const password = process.env.ADMIN_PASSWORD
+  if (!email || !password) return
+  const existing = await UserModel.findOne({ where: { email }, paranoid: false })
+  if (existing) return
+  await UserModel.create({ email, password, role: 'admin' })
 }
