@@ -11,6 +11,7 @@ import * as security from './lib/insecurity'
 import { sequelize, createSequelize, initModels, setSequelize } from './models/index'
 import { datacreator, provisionAdmin } from './data/datacreator'
 import { login } from './routes/login'
+import { createLoginThrottle } from './lib/loginThrottle'
 import { logout } from './routes/logout'
 import { retrieveLoggedInUser } from './routes/currentUser'
 import { searchProducts } from './routes/search'
@@ -23,7 +24,8 @@ export function configureApp (app: Express) {
   app.use(express.static('public'))
   app.use(security.updateAuthenticatedUsers())
 
-  app.post('/rest/user/login', login())
+  const loginThrottle = createLoginThrottle()
+  app.post('/rest/user/login', loginThrottle.middleware(), login(loginThrottle))
   app.post('/rest/user/logout', logout())
   app.get('/rest/user/whoami', retrieveLoggedInUser())
   app.get('/rest/products/search', searchProducts())
