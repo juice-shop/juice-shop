@@ -4,15 +4,21 @@
  */
 
 import { type Request, type Response, type NextFunction } from 'express'
+import { Op } from 'sequelize'
 import * as utils from '../lib/utils'
-import * as models from '../models/index'
+import { ProductModel } from '../models/product'
 
 export function searchProducts () {
   return (req: Request, res: Response, next: NextFunction) => {
-    let criteria: any = req.query.q === 'undefined' ? '' : req.query.q ?? ''
-    criteria = (criteria.length <= 200) ? criteria : criteria.substring(0, 200)
-    models.sequelize.query(`SELECT * FROM Products WHERE ((name LIKE '%${criteria}%' OR description LIKE '%${criteria}%') AND deletedAt IS NULL) ORDER BY name`)
-      .then(([products]: any) => {
+    const q = req.query.q
+    let criteria = typeof q === 'string' && q !== 'undefined' ? q : ''
+    criteria = criteria.substring(0, 200)
+    const pattern = `%${criteria}%`
+    ProductModel.findAll({
+      where: { [Op.or]: [{ name: { [Op.like]: pattern } }, { description: { [Op.like]: pattern } }] },
+      order: [['name', 'ASC']]
+    })
+      .then((products) => {
         res.json(utils.queryResultToJson(products))
       }).catch((error: Error) => {
         next(error)
