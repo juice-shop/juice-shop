@@ -6,7 +6,7 @@
 import fs from 'node:fs'
 import crypto from 'node:crypto'
 import { type Request, type Response, type NextFunction } from 'express'
-import expressJwt from 'express-jwt'
+import { expressjwt } from 'express-jwt'
 import jwt from 'jsonwebtoken'
 import jws from 'jws'
 import * as utils from './utils'
@@ -23,9 +23,20 @@ interface ResponseWithUser {
 
 export const hash = (data: string) => crypto.createHash('md5').update(data).digest('hex')
 
-export const isAuthorized = () => expressJwt(({ secret: publicKey }) as any)
-export const authorize = (user = {}) => jwt.sign(user, privateKey, { expiresIn: '6h', algorithm: 'RS256' })
-export const verify = (token: string) => token ? (jws.verify as ((token: string, secret: string) => boolean))(token, publicKey) : false
+// Single allowlist for every JWT verification: the algorithm is never taken from the token header.
+export const JWT_ALGORITHMS: jwt.Algorithm[] = ['RS256']
+
+export const isAuthorized = () => expressjwt({ secret: publicKey, algorithms: JWT_ALGORITHMS })
+// The bundled 1024-bit keypair is replaced by RC05; until then jsonwebtoken 9 needs allowInsecureKeySizes to sign with it.
+export const authorize = (user = {}) => jwt.sign(user, privateKey, { expiresIn: '6h', algorithm: 'RS256', allowInsecureKeySizes: true })
+export const verify = (token?: string): boolean => {
+  if (!token || typeof token !== 'string') return false
+  try {
+    return jws.verify(token, JWT_ALGORITHMS[0], publicKey)
+  } catch {
+    return false
+  }
+}
 
 export const authenticatedUsers = {
   tokenMap: {} as Record<string, ResponseWithUser>,
@@ -40,7 +51,7 @@ export const authenticatedUsers = {
 export const updateAuthenticatedUsers = () => (req: Request, res: Response, next: NextFunction) => {
   const token = req.cookies.token || utils.jwtFrom(req)
   if (token && authenticatedUsers.get(token) === undefined) {
-    jwt.verify(token, publicKey, (err: Error | null, decoded: any) => {
+    jwt.verify(token, publicKey, { algorithms: JWT_ALGORITHMS }, (err: jwt.VerifyErrors | null, decoded: any) => {
       if (err === null && decoded?.data !== undefined) {
         authenticatedUsers.put(token, decoded)
         res.cookie('token', token)
