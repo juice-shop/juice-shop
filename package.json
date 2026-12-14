@@ -209,9 +209,10 @@
   ],
   "heroku-run-build-script": true,
   "allowScripts": {
-    "sqlite3@5.1.7": true,
-    "esbuild@0.28.1": true,
     "@scarf/scarf": false,
-    "cypress@16.2.0": true
+    "cypress@16.2.0": true,
+    "sqlite3": true,
+    "libxmljs2": true,
+    "esbuild": true
   }
 }
