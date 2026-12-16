@@ -13,3 +13,5 @@ jobs:
         with:
           node-version: 26
       - run: npm install
+      - run: npm test
+      - run: npm run test:api
