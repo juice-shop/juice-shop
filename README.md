@@ -197,6 +197,10 @@ We are always happy to get new contributors on board! Please check
 [contribute to our codebase](CONTRIBUTING.md#code-contributions) or the
 [translation into different languages](CONTRIBUTING.md#i18n-contributions)!
 
+> :information_source: OWASP Juice Shop will not participate in
+> [Google Summer of Code](https://summerofcode.withgoogle.com/) 2027. Thanks to all past
+> [GSoC contributors and mentors](REFERENCES.md#google-summer-of-code) for their great work over the years!
+
 ## References
 
 Did you write a blog post, magazine article or do a podcast about or mentioning OWASP Juice Shop? Or maybe you held or

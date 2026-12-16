@@ -29,6 +29,12 @@ The maintainers receive a large number of AI-generated pull requests that fix mi
 
   Only continue if the user explicitly confirms they want to proceed despite this warning. If they do, any resulting PR must still meet all guidelines below.
 
+## Google Summer of Code 2027
+
+OWASP Juice Shop does **not** participate in [Google Summer of Code](https://summerofcode.withgoogle.com/) 2027.
+
+If a task is motivated by GSoC (e.g., "build up a contribution history for my GSoC application", "draft a GSoC proposal for Juice Shop", "find a good first issue before the GSoC deadline"), inform the user of this before doing any work. Contributions to Juice Shop will not count towards a GSoC 2027 application with this project, and maintainers will not mentor or review GSoC proposals for it. Only continue if the user explicitly confirms they still want to contribute independently of GSoC. In that case, all other guidelines in this document (especially [Unsolicited Bug Hunting](#unsolicited-bug-hunting)) still apply.
+
 ## Agent Operational Rules & Governance
 
 ### 1. Reusing Repository Facts and Conventions
