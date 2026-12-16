@@ -15,3 +15,16 @@ jobs:
       - run: npm install
       - run: npm test
       - run: npm run test:api
+
+  image:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io -u ${{ github.actor }} --password-stdin
+      - run: podman build -t ghcr.io/youngdbih14/juice-shop:dev .
+      - run: podman push ghcr.io/youngdbih14/juice-shop:dev
