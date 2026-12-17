@@ -19,3 +19,18 @@ jobs:
         with:
           name: gitleaks-report
           path: gitleaks-report.json
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: npm install --package-lock-only --package-lock=true --ignore-scripts
+      - run: npm install --package-lock-only --package-lock=true --ignore-scripts
+        working-directory: frontend
+      - run: podman run --rm -v "$PWD:/repo" docker.io/aquasec/trivy:0.69.3 fs --scanners vuln --severity HIGH,CRITICAL --format table --output /repo/trivy-report.txt /repo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trivy-report
+          path: trivy-report.txt
