@@ -1,6 +1,6 @@
 services:
   juice-shop:
-    image: docker.io/bkimminich/juice-shop
+    image: ghcr.io/youngdbih14/juice-shop:dev
     container_name: juice-shop
     restart: unless-stopped
 
