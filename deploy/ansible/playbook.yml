@@ -1,0 +1,36 @@
+---
+- name: Deployer Juice Shop avec Podman
+  hosts: juice
+  become: true
+  vars:
+    juice_image: ghcr.io/youngdbih14/juice-shop:dev
+  tasks:
+    - name: Supprimer la source cdrom
+      ansible.builtin.file:
+        path: /etc/apt/sources.list.d/cdrom.sources
+        state: absent
+
+    - name: Installer Podman et podman-compose
+      ansible.builtin.apt:
+        name: [podman, podman-compose]
+        state: present
+        update_cache: true
+
+    - name: Telecharger la derniere image
+      containers.podman.podman_image:
+        name: "{{ juice_image }}"
+        force: true
+
+    - name: Lancer Juice Shop
+      containers.podman.podman_container:
+        name: juice-shop
+        image: "{{ juice_image }}"
+        state: started
+        ports:
+          - "3000:3000"
+        restart_policy: always
+
+    - name: Activer le redemarrage apres reboot
+      ansible.builtin.systemd:
+        name: podman-restart.service
+        enabled: true
