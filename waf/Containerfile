@@ -1,0 +1,5 @@
+FROM docker.io/library/caddy:2-builder AS build
+RUN xcaddy build --with github.com/corazawaf/coraza-caddy/v2
+
+FROM docker.io/library/caddy:2
+COPY --from=build /usr/bin/caddy /usr/bin/caddy

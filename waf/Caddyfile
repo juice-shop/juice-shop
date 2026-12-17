@@ -1,0 +1,17 @@
+{
+    order coraza_waf first
+}
+
+:8080 {
+    coraza_waf {
+        load_owasp_crs
+        directives `
+            Include @coraza.conf-recommended
+            Include @crs-setup.conf.example
+            SecRule REQUEST_URI "@beginsWith /socket.io/" "id:1000,phase:1,pass,nolog,ctl:ruleRemoveById=920420"
+            Include @owasp_crs/*.conf
+            SecRuleEngine On
+        `
+    }
+    reverse_proxy juice-shop:3000
+}
