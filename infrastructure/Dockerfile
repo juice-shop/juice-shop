@@ -3,7 +3,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     dumb-init=1.2.5-* \
     && rm -rf /var/lib/apt/lists/*
 
-FROM node:20.19.2-bookworm AS builder
+FROM node:20.20.2-bookworm-slim AS builder
 
 WORKDIR /juice-shop
 COPY package*.json ./
