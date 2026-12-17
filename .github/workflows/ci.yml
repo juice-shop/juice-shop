@@ -20,6 +20,8 @@ jobs:
     needs: build
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    env:
+      REGISTRY_AUTH_FILE: /tmp/auth.json
     permissions:
       contents: read
       packages: write

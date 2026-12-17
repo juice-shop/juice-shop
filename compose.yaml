@@ -1,0 +1,53 @@
+services:
+  juice-shop:
+    image: ghcr.io/youngdbih14/juice-shop:dev
+    container_name: juice-shop
+    restart: unless-stopped
+
+  waf:
+    image: localhost/caddy-coraza
+    container_name: waf
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./waf/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - juice-shop
+
+  prometheus:
+    image: docker.io/prom/prometheus:v3.17.0
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    image: docker.io/grafana/grafana:13.4.0
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+
+  loki:
+    image: docker.io/grafana/loki:3.7.11
+    container_name: loki
+    restart: unless-stopped
+
+  alloy:
+    image: docker.io/grafana/alloy:v1.23.0
+    container_name: alloy
+    group_add:
+      - keep-groups
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - ${XDG_RUNTIME_DIR}/podman/podman.sock:/var/run/docker.sock
+      - /var/log/journal:/var/log/journal:ro
+
+volumes:
+  grafana-data:
