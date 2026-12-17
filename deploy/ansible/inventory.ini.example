@@ -1,0 +1,2 @@
+[juice]
+vm1 ansible_host=IP_VM ansible_user=USER
