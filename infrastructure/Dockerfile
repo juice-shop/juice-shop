@@ -1,27 +1,24 @@
-FROM node:24 AS builder
+FROM node:20.19.2-bookworm-slim AS base
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    dumb-init=1.2.5-* \
+    && rm -rf /var/lib/apt/lists/*
+
+FROM node:20.19.2-bookworm AS builder
+
 WORKDIR /juice-shop
+COPY package*.json ./
+RUN npm ci --ignore-scripts
 COPY . .
-RUN npm install -g typescript@^6.0.3
-RUN npm install --omit=dev
-RUN npm dedupe --omit=dev
-RUN rm -rf frontend/node_modules frontend/.angular frontend/src/assets
-RUN mkdir -p logs data/sqlite
-RUN chown -R 65532 logs data/sqlite
-RUN chgrp -R 0 ftp/ frontend/dist/ logs/ data/ i18n/
-RUN chmod -R g=u ftp/ frontend/dist/ logs/ data/ i18n/
-RUN rm ftp/legal.md || true
-RUN rm i18n/*.json || true
+RUN npm run build && npm prune --production
 
+FROM base AS production
 
-ARG CYCLONEDX_NPM_VERSION='^2.0.0||^3.0.0||^4.0.0'
-RUN npm install -g @cyclonedx/cyclonedx-npm@$CYCLONEDX_NPM_VERSION
-RUN npm run sbom
-
-FROM gcr.io/distroless/nodejs24-debian13 AS production
 ENV NODE_ENV=production
 WORKDIR /juice-shop
-COPY --from=builder --chown=65532:0 /juice-shop .
-USER 65532
-EXPOSE 3000
-CMD ["/juice-shop/build/app.js"]
 
+COPY --from=builder --chown=node:node /juice-shop .
+
+USER node
+EXPOSE 3000
+ENTRYPOINT ["dumb-init", "--"]
+CMD ["node", "build/app.js"]
