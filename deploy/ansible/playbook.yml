@@ -17,6 +17,7 @@
           - prometheus-node-exporter
           - git
           - uidmap
+          - curl
         state: present
         update_cache: true
 
@@ -101,8 +102,18 @@
         chdir: "{{ repo_dir }}"
       when: waf_image.rc != 0
 
+    - name: Telecharger la derniere image juice-shop
+      ansible.builtin.command: podman pull ghcr.io/youngdbih14/juice-shop:dev
+      changed_when: true
+
     - name: Lancer la stack
       ansible.builtin.command: podman-compose up -d
+      args:
+        chdir: "{{ repo_dir }}"
+      changed_when: true
+
+    - name: Recreer juice-shop avec la nouvelle image
+      ansible.builtin.command: podman-compose up -d --force-recreate --no-deps juice-shop
       args:
         chdir: "{{ repo_dir }}"
       changed_when: true
