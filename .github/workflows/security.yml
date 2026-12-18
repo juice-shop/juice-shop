@@ -1,0 +1,36 @@
+name: Security
+on:
+  push:
+    branches: [dev, security-scans]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: podman run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact --exit-code 0 --report-format json --report-path /repo/gitleaks-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gitleaks-report
+          path: gitleaks-report.json
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: npm install --package-lock-only --package-lock=true --ignore-scripts
+      - run: npm install --package-lock-only --package-lock=true --ignore-scripts
+        working-directory: frontend
+      - run: podman run --rm -v "$PWD:/repo" docker.io/aquasec/trivy:0.69.3 fs --scanners vuln --severity HIGH,CRITICAL --format table --output /repo/trivy-report.txt /repo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trivy-report
+          path: trivy-report.txt
