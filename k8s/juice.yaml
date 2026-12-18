@@ -1,29 +1,63 @@
-# Save the output of this file and use kubectl create -f to import
-# it into Kubernetes.
-#
-# Created with podman-5.7.0
-
-# NOTE: The namespace sharing for a pod has been modified by the user and is not the same as the
-# default settings for kubernetes. This can lead to unexpected behavior when running the generated
-# kube yaml in a kubernetes cluster.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: juice-shop
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: juice-shop
+  namespace: juice-shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: juice-shop
+  template:
+    metadata:
+      labels:
+        app: juice-shop
+    spec:
+      containers:
+        - name: juice-shop
+          image: juice-shop:1.0.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3000
+              name: http
+          securityContext:
+            runAsNonRoot: true
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 20
+            periodSeconds: 20
 ---
 apiVersion: v1
-kind: Pod
+kind: Service
 metadata:
-  annotations:
-    io.kubernetes.cri-o.SandboxID/juice: 159ab4544ae7af9c96755e45f534df787f44566335d456454c075cabe87ba204
-  creationTimestamp: "2026-12-06T18:43:49Z"
-  labels:
-    app: podcontainer
-  name: podcontainer
+  name: juice-shop
+  namespace: juice-shop
 spec:
-  containers:
-  - args:
-    - /juice-shop/build/app.js
-    image: localhost/juice-shop:1.0.0
-    name: juice
-    ports:
-    - containerPort: 3000
-      hostPort: 3000
-    securityContext:
-      runAsNonRoot: true
+  type: NodePort
+  selector:
+    app: juice-shop
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
+      nodePort: 30080
