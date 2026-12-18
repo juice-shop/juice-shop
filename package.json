@@ -67,28 +67,14 @@
     "test:frontend": "cd frontend && npm run test",
     "test:frontend:coverage": "cd frontend && npm run test:coverage",
     "test:server": "node --import ./test/server/helpers/test-env.mjs --import tsx --test --test-force-exit \"test/server/**/*.unit.test.ts\"",
-    "test:server:coverage": "nyc --report-dir=./coverage/server-tests npm run test:server",
+    "test:server:coverage": "c8 --report-dir=./coverage/server-tests npm run test:server",
     "test:api": "node --import ./test/api/helpers/test-env.mjs --import tsx --test --test-force-exit \"test/api/**/*.test.ts\"",
-    "test:api:coverage": "nyc --report-dir=./coverage/api-tests npm run test:api",
+    "test:api:coverage": "c8 --report-dir=./coverage/api-tests npm run test:api",
     "test:e2e": "npm run cypress:run",
     "rsn": "node --import tsx rsn/rsn.ts",
     "rsn:update": "node --import tsx rsn/rsn-update.ts",
     "vagrant": "cd vagrant && vagrant up",
     "sbom": "cyclonedx-npm --omit=dev --output-format=JSON --output-file=bom.json"
-  },
-  "nyc": {
-    "extends": "@istanbuljs/nyc-config-typescript",
-    "all": true,
-    "include": [
-      "lib/*.ts",
-      "models/*.ts",
-      "routes/*.ts",
-      "server.ts"
-    ],
-    "reporter": [
-      "lcov",
-      "text-summary"
-    ]
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^2.0.35",
@@ -148,7 +134,6 @@
   "devDependencies": {
     "@cyclonedx/cyclonedx-npm": "^7.0.0",
     "@eslint/js": "^9.33.0",
-    "@istanbuljs/nyc-config-typescript": "^1.0.2",
     "@types/clarinet": "^0.12.3",
     "@types/compression": "^1.8.1",
     "@types/config": "^3.3.5",
@@ -177,6 +162,7 @@
     "@types/supertest": "^7.2.0",
     "@types/swagger-ui-express": "^4.1.6",
     "@types/unzipper": "^0.10.10",
+    "c8": "^12.0.0",
     "concurrently": "^5.3.0",
     "cypress": "^16.4.0",
     "diff": "^9.0.0",
@@ -184,7 +170,6 @@
     "exif": "^0.6.0",
     "globals": "^17.4.0",
     "neostandard": "^0.13.0",
-    "nyc": "^15.1.0",
     "socket.io-client": "^4.8.4",
     "supertest": "^7.2.2",
     "tsx": "^4.21.0",

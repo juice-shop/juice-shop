@@ -56,7 +56,7 @@ It is based on the project's four test suites and the companion guide's [Testing
 | **E2E** | `test/cypress/e2e/*.spec.ts` | Cypress | `npm start & npm run test:e2e` | (not part of lcov coverage) | — |
 
 `npm test` runs frontend + server + api. `npm run test:coverage` runs all three coverage variants.
-The `nyc` config in `package.json` measures coverage for `lib/*.ts`, `models/*.ts`, `routes/*.ts`, and `server.ts` (server + api suites); the frontend suite measures the Angular sources (excluding `src/hacking-instructor/**`).
+The `c8` config in `.c8rc.json` measures coverage for `lib/*.ts`, `models/*.ts`, `routes/*.ts`, and `server.ts` (server + api suites); the frontend suite measures the Angular sources (excluding `src/hacking-instructor/**`).
 
 For **detailed, copy-ready patterns and real example files per suite, read the matching reference before writing:**
 

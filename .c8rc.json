@@ -1,0 +1,7 @@
+{
+  "all": true,
+  "src": ["."],
+  "extension": [".ts"],
+  "include": ["lib/*.ts", "models/*.ts", "routes/*.ts", "server.ts"],
+  "reporter": ["lcov", "text-summary"]
+}
