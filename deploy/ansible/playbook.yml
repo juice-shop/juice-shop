@@ -1,36 +1,142 @@
 ---
-- name: Deployer Juice Shop avec Podman
+# Partie 1 : root (paquets, groupes, linger, nettoyage)
+- name: Preparer la VM (root)
   hosts: juice
   become: true
-  vars:
-    juice_image: ghcr.io/youngdbih14/juice-shop:dev
   tasks:
-    - name: Supprimer la source cdrom
+    - name: Supprimer la source cdrom (specifique VM VMware)
       ansible.builtin.file:
         path: /etc/apt/sources.list.d/cdrom.sources
         state: absent
 
-    - name: Installer Podman et podman-compose
+    - name: Installer les paquets
       ansible.builtin.apt:
-        name: [podman, podman-compose]
+        name:
+          - podman
+          - podman-compose
+          - prometheus-node-exporter
+          - git
+          - uidmap
         state: present
         update_cache: true
 
-    - name: Telecharger la derniere image
-      containers.podman.podman_image:
-        name: "{{ juice_image }}"
-        force: true
-
-    - name: Lancer Juice Shop
+    - name: Supprimer l'ancien conteneur juice-shop (root, port 3000)
       containers.podman.podman_container:
         name: juice-shop
-        image: "{{ juice_image }}"
-        state: started
-        ports:
-          - "3000:3000"
-        restart_policy: always
+        state: absent
 
-    - name: Activer le redemarrage apres reboot
+    - name: aminee dans les groupes adm et systemd-journal (lecture logs pour Alloy)
+      ansible.builtin.user:
+        name: "{{ ansible_user }}"
+        groups: adm,systemd-journal
+        append: true
+
+    - name: Creer /var/log/journal (monte par Alloy)
+      ansible.builtin.file:
+        path: /var/log/journal
+        state: directory
+        owner: root
+        group: systemd-journal
+        mode: "2755"
+
+    - name: Activer linger (les conteneurs survivent a la deconnexion)
+      ansible.builtin.command: "loginctl enable-linger {{ ansible_user }}"
+      args:
+        creates: "/var/lib/systemd/linger/{{ ansible_user }}"
+
+    - name: node_exporter actif
+      ansible.builtin.systemd:
+        name: prometheus-node-exporter
+        enabled: true
+        state: started
+
+# Partie 2 : aminee (rootless, sans become)
+- name: Deployer WAF + monitoring (rootless)
+  hosts: juice
+  become: false
+  vars:
+    uid: "{{ ansible_facts['user_uid'] }}"
+    repo_url: https://github.com/youngdbih14/juice-shop.git
+    repo_branch: dev
+    repo_dir: "{{ ansible_facts['user_dir'] }}/juice-shop"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ uid }}/bus"
+  tasks:
+    - name: Attendre la session systemd user
+      ansible.builtin.wait_for:
+        path: "/run/user/{{ uid }}/bus"
+        timeout: 60
+
+    - name: Activer podman.socket (user)
+      ansible.builtin.systemd:
+        name: podman.socket
+        scope: user
+        enabled: true
+        state: started
+
+    - name: Activer podman-restart (user) pour redemarrer les conteneurs apres reboot
       ansible.builtin.systemd:
         name: podman-restart.service
+        scope: user
         enabled: true
+
+    - name: Cloner le repo (branche dev)
+      ansible.builtin.git:
+        repo: "{{ repo_url }}"
+        dest: "{{ repo_dir }}"
+        version: "{{ repo_branch }}"
+        depth: 1
+        force: true
+
+    - name: Image caddy-coraza deja construite ?
+      ansible.builtin.command: podman image exists localhost/caddy-coraza
+      register: waf_image
+      failed_when: false
+      changed_when: false
+
+    - name: Construire caddy-coraza
+      ansible.builtin.command: podman build --network=host -t localhost/caddy-coraza ./waf
+      args:
+        chdir: "{{ repo_dir }}"
+      when: waf_image.rc != 0
+
+    - name: Lancer la stack
+      ansible.builtin.command: podman-compose up -d
+      args:
+        chdir: "{{ repo_dir }}"
+      changed_when: true
+
+    - name: Creer le dossier systemd user
+      ansible.builtin.file:
+        path: "{{ ansible_facts['user_dir'] }}/.config/systemd/user"
+        state: directory
+        mode: "0755"
+
+    - name: Creer le service systemd user pour la stack
+      ansible.builtin.copy:
+        dest: "{{ ansible_facts['user_dir'] }}/.config/systemd/user/juice-stack.service"
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=Stack Juice Shop (WAF + monitoring)
+          After=network-online.target podman.socket
+          Wants=network-online.target
+
+          [Service]
+          Type=oneshot
+          RemainAfterExit=yes
+          WorkingDirectory={{ repo_dir }}
+          ExecStart=/usr/bin/podman-compose up -d
+          ExecStop=/usr/bin/podman-compose down
+          TimeoutStartSec=300
+
+          [Install]
+          WantedBy=default.target
+
+    - name: Activer le service de la stack
+      ansible.builtin.systemd:
+        name: juice-stack.service
+        scope: user
+        enabled: true
+        daemon_reload: true
