@@ -36,24 +36,26 @@ jobs:
 
   notify:
     name: Notify Discord
-    needs: build-and-test
+    needs: [build-and-test, deploy]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Send Discord notification
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          RESULT: ${{ needs.build-and-test.result }}
+          BUILD_RESULT: ${{ needs.build-and-test.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
         run: |
-          if [ "$RESULT" = "success" ]; then
-            curl -sS -H "Content-Type: application/json" \
-              -d '{"content": "✅ CI Passed by ${{ github.actor }} on ${{ github.ref_name }}\n🔗 [View Code](${{ github.event.pull_request.html_url || github.event.head_commit.url }})"}' \
-              "$DISCORD_WEBHOOK_URL"
+          if [ "$DEPLOY_RESULT" = "failure" ] || [ "$DEPLOY_RESULT" = "cancelled" ]; then
+            STATUS="❌ Deploy Failed"
+          elif [ "$BUILD_RESULT" != "success" ]; then
+            STATUS="❌ CI Failed"
           else
-            curl -sS -H "Content-Type: application/json" \
-              -d '{"content": "❌ CI Failed by ${{ github.actor }} on ${{ github.ref_name }}\n🔗 [View Code](${{ github.event.pull_request.html_url || github.event.head_commit.url }})"}' \
-              "$DISCORD_WEBHOOK_URL"
+            STATUS="✅ CI Passed"
           fi
+          curl -sS -H "Content-Type: application/json" \
+            -d "{\"content\": \"$STATUS by ${{ github.actor }} on ${{ github.ref_name }}\n🔗 [View Code](${{ github.event.pull_request.html_url || github.event.head_commit.url }})\"}" \
+            "$DISCORD_WEBHOOK_URL"
 
   deploy:
     name: Deploy to Kubernetes
@@ -68,13 +70,19 @@ jobs:
         uses: medyagh/setup-minikube@master
 
       - name: Build image into Minikube
-        run: minikube image build -t juice-shop:1.0.0 -f container/Containerfile ./juice-shop
+        run: |
+          cp container/Containerfile juice-shop/Containerfile
+          minikube image build -t juice-shop:1.0.0 -f Containerfile ./juice-shop
+          minikube image ls | grep -q 'juice-shop:1.0.0'
 
       - name: Apply Kubernetes manifests
-        run: kubectl apply -f k8s/
+        run: kubectl apply -f k8s/juice.yaml
 
       - name: Verify deployment
         run: |
-          kubectl rollout status deployment/juice-shop -n juice-shop
-          kubectl get pods -n juice-shop
-          kubectl get services -n juice-shop
+          kubectl rollout status deployment/juice-shop -n juice-shop --timeout=180s || true
+          kubectl get pods -n juice-shop -o wide
+          kubectl describe pod -n juice-shop -l app=juice-shop || true
+          kubectl get events -n juice-shop --sort-by=.lastTimestamp || true
+          kubectl logs -n juice-shop -l app=juice-shop --tail=200 || true
+          kubectl rollout status deployment/juice-shop -n juice-shop --timeout=180s

@@ -33,7 +33,7 @@ spec:
               memory: "256Mi"
             limits:
               cpu: "500m"
-              memory: "512Mi"
+              memory: "1Gi"
           readinessProbe:
             httpGet:
               path: /
@@ -44,7 +44,7 @@ spec:
             httpGet:
               path: /
               port: 3000
-            initialDelaySeconds: 20
+            initialDelaySeconds: 40
             periodSeconds: 20
 ---
 apiVersion: v1
