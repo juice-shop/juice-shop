@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [master]
 
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     name: Build and test
@@ -34,9 +37,40 @@ jobs:
         if: failure()
         run: podman logs juice
 
+  publish-image:
+    name: Publish image to GHCR
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Podman
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y podman
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build image
+        run: |
+          IMAGE="ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')"
+          podman build -t "$IMAGE:1.0.0" -t "$IMAGE:sha-${{ github.sha }}" -f container/Containerfile ./juice-shop
+
+      - name: Push image
+        run: |
+          IMAGE="ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')"
+          podman push "$IMAGE:1.0.0"
+          podman push "$IMAGE:sha-${{ github.sha }}"
+
   notify:
     name: Notify Discord
-    needs: [build-and-test, deploy]
+    needs: [build-and-test, deploy, publish-image]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -45,11 +79,14 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           BUILD_RESULT: ${{ needs.build-and-test.result }}
           DEPLOY_RESULT: ${{ needs.deploy.result }}
+          PUSH_RESULT: ${{ needs.publish-image.result }}
         run: |
           if [ "$DEPLOY_RESULT" = "failure" ] || [ "$DEPLOY_RESULT" = "cancelled" ]; then
             STATUS="❌ Deploy Failed"
           elif [ "$BUILD_RESULT" != "success" ]; then
             STATUS="❌ CI Failed"
+          elif [ "$PUSH_RESULT" = "failure" ] || [ "$PUSH_RESULT" = "cancelled" ]; then
+            STATUS="❌ Publish Failed"
           else
             STATUS="✅ CI Passed"
           fi
