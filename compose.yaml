@@ -25,6 +25,8 @@ services:
       - "127.0.0.1:9090:9090"
     volumes:
       - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    extra_hosts:
+      - "host.containers.internal:host-gateway"
 
   grafana:
     image: docker.io/grafana/grafana:13.4.0
