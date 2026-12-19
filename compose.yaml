@@ -3,6 +3,8 @@ services:
     image: ghcr.io/youngdbih14/juice-shop:dev
     container_name: juice-shop
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3000"
 
   waf:
     image: localhost/caddy-coraza
