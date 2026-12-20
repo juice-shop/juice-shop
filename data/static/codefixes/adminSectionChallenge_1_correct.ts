@@ -1,4 +1,4 @@
-const routes: Routes = [
+export const routes: Routes = [
   /* TODO: Externalize admin functions into separate application
            that is only accessible inside corporate network.
    */

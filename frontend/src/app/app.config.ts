@@ -4,6 +4,7 @@
  */
 
 import { type ApplicationConfig, importProvidersFrom, provideZoneChangeDetection } from '@angular/core'
+import { provideRouter, withHashLocation } from '@angular/router'
 import { BrowserModule } from '@angular/platform-browser'
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 import { MatAutocompleteModule } from '@angular/material/autocomplete'
@@ -41,7 +42,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms'
 
 import { TranslateModule, provideTranslateService } from '@ngx-translate/core'
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader'
-import { Routing } from './app.routes'
+import { routes } from './app.routes'
 import { PhotoWallData } from './features/photo-wall/photo-wall-data'
 import { Delivery } from './core/services/delivery'
 import { OrderHistoryData } from './core/services/order-history-data'
@@ -74,7 +75,8 @@ import { RequestInterceptor } from './core/interceptors/request-interceptor'
 export const appConfig: ApplicationConfig = {
     providers: [
         provideZoneChangeDetection(),
-        importProvidersFrom(BrowserModule, Routing, TranslateModule.forRoot(), CookieModule.forRoot(), ReactiveFormsModule, FileUploadModule, MatToolbarModule, MatIconModule, FormsModule, MatFormFieldModule, MatSelectModule, MatButtonModule, MatSidenavModule, MatRippleModule, MatTableModule, MatPaginatorModule, MatCardModule, MatInputModule, MatCheckboxModule, MatDialogModule, MatDividerModule, MatNativeDateModule, MatExpansionModule, MatProgressBarModule, MatTooltipModule, MatMenuModule, MatListModule, MatButtonToggleModule, LayoutModule, MatGridListModule, MatBadgeModule, MatRadioModule, MatSnackBarModule, MatSliderModule, MatTabsModule, MatSlideToggleModule, MatChipsModule, MatAutocompleteModule),
+        provideRouter(routes, withHashLocation()),
+        importProvidersFrom(BrowserModule, TranslateModule.forRoot(), CookieModule.forRoot(), ReactiveFormsModule, FileUploadModule, MatToolbarModule, MatIconModule, FormsModule, MatFormFieldModule, MatSelectModule, MatButtonModule, MatSidenavModule, MatRippleModule, MatTableModule, MatPaginatorModule, MatCardModule, MatInputModule, MatCheckboxModule, MatDialogModule, MatDividerModule, MatNativeDateModule, MatExpansionModule, MatProgressBarModule, MatTooltipModule, MatMenuModule, MatListModule, MatButtonToggleModule, LayoutModule, MatGridListModule, MatBadgeModule, MatRadioModule, MatSnackBarModule, MatSliderModule, MatTabsModule, MatSlideToggleModule, MatChipsModule, MatAutocompleteModule),
         {
             provide: HTTP_INTERCEPTORS,
             useClass: RequestInterceptor,
