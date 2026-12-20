@@ -1,0 +1,144 @@
+/*
+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+ * SPDX-License-Identifier: MIT
+ */
+
+import { Feedback } from '../../core/services/feedback'
+import { Captcha } from './captcha'
+import { User } from '../../core/services/user'
+import { UntypedFormControl, Validators, FormsModule, ReactiveFormsModule, NgForm } from '@angular/forms'
+import { Component, type OnInit, inject, ChangeDetectionStrategy, ViewChild } from '@angular/core'
+import { library } from '@fortawesome/fontawesome-svg-core'
+import { faPaperPlane, faStar } from '@fortawesome/free-solid-svg-icons'
+import { TranslateService, TranslateModule } from '@ngx-translate/core'
+import { SnackBarHelper } from '../../core/services/snack-bar-helper'
+import { MatButtonModule } from '@angular/material/button'
+import { MatSliderModule } from '@angular/material/slider'
+
+import { MatInputModule } from '@angular/material/input'
+import { MatFormFieldModule, MatLabel, MatHint, MatError } from '@angular/material/form-field'
+import { MatCardModule } from '@angular/material/card'
+
+import { MatIconModule } from '@angular/material/icon'
+
+library.add(faStar, faPaperPlane)
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
+  selector: 'app-contact',
+  templateUrl: './contact.html',
+  styleUrls: ['./contact.scss'],
+  imports: [MatCardModule, TranslateModule, FormsModule, ReactiveFormsModule, MatFormFieldModule, MatLabel, MatInputModule, MatHint, MatError, MatSliderModule, MatButtonModule, MatIconModule]
+})
+export class Contact implements OnInit {
+  private readonly userService = inject(User)
+  private readonly captchaService = inject(Captcha)
+  private readonly feedbackService = inject(Feedback)
+  private readonly translate = inject(TranslateService)
+  private readonly snackBarHelperService = inject(SnackBarHelper)
+
+  public authorControl: UntypedFormControl = new UntypedFormControl({ value: '', disabled: true }, [])
+  public feedbackControl: UntypedFormControl = new UntypedFormControl('', [Validators.required, Validators.maxLength(160)])
+  public captchaControl: UntypedFormControl = new UntypedFormControl('', [Validators.required, Validators.pattern('-?[\\d]*')])
+  public userIdControl: UntypedFormControl = new UntypedFormControl('', [])
+  @ViewChild('feedbackForm', { static: true }) public feedbackForm?: NgForm
+  public rating = 0
+  public feedback: any = undefined
+  public captcha: any
+  public captchaId: any
+  public confirmation: any
+  public error: any
+
+  ngOnInit (): void {
+    this.userService.whoAmI(['id', 'email']).subscribe({
+      next: (data: any) => {
+        this.feedback = {}
+        this.userIdControl.setValue(data.id)
+        this.feedback.UserId = data.id
+
+        this.authorControl.setValue(data.email ? `***${data.email.slice(3)}` : 'anonymous')
+      },
+      error: (err) => {
+        this.feedback = undefined
+        console.log(err)
+      }
+    })
+    this.getNewCaptcha()
+  }
+
+  getNewCaptcha () {
+    this.captchaService.getCaptcha().subscribe({
+      next: (data: any) => {
+        this.captcha = data.captcha
+        this.captchaId = data.captchaId
+      },
+      error: (err) => err
+    })
+  }
+
+  save () {
+    this.feedback.captchaId = this.captchaId
+    this.feedback.captcha = this.captchaControl.value
+
+    this.feedback.comment = `${this.feedbackControl.value} (${this.authorControl.value})`
+    this.feedback.rating = this.rating
+    this.feedback.UserId = this.userIdControl.value
+    this.feedbackService.save(this.feedback).subscribe({
+      next: (savedFeedback) => {
+        if (savedFeedback.rating === 5) {
+          this.translate.get('FEEDBACK_FIVE_STAR_THANK_YOU').subscribe({
+            next: (feedbackThankYou) => {
+              this.snackBarHelperService.open(feedbackThankYou)
+            },
+            error: (translationId) => {
+              this.snackBarHelperService.open(translationId)
+            }
+          })
+        } else {
+          this.translate.get('FEEDBACK_THANK_YOU').subscribe({
+            next: (feedbackThankYou) => {
+              this.snackBarHelperService.open(feedbackThankYou)
+            },
+            error: (translationId) => {
+              this.snackBarHelperService.open(translationId)
+            }
+          })
+        }
+        this.feedback = {}
+        this.ngOnInit()
+        this.resetForm()
+      },
+      error: (err) => {
+        console.log(err)
+        this.snackBarHelperService.open(err.error, 'errorBar')
+        this.feedback = {}
+        this.resetCaptcha()
+      }
+    })
+  }
+
+  resetForm () {
+    this.authorControl.markAsUntouched()
+    this.authorControl.markAsPristine()
+    this.authorControl.setValue('')
+    this.feedbackControl.markAsUntouched()
+    this.feedbackControl.markAsPristine()
+    this.feedbackControl.setValue('')
+    this.rating = 0
+    this.captchaControl.markAsUntouched()
+    this.captchaControl.markAsPristine()
+    this.captchaControl.setValue('')
+    this.feedbackForm?.resetForm()
+  }
+
+  resetCaptcha () {
+    this.captchaControl.markAsUntouched()
+    this.captchaControl.markAsPristine()
+    this.captchaControl.setValue('')
+    this.feedbackForm?.resetForm()
+  }
+
+  formatRating (value: number) {
+    return `${value}★`
+  }
+}
