@@ -1,4 +1,4 @@
-const routes: Routes = [
+export const routes: Routes = [
   {
     path: 'administration',
     component: Administration,

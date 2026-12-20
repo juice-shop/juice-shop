@@ -1,4 +1,4 @@
-const routes: Routes = [
+export const routes: Routes = [
   {
     path: atob('YWRtaW5pc3RyYXRpb24='),
     component: Administration,

@@ -16,7 +16,7 @@ import { Login } from './features/login/login'
 import { Administration } from './features/administration/administration'
 import { ChangePassword } from './features/privacy-security/components/change-password/change-password'
 import { Complaint } from './features/complaint/complaint'
-import { RouterModule, type Routes, type UrlMatchResult, type UrlSegment } from '@angular/router'
+import { type Routes, type UrlMatchResult, type UrlSegment } from '@angular/router'
 import { TwoFactorAuthEnter } from './features/two-factor-auth-enter/two-factor-auth-enter'
 import { Forbidden } from './features/forbidden/forbidden'
 import { PrivacySecurity } from './features/privacy-security/privacy-security'
@@ -80,7 +80,7 @@ const loadProductPage = async () => {
 }
 
 // vuln-code-snippet start adminSectionChallenge scoreBoardChallenge web3SandboxChallenge
-const routes: Routes = [
+export const routes: Routes = [
   { // vuln-code-snippet neutral-line adminSectionChallenge
     path: 'administration', // vuln-code-snippet vuln-line adminSectionChallenge
     component: Administration, // vuln-code-snippet neutral-line adminSectionChallenge
@@ -290,8 +290,6 @@ const routes: Routes = [
   }
 ]
 // vuln-code-snippet end adminSectionChallenge scoreBoardChallenge web3SandboxChallenge
-
-export const Routing = RouterModule.forRoot(routes, { useHash: true })
 
 export function oauthMatcher (url: UrlSegment[]): UrlMatchResult {
   if (url.length === 0) {
