@@ -66,6 +66,6 @@ describe('FooService', () => {
 
 - **Service with HttpTestingController + error branch** → `frontend/src/app/Services/track-order.service.spec.ts` (compact template).
 - **More service examples** → `frontend/src/app/Services/*.service.spec.ts` (e.g. `product.service.spec.ts`, `user.service.spec.ts`).
-- **Component tests** → `frontend/src/app/**/**.component.spec.ts` (e.g. `basket.component.spec.ts`, `change-password.component.spec.ts`).
+- **Component tests** → Use the component's basename with `.spec.ts` (e.g. `address.spec.ts`, `pages/basket/basket.spec.ts`).
 
 Open the closest existing spec of the same kind and mirror its providers and structure before writing.

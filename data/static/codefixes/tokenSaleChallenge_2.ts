@@ -1,11 +1,11 @@
 {
     matcher: oauthMatcher,
     data: { params: (window.location.href).substr(window.location.href.indexOf('#')) },
-    component: OAuthComponent
+    component: OAuth
   },
   {
     matcher: tokenMatcher,
-    component: TokenSaleComponent,
+    component: TokenSale,
     canActivate: [AdminGuard]
   },
   {
@@ -14,11 +14,11 @@
   },
   {
     path: '403',
-    component: ErrorPageComponent
+    component: Forbidden
   },
   {
     path: '**',
-    component: SearchResultComponent
+    component: SearchResult
   }
 ]
 

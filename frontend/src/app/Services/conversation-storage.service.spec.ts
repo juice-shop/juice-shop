@@ -4,7 +4,7 @@
  */
 
 import { ConversationStorageService } from './conversation-storage.service'
-import { type StoredConversation } from '../chatbot/chat.model'
+import { type StoredConversation } from '../pages/chatbot/chat.model'
 
 const STORAGE_KEY = 'juiceshop_chat_conversations'
 
