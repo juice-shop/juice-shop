@@ -105,7 +105,7 @@ Prefer gaps in this order (best first):
 1. **Pure functions / helpers** in `lib/*.ts` with uncovered lines — trivial to unit-test in isolation → **server unit test**.
 2. **Uncovered error/negative branches** (e.g. `catch` blocks, `if (!x) next(error)`, `400/401/500` responses) — a single extra case usually closes several branches.
 3. **Route handlers** in `routes/*.ts` — test the HTTP contract → **API test** (or a server unit test if the handler is easily invoked with mock `req/res`, see `keyServer.unit.test.ts`).
-4. **Angular services** (`frontend/src/app/Services/*.ts`) — easiest frontend wins via `HttpTestingController`.
+4. **Angular services** (`frontend/src/app/core/services/*.ts` and feature-local services) — easiest frontend wins via `HttpTestingController`.
 5. **Angular components** — cover `ngOnInit`, output events, and error handling.
 
 Skip / de-prioritize: generated files, thin pass-through code, `src/hacking-instructor/**` (already excluded), and anything requiring elaborate infrastructure for a single line.
