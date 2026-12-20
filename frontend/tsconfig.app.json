@@ -1,15 +1,15 @@
 {
-  "extends": "../tsconfig.base.json",
+  "extends": "./tsconfig.json",
   "compilerOptions": {
-    "outDir": "../out-tsc/app",
+    "outDir": "./out-tsc/app",
     "module": "ES2022",
     "allowSyntheticDefaultImports": true,
     "types": []
   },
   "files": [
-    "main.ts"
+    "src/main.ts"
   ],
   "include": [
-    "**/*.d.ts"
+    "src/**/*.d.ts"
   ]
 }
