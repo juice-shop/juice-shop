@@ -1,0 +1,105 @@
+name: DevSecOps Security Pipeline
+
+on:
+  pull_request:
+    branches: [master, main]
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+
+jobs:
+  security-scan:
+    name: Security Scans
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      # 1. SECRET SCANNING
+      - name: Gitleaks - Secret Scanning
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/repo" \
+            zricethezav/gitleaks:v8.24.3 \
+            detect --source=/repo --no-git --redact \
+            --report-format json \
+            --report-path /repo/gitleaks.json \
+            --exit-code 0
+
+      # 2. SAST
+      - name: Semgrep - SAST
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src" \
+            semgrep/semgrep \
+            scan --config auto \
+            --json --output /src/semgrep.json /src
+
+      # 3. SCA
+      - name: Trivy - Dependency Scanning
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/repo" \
+            aquasec/trivy:latest \
+            fs --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --format json \
+            --output /repo/trivy.json \
+            --exit-code 0 /repo
+
+      # 4. DAST - Start the application
+      - name: Start Juice Shop
+        run: |
+          docker network create scan-net
+          docker run -d \
+            --name juice-shop-ci \
+            --network scan-net \
+            bkimminich/juice-shop
+
+          for i in $(seq 1 30); do
+            if docker run --rm --network scan-net \
+              curlimages/curl:8.12.1 \
+              -fsS http://juice-shop-ci:3000/ >/dev/null; then
+              echo "Juice Shop is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "Juice Shop did not start"
+          exit 1
+
+      # 5. DAST - Scan the running application
+      - name: OWASP ZAP - DAST
+        run: |
+          docker run --rm \
+            --network scan-net \
+            -v "$GITHUB_WORKSPACE:/zap/wrk/:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py \
+            -t http://juice-shop-ci:3000 \
+            -I \
+            -J zap-report.json \
+            -r zap-report.html
+
+      # 6. Save reports
+      - name: Upload Security Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-scan-reports
+          path: |
+            gitleaks.json
+            semgrep.json
+            trivy.json
+            zap-report.json
+            zap-report.html
+          if-no-files-found: ignore
+
+      # 7. Cleanup
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f juice-shop-ci || true
+          docker network rm scan-net || true
