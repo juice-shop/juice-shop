@@ -6,7 +6,7 @@
 import { enableProdMode, importProvidersFrom, provideZoneChangeDetection } from '@angular/core'
 
 import { environment } from './environments/environment'
-import { AppComponent } from './app/app.component'
+import { App } from './app/app'
 import { MatAutocompleteModule } from '@angular/material/autocomplete'
 import { MatChipsModule } from '@angular/material/chips'
 import { MatSlideToggleModule } from '@angular/material/slide-toggle'
@@ -78,7 +78,7 @@ if (environment.production) {
     enableProdMode()
 }
 
-bootstrapApplication(AppComponent, {
+bootstrapApplication(App, {
     providers: [
         provideZoneChangeDetection(),
         importProvidersFrom(BrowserModule, Routing, TranslateModule.forRoot(), CookieModule.forRoot(), ReactiveFormsModule, FileUploadModule, MatToolbarModule, MatIconModule, FormsModule, MatFormFieldModule, MatSelectModule, MatButtonModule, MatSidenavModule, MatRippleModule, MatTableModule, MatPaginatorModule, MatCardModule, MatInputModule, MatCheckboxModule, MatDialogModule, MatDividerModule, MatNativeDateModule, MatExpansionModule, MatProgressBarModule, MatTooltipModule, MatMenuModule, MatListModule, MatButtonToggleModule, LayoutModule, MatGridListModule, MatBadgeModule, MatRadioModule, MatSnackBarModule, MatSliderModule, MatTabsModule, MatSlideToggleModule, MatChipsModule, MatAutocompleteModule),

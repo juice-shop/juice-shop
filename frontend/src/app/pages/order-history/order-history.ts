@@ -1,0 +1,100 @@
+/*
+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+ * SPDX-License-Identifier: MIT
+ */
+
+import { Component, NgZone, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
+import { OrderHistoryService } from '../../Services/order-history.service'
+import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table'
+import { BasketService } from '../../Services/basket.service'
+import { Router } from '@angular/router'
+import { MatIconModule } from '@angular/material/icon'
+import { MatTooltip } from '@angular/material/tooltip'
+import { MatIconButton } from '@angular/material/button'
+import { TranslateModule } from '@ngx-translate/core'
+
+import { MatCardModule, MatCardTitle, MatCardContent } from '@angular/material/card'
+
+export interface StrippedProduct {
+  id: number
+  name: string
+  price: number
+  quantity: number
+  total: number
+}
+
+export interface Order {
+  orderId: string
+  totalPrice: number
+  bonus: number
+  products: MatTableDataSource<StrippedProduct>
+  delivered: boolean
+}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
+  selector: 'app-order-history',
+  templateUrl: './order-history.html',
+  styleUrls: ['./order-history.scss'],
+  imports: [MatCardModule, MatCardTitle, TranslateModule, MatIconButton, MatTooltip, MatIconModule, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatCardContent]
+})
+export class OrderHistory implements OnInit {
+  private readonly router = inject(Router)
+  private readonly orderHistoryService = inject(OrderHistoryService)
+  private readonly basketService = inject(BasketService)
+  private readonly ngZone = inject(NgZone)
+
+  public tableColumns = ['product', 'price', 'quantity', 'total price', 'review']
+  public orders: Order[] = []
+  public emptyState = true
+
+  ngOnInit (): void {
+    this.orderHistoryService.get().subscribe({
+      next: (orders) => {
+        orders = orders.reverse()
+        if (orders.length === 0) {
+          this.emptyState = true
+        } else {
+          this.emptyState = false
+        }
+        for (const order of orders) {
+          const products: StrippedProduct[] = []
+          for (const product of order.products) {
+            products.push({
+              id: product.id,
+              name: product.name,
+              price: product.price,
+              quantity: product.quantity,
+              total: product.total
+            })
+          }
+          this.orders.push({
+            orderId: order.orderId,
+            totalPrice: order.totalPrice,
+            bonus: order.bonus,
+            products: new MatTableDataSource<StrippedProduct>(products),
+            delivered: order.delivered
+          })
+        }
+      },
+      error: (err) => { console.log(err) }
+    })
+  }
+
+  showDetail (id: number) {
+    void this.router.navigate(['/product', id], { queryParams: { 'goto-reviews': 'true' } })
+  }
+
+  openConfirmationPDF (orderId: string) {
+    const redirectUrl = `${this.basketService.hostServer}/ftp/order_${orderId}.pdf`
+    window.open(redirectUrl, '_blank')
+  }
+
+  trackOrder (orderId) {
+    this.ngZone.run(async () => await this.router.navigate(['/track-result'], {
+      queryParams: {
+        id: orderId
+      }
+    }))
+  }
+}
