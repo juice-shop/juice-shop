@@ -25,8 +25,6 @@ services:
       - "127.0.0.1:9090:9090"
     volumes:
       - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-    extra_hosts:
-      - "host.containers.internal:host-gateway"
 
   grafana:
     image: docker.io/grafana/grafana:13.4.0
@@ -36,6 +34,15 @@ services:
       - "127.0.0.1:3000:3000"
     volumes:
       - grafana-data:/var/lib/grafana
+
+  node-exporter:
+    image: docker.io/prom/node-exporter:v1.13.1
+    container_name: node-exporter
+    restart: unless-stopped
+    command:
+      - "--path.rootfs=/host"
+    volumes:
+      - /:/host:ro,rslave
 
   loki:
     image: docker.io/grafana/loki:3.7.11
