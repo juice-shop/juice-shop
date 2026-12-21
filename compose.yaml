@@ -35,6 +35,15 @@ services:
     volumes:
       - grafana-data:/var/lib/grafana
 
+  node-exporter:
+    image: docker.io/prom/node-exporter:v1.13.1
+    container_name: node-exporter
+    restart: unless-stopped
+    command:
+      - "--path.rootfs=/host"
+    volumes:
+      - /:/host:ro,rslave
+
   loki:
     image: docker.io/grafana/loki:3.7.11
     container_name: loki
