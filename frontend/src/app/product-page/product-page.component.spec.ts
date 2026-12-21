@@ -9,7 +9,7 @@ import { ActivatedRoute, convertToParamMap, Router } from '@angular/router'
 import { Location } from '@angular/common'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { MatDialog } from '@angular/material/dialog'
-import { of, Subject } from 'rxjs'
+import { of, Subject, throwError } from 'rxjs'
 
 import { ProductPageComponent } from './product-page.component'
 import { ProductService } from '../Services/product.service'
@@ -361,6 +361,167 @@ describe('ProductPageComponent', () => {
         await vi.waitFor(() => {
             notFoundFixture.detectChanges()
             expect(notFoundFixture.nativeElement.querySelector('.status-message')).toBeTruthy()
+        })
+    })
+
+    describe('error handling and edge cases', () => {
+        let logSpy: any
+
+        beforeEach(() => {
+            logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
+            localStorage.setItem('token', 'token')
+            sessionStorage.setItem('bid', '4711')
+        })
+
+        afterEach(() => {
+            localStorage.removeItem('token')
+            logSpy.mockRestore()
+        })
+
+        it('should do nothing when no product id is in the route', () => {
+            activatedRoute.paramMap = of(convertToParamMap({}))
+            const noIdFixture = TestBed.createComponent(ProductPageComponent)
+            noIdFixture.detectChanges()
+            noIdFixture.componentInstance.addToBasket()
+            expect(basketService.find).not.toHaveBeenCalled()
+            expect(basketService.addToGuestBasket).not.toHaveBeenCalled()
+        })
+
+        it('should treat a failed product lookup as no product', async () => {
+            productService.get.mockReturnValue(throwError(() => new Error('failed')))
+            const failedFixture = TestBed.createComponent(ProductPageComponent)
+            failedFixture.detectChanges()
+            await vi.waitFor(() => expect(failedFixture.componentInstance.productResource.isLoading()).toBe(false))
+            expect(failedFixture.componentInstance.points()).toBe(0)
+            expect(failedFixture.componentInstance.backgroundImage()).toBe('')
+        })
+
+        it('should show no related products when the search fails', async () => {
+            productService.search.mockReturnValue(throwError(() => new Error('failed')))
+            const failedFixture = TestBed.createComponent(ProductPageComponent)
+            failedFixture.detectChanges()
+            await vi.waitFor(() => expect(failedFixture.componentInstance.relatedProductsResource.isLoading()).toBe(false))
+            expect(failedFixture.componentInstance.relatedProducts()).toEqual([])
+        })
+
+        it('should keep all other products when no search query is given', async () => {
+            activatedRoute.queryParamMap = of(convertToParamMap({}))
+            productService.search.mockReturnValue(of([
+                { id: 12, name: 'Current' },
+                ...Array.from({ length: 5 }, (_, index) => ({ id: index + 1, name: `Product ${index + 1}` }))
+            ]))
+            const shuffledFixture = TestBed.createComponent(ProductPageComponent)
+            shuffledFixture.detectChanges()
+            await vi.waitFor(() => {
+                const ids = (shuffledFixture.componentInstance.relatedProductsResource.value() as any[]).map((product) => product.id)
+                expect(ids.sort()).toEqual([1, 2, 3, 4, 5])
+            })
+        })
+
+        it('should log an error when the guest basket product lookup fails', () => {
+            localStorage.removeItem('token')
+            const error = new Error('failed')
+            productService.get.mockReturnValue(throwError(() => error))
+            component.addToBasket()
+            expect(logSpy).toHaveBeenCalledWith(error)
+        })
+
+        it('should log an error when the basket cannot be loaded', () => {
+            const error = new Error('failed')
+            basketService.find.mockReturnValue(throwError(() => error))
+            component.addToBasket()
+            expect(logSpy).toHaveBeenCalledWith(error)
+            expect(basketService.save).not.toHaveBeenCalled()
+        })
+
+        it('should log an error when the existing basket item cannot be loaded', () => {
+            const error = new Error('failed')
+            basketService.find.mockReturnValue(of({ Products: [{ id: 12, BasketItem: { id: 99 } }] }))
+            basketService.get.mockReturnValue(throwError(() => error))
+            component.addToBasket()
+            expect(logSpy).toHaveBeenCalledWith(error)
+            expect(basketService.put).not.toHaveBeenCalled()
+        })
+
+        it('should show the server error when increasing the basket item fails', () => {
+            const error = { error: { error: 'Not allowed' } }
+            basketService.find.mockReturnValue(of({ Products: [{ id: 12, BasketItem: { id: 99 } }] }))
+            basketService.put.mockReturnValue(throwError(() => error))
+            component.addToBasket()
+            expect(snackBarHelper.open).toHaveBeenCalledWith('Not allowed', 'errorBar')
+            expect(logSpy).toHaveBeenCalledWith(error)
+        })
+
+        it('should log an error when the product lookup after increasing fails', () => {
+            const error = new Error('failed')
+            basketService.find.mockReturnValue(of({ Products: [{ id: 12, BasketItem: { id: 99 } }] }))
+            productService.get.mockReturnValue(throwError(() => error))
+            component.addToBasket()
+            expect(logSpy).toHaveBeenCalledWith(error)
+            expect(basketService.updateNumberOfCartItems).not.toHaveBeenCalled()
+        })
+
+        it('should show the server error when saving a new basket item fails', () => {
+            const error = { error: { error: 'Not allowed' } }
+            basketService.save.mockReturnValue(throwError(() => error))
+            component.addToBasket()
+            expect(snackBarHelper.open).toHaveBeenCalledWith('Not allowed', 'errorBar')
+            expect(logSpy).toHaveBeenCalledWith(error)
+        })
+
+        it('should log an error when the product lookup after saving fails', () => {
+            const error = new Error('failed')
+            productService.get.mockReturnValue(throwError(() => error))
+            component.addToBasket()
+            expect(logSpy).toHaveBeenCalledWith(error)
+            expect(basketService.updateNumberOfCartItems).not.toHaveBeenCalled()
+        })
+
+        it('should fall back to the translation id when the translation fails', () => {
+            vi.spyOn(TestBed.inject(TranslateService), 'get').mockReturnValue(throwError(() => 'BASKET_ADD_PRODUCT'))
+            component.addToBasket()
+            expect(snackBarHelper.open).toHaveBeenCalledWith('BASKET_ADD_PRODUCT', 'confirmBar')
+        })
+
+        describe('related products grid', () => {
+            let grid: HTMLElement
+
+            beforeEach(() => {
+                grid = document.createElement('div')
+                document.body.appendChild(grid)
+            })
+
+            afterEach(() => {
+                grid.remove()
+                vi.restoreAllMocks()
+            })
+
+            it('should update the column count from the computed grid style', () => {
+                vi.spyOn(window, 'getComputedStyle').mockReturnValue({ gridTemplateColumns: '1fr 1fr 1fr' } as any)
+                ;(component as any).updateColumnCount(grid)
+                expect(component.columnCount()).toBe(3)
+            })
+
+            it('should ignore grids that are no longer attached to the document', () => {
+                grid.remove()
+                ;(component as any).updateColumnCount(grid)
+                expect(component.columnCount()).toBe(4)
+            })
+
+            it('should observe a grid only once and disconnect on destroy', () => {
+                const observe = vi.fn()
+                const disconnect = vi.fn()
+                const originalObserver = globalThis.ResizeObserver
+                globalThis.ResizeObserver = vi.fn(function () {
+                    return { observe, disconnect }
+                }) as any
+                ;(component as any).observeGrid(grid)
+                ;(component as any).observeGrid(grid)
+                globalThis.ResizeObserver = originalObserver
+                expect(observe).toHaveBeenCalledTimes(1)
+                component.ngOnDestroy()
+                expect(disconnect).toHaveBeenCalled()
+            })
         })
     })
 
