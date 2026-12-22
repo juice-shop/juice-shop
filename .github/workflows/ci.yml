@@ -8,8 +8,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 26
       - run: npm install
@@ -26,7 +26,9 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
       - run: echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io -u ${{ github.actor }} --password-stdin
       - run: podman build -t ghcr.io/youngdbih14/juice-shop:dev .
+      - run: podman save --format docker-archive -o /tmp/image.tar ghcr.io/youngdbih14/juice-shop:dev
+      - run: podman run --rm -v /tmp:/work docker.io/aquasec/trivy:0.69.3 image --input /work/image.tar --scanners vuln --severity HIGH,CRITICAL --exit-code 0 --format table
       - run: podman push ghcr.io/youngdbih14/juice-shop:dev
