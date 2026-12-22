@@ -18,6 +18,7 @@ import serveIndex from 'serve-index'
 // @ts-expect-error FIXME due to non-existing type definitions for finale-rest
 import * as finale from 'finale-rest'
 import compression from 'compression'
+import errorhandlerModule from 'errorhandler'
 // @ts-expect-error FIXME due to non-existing type definitions for express-robots-txt
 import robots from 'express-robots-txt'
 import cookieParser from 'cookie-parser'
@@ -131,9 +132,8 @@ import { ensureFileIsPassed, handleZipFileUpload, checkUploadSize, checkFileType
 const app = express()
 const server = new http.Server(app)
 
-// errorhandler requires us from overwriting a string property on it's module which is a big no-no with esmodules :/
-
-const errorhandler = require('errorhandler')
+// errorhandler is customized by overwriting its title property, which its type definitions wrongly declare as read-only
+const errorhandler: typeof errorhandlerModule & { title: string } = errorhandlerModule
 
 const startTime = Date.now()
 

@@ -9,12 +9,10 @@ import fs from 'node:fs'
 
 void describe('isDocker', () => {
   let isDocker: any
-  beforeEach(() => {
-    try {
-      const path = require.resolve('../../lib/is-docker')
-      delete require.cache[path]
-    } catch (e) {}
-    isDocker = require('../../lib/is-docker').default
+  let importCounter = 0
+  beforeEach(async () => {
+    // unique query string bypasses the module cache, so that each test starts without a cached result
+    isDocker = (await import(`../../lib/is-docker?fresh=${importCounter++}`)).default
   })
 
   void it('should return false if no docker markers are present', (t) => {

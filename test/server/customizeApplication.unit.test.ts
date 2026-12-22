@@ -5,9 +5,8 @@
 
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-
-const config = require('config')
-const { retrieveCustomFile } = require('../../lib/startup/customizeApplication')
+import config from 'config'
+import { retrieveCustomFile } from '../../lib/startup/customizeApplication'
 
 void describe('customizeApplication', () => {
   void it('should not return a filename when a custom file download fails', async (t) => {

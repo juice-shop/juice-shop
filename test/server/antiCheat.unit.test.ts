@@ -1,12 +1,16 @@
 import { describe, it, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
 import { type Challenge } from '../../data/types'
+import * as codingChallengesModule from '../../lib/codingChallenges'
 
 void describe('antiCheat', () => {
   let antiCheat: any
-  beforeEach(() => {
-    delete require.cache[require.resolve('../../lib/antiCheat')]
-    antiCheat = require('../../lib/antiCheat')
+  let importCounter = 0
+  beforeEach(async () => {
+    // unique query string bypasses the module cache, so that each test gets a fresh module state
+    antiCheat = await import(`../../lib/antiCheat?fresh=${importCounter++}`)
     antiCheat.reset()
   })
 
@@ -108,8 +112,6 @@ void describe('antiCheat', () => {
     })
 
     void it('should flag 1:1 copy-paste of package.json.bak as cheating', () => {
-      const fs = require('fs')
-      const path = require('path')
       const sourceFile = fs.readFileSync(path.resolve('ftp/package.json.bak'), 'utf8')
       const result = antiCheat.checkForSourceFileOverlap('knownVulnerableComponentChallenge', sourceFile)
       assert.strictEqual(result, true)
@@ -142,8 +144,6 @@ void describe('antiCheat', () => {
     })
 
     void it('should flag 1:1 copy-paste of docker-compose.yml as cheating', () => {
-      const fs = require('fs')
-      const path = require('path')
       const sourceFile = fs.readFileSync(path.resolve('infrastructure/docker-compose.yml'), 'utf8')
       const result = antiCheat.checkForSourceFileOverlap('vulnerableDockerImageChallenge', sourceFile)
       assert.strictEqual(result, true)
@@ -202,7 +202,6 @@ void describe('antiCheat', () => {
     })
 
     void it('should return false if coding challenge has no snippet', async () => {
-      const codingChallengesModule = require('../../lib/codingChallenges')
       const challenges = await codingChallengesModule.getCodeChallenges()
       challenges.set('noSnippetChallenge', { snippet: '', vulnLines: [], neutralLines: [] })
 
@@ -213,7 +212,6 @@ void describe('antiCheat', () => {
 
   void describe('loadSourceFile', () => {
     void it('should return empty string if source file cannot be read', () => {
-      const fs = require('fs')
       const originalReadFileSync = fs.readFileSync
       fs.readFileSync = () => { throw new Error('Mock error') }
       try {

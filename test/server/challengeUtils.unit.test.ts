@@ -5,16 +5,15 @@
 
 import { describe, it, beforeEach, mock } from 'node:test'
 import assert from 'node:assert/strict'
+import config from 'config'
 
-const antiCheat = require('../../lib/antiCheat')
-const accuracy = require('../../lib/accuracy')
-const { ChallengeModel } = require('../../models/challenge')
-const { HintModel } = require('../../models/hint')
-const datacache = require('../../data/datacache')
-const config = require('config')
-const logger = require('../../lib/logger').default
-
-const challengeUtils = require('../../lib/challengeUtils')
+import * as antiCheat from '../../lib/antiCheat'
+import * as accuracy from '../../lib/accuracy'
+import { ChallengeModel } from '../../models/challenge'
+import { HintModel } from '../../models/hint'
+import * as datacache from '../../data/datacache'
+import logger from '../../lib/logger'
+import * as challengeUtils from '../../lib/challengeUtils'
 
 void describe('challengeUtils', () => {
   beforeEach(() => {
@@ -23,8 +22,8 @@ void describe('challengeUtils', () => {
     ;(global as any).io = { emit: mock.fn() }
     antiCheat.reset()
     accuracy.reset()
-    HintModel.count = mock.fn(async () => 0)
-    ChallengeModel.update = mock.fn(async () => [1])
+    HintModel.count = mock.fn(async () => 0) as any
+    ChallengeModel.update = mock.fn(async () => [1]) as any
   })
 
   void describe('findChallengeByName', () => {
@@ -73,7 +72,7 @@ void describe('challengeUtils', () => {
       } as any
 
       const originalHintCount = HintModel.count
-      HintModel.count = mock.fn(async () => 0)
+      HintModel.count = mock.fn(async () => 0) as any
 
       try {
         await challengeUtils.solve(challenge)
@@ -121,8 +120,8 @@ void describe('challengeUtils', () => {
         await challengeUtils.solve(challenge)
         // Wait for unhandled promise in solve (webhook notification is not awaited)
         await new Promise(resolve => setTimeout(resolve, 10))
-        assert.equal(logger.error.mock.calls.length, 1)
-        assert.match(logger.error.mock.calls[0].arguments[0], /Webhook notification failed/)
+        assert.equal((logger.error as any).mock.calls.length, 1)
+        assert.match((logger.error as any).mock.calls[0].arguments[0], /Webhook notification failed/)
       } finally {
         delete process.env.SOLUTIONS_WEBHOOK
         ;(global as any).fetch = originalFetch
@@ -163,12 +162,12 @@ void describe('challengeUtils', () => {
     void it('should update status and calculate accuracy/cheat score', async () => {
       const challengeKey = 'scoreBoardChallenge'
       const originalUpdate = ChallengeModel.update
-      ChallengeModel.update = mock.fn(async () => [1])
+      ChallengeModel.update = mock.fn(async () => [1]) as any
 
       try {
         await challengeUtils.solveFindIt(challengeKey)
 
-        assert.equal(ChallengeModel.update.mock.calls.length, 1)
+        assert.equal((ChallengeModel.update as any).mock.calls.length, 1)
         assert.equal(accuracy.getFindItAttempts(challengeKey), 1)
 
         const io = (global as any).io
@@ -181,7 +180,7 @@ void describe('challengeUtils', () => {
     void it('should not calculate accuracy/cheat score if it is a restore', async () => {
       const challengeKey = 'scoreBoardChallenge'
       const originalUpdate = ChallengeModel.update
-      ChallengeModel.update = mock.fn(async () => [1])
+      ChallengeModel.update = mock.fn(async () => [1]) as any
 
       await challengeUtils.solveFindIt(challengeKey, true)
 
@@ -194,12 +193,12 @@ void describe('challengeUtils', () => {
     void it('should update status and calculate accuracy/cheat score', async () => {
       const challengeKey = 'scoreBoardChallenge'
       const originalUpdate = ChallengeModel.update
-      ChallengeModel.update = mock.fn(async () => [1])
+      ChallengeModel.update = mock.fn(async () => [1]) as any
 
       try {
         await challengeUtils.solveFixIt(challengeKey)
 
-        assert.equal(ChallengeModel.update.mock.calls.length, 1)
+        assert.equal((ChallengeModel.update as any).mock.calls.length, 1)
 
         const io = (global as any).io
         assert.equal(io.emit.mock.calls.length, 1)
@@ -211,11 +210,11 @@ void describe('challengeUtils', () => {
     void it('should not calculate accuracy/cheat score if it is a restore', async () => {
       const challengeKey = 'scoreBoardChallenge'
       const originalUpdate = ChallengeModel.update
-      ChallengeModel.update = mock.fn(async () => [1])
+      ChallengeModel.update = mock.fn(async () => [1]) as any
 
       await challengeUtils.solveFixIt(challengeKey, true)
 
-      assert.equal(ChallengeModel.update.mock.calls.length, 1)
+      assert.equal((ChallengeModel.update as any).mock.calls.length, 1)
       ChallengeModel.update = originalUpdate
     })
   })
