@@ -1,17 +1,10 @@
 {
-  "ts-node": {
-    "compilerOptions": {
-      "moduleResolution": "node",
-      "ignoreDeprecations": "6.0"
-    }
-  },
   "compilerOptions": {
     "rootDir": "./",
     "outDir": "./build",
     "allowJs": true,
-    "module": "commonjs",
+    "module": "node20",
     "target": "es2020",
-    "moduleResolution": "bundler",
     "paths": {
       "@juice-shop/*": ["./*"]
     },

@@ -3,11 +3,12 @@
  * SPDX-License-Identifier: MIT
  */
 
+import validateDependencies from './lib/startup/validateDependenciesBasic'
+
 async function app () {
-  const { default: validateDependencies } = await import('./lib/startup/validateDependenciesBasic')
   await validateDependencies()
 
-  const server = await import('./server')
+  const server = await import('./server.js')
   await server.start()
 }
 
