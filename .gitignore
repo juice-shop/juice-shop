@@ -71,3 +71,4 @@ config/*.yml
 .playwright-mcp/
 cypress/screenshots/
 deploy/ansible/inventory.ini
+.env
