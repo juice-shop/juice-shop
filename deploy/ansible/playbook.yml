@@ -14,7 +14,6 @@
         name:
           - podman
           - podman-compose
-          - prometheus-node-exporter
           - git
           - uidmap
           - curl
@@ -44,12 +43,6 @@
       ansible.builtin.command: "loginctl enable-linger {{ ansible_user }}"
       args:
         creates: "/var/lib/systemd/linger/{{ ansible_user }}"
-
-    - name: node_exporter actif
-      ansible.builtin.systemd:
-        name: prometheus-node-exporter
-        enabled: true
-        state: started
 
 # Partie 2 : aminee (rootless, sans become)
 - name: Deployer WAF + monitoring (rootless)
@@ -105,6 +98,17 @@
     - name: Telecharger la derniere image juice-shop
       ansible.builtin.command: podman pull ghcr.io/youngdbih14/juice-shop:dev
       changed_when: true
+
+    - name: Verifier que le mot de passe Grafana est fourni
+      ansible.builtin.assert:
+        that: lookup('env', 'GRAFANA_ADMIN_PASSWORD') | length > 0
+
+    - name: Creer le fichier .env
+      ansible.builtin.copy:
+        dest: "{{ repo_dir }}/.env"
+        mode: "0600"
+        content: "GRAFANA_ADMIN_PASSWORD={{ lookup('env', 'GRAFANA_ADMIN_PASSWORD') }}\n"
+      no_log: true
 
     - name: Lancer la stack
       ansible.builtin.command: podman-compose up -d
