@@ -1,0 +1,5 @@
+- id: T-001
+  problem: A user can read another user's basket
+  why: The server does not check who owns the basket
+  rule: Only the owner can see their basket
+  status: open

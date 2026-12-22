@@ -1,0 +1,34 @@
+name: security-gate
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  attack-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v5
+
+      - name: Install Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Build the app
+        run: docker build -t shop .
+
+      - name: Start the app
+        run: |
+          docker run -d --name shop -p 127.0.0.1:3000:3000 shop
+          timeout 120 sh -c 'until curl -sf http://localhost:3000 > /dev/null; do sleep 2; done'
+
+      - name: Attack the app
+        run: |
+          pip install pytest requests
+          pytest security-tests -v

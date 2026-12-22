@@ -10,6 +10,9 @@ import * as challengeUtils from '../lib/challengeUtils'
 
 import * as utils from '../lib/utils'
 import * as security from '../lib/insecurity'
+
+
+
 import { challenges } from '../data/datacache'
 
 export function retrieveBasket () {
@@ -17,6 +20,11 @@ export function retrieveBasket () {
     try {
       const id = req.params.id
       const basket = await BasketModel.findOne({ where: { id }, include: [{ model: ProductModel, paranoid: false, as: 'Products' }] })
+	      const currentUser = security.authenticatedUsers.from(req)
+      if (!basket || !currentUser || basket.UserId !== currentUser.data.id) {
+        res.status(404).json({ error: 'Basket not found' })
+        return
+      }
       /* jshint eqeqeq:false */
       challengeUtils.solveIf(challenges.basketAccessChallenge, () => {
         const user = security.authenticatedUsers.from(req)
