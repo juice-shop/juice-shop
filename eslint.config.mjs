@@ -48,6 +48,7 @@ export default [
       }
     },
     rules: {
+      '@typescript-eslint/no-require-imports': 'error',
       'no-void': 'off', // 37 violations in 12 files (checked 2026-03-16) - conflicting with recommendation from @typescript-eslint/no-floating-promises
       // FIXME warnings below this line need to be checked and fixed.
       '@typescript-eslint/explicit-function-return-type': 'off', // 394 violations in 126 files (checked 2026-03-16)
