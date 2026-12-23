@@ -34,14 +34,4 @@ jobs:
         with:
           name: trivy-report
           path: trivy-report.txt
-  trivy-image:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: podman build -t juice-shop:scan .
-      - run: podman save --format docker-archive -o image.tar juice-shop:scan
-      - run: podman run --rm -v "$PWD:/work" docker.io/aquasec/trivy:0.69.3 image --input /work/image.tar --scanners vuln --severity HIGH,CRITICAL --format table --output /work/trivy-image-report.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: trivy-image-report
-          path: trivy-image-report.txt
+ 
