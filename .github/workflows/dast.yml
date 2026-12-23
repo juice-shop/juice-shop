@@ -1,0 +1,61 @@
+name: DAST et charge
+on:
+  workflow_run:
+    workflows: [Deploy]
+    types: [completed]
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dast
+  cancel-in-progress: false
+
+jobs:
+  dast:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+       && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: [self-hosted, deploy-vm]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Smoke test
+        run: |
+          for url in http://127.0.0.1:8080/ http://127.0.0.1:3001/; do
+            curl -fsS -o /dev/null --retry 30 --retry-delay 5 --retry-all-errors "$url"
+            echo "OK $url"
+          done
+
+      - name: Preparer les dossiers de rapports
+        run: rm -rf reports && mkdir -p reports/zap reports/k6
+
+      - name: ZAP baseline (sans WAF)
+        run: |
+          rc=0
+          podman run --rm --network host --userns=keep-id:uid=1000,gid=1000 \
+            -v "$PWD/reports/zap:/zap/wrk" ghcr.io/zaproxy/zaproxy:2.17.0 \
+            zap-baseline.py -t http://127.0.0.1:3001 -j \
+            -r zap-report.html -J zap-report.json || rc=$?
+          [ "$rc" -le 2 ]
+
+      - name: Test de charge k6 (avec WAF)
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          rc=0
+          podman run --rm --network host --userns=keep-id:uid=12345,gid=12345 \
+            -v "$PWD/dast:/scripts:ro" -v "$PWD/reports/k6:/out" \
+            -e K6_WEB_DASHBOARD=true -e K6_WEB_DASHBOARD_EXPORT=/out/k6-report.html \
+            docker.io/grafana/k6:2.3.0 run /scripts/load.js | tee reports/k6/k6-output.txt || rc=$?
+          [ "$rc" -eq 0 ] || [ "$rc" -eq 99 ]
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: dast-reports
+          path: reports/
