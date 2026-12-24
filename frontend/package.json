@@ -92,7 +92,8 @@
     "ng2-file-upload": {
       "@angular/core": "$@angular/core",
       "@angular/common": "$@angular/common"
-    }
+    },
+    "domutils": "4.1.0"
   },
   "allowScripts": {
     "@fortawesome/fontawesome-common-types": false,
