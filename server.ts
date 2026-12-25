@@ -382,6 +382,21 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
   /* Checks on JWT in Authorization header */ // vuln-code-snippet hide-line
   app.use(verify.jwtChallenges()) // vuln-code-snippet hide-line
   app.use(security.updateAuthenticatedUsers()) // vuln-code-snippet hide-line
+	  /* Security log: who asked for what, and what happened */
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    res.on('finish', () => {
+      console.log(JSON.stringify({
+        type: 'access',
+        time: new Date().toISOString(),
+        userId: security.authenticatedUsers.from(req)?.data?.id ?? null,
+        method: req.method,
+        path: req.originalUrl.split('?')[0],
+        status: res.statusCode
+      }))
+    })
+    next()
+  })
+
   /* Baskets: Unauthorized users are not allowed to access baskets */
   app.use('/rest/basket', security.isAuthorized(), security.appendUserId())
   /* BasketItems: API only accessible for authenticated users */
