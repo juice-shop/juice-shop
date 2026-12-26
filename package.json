@@ -215,6 +215,7 @@
     "cypress@16.2.0": true
   },
   "overrides": {
-    "basic-ftp": "6.2.4"
+    "basic-ftp": "6.2.4",
+    "crypto-js": "4.0.0"
   }
 }
