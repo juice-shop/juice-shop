@@ -176,6 +176,28 @@ void describe('antiCheat', () => {
       const score = await antiCheat.calculateFindItCheatScore(challenge)
       assert.ok(score >= 0 && score <= 1)
     })
+
+    void it('should return 0 instead of NaN when expected solve time is 0', async () => {
+      const challenges = await codingChallengesModule.getCodeChallenges()
+      challenges.set('zeroExpectedFindItChallenge', { snippet: '', vulnLines: [], neutralLines: [] })
+      const OriginalDate = globalThis.Date
+      const fixedNow = new OriginalDate('2026-01-01T00:00:00.000Z').getTime()
+      class MockDate extends OriginalDate {
+        constructor (value?: number | string | Date) {
+          super(value ?? fixedNow)
+        }
+      }
+      globalThis.Date = MockDate as DateConstructor
+      try {
+        antiCheat.reset()
+        const score = await antiCheat.calculateFindItCheatScore({ key: 'zeroExpectedFindItChallenge', difficulty: 1 } as any)
+        assert.strictEqual(score, 0)
+        assert.strictEqual(Number.isNaN(antiCheat.totalCheatScore()), false)
+      } finally {
+        globalThis.Date = OriginalDate
+        challenges.delete('zeroExpectedFindItChallenge')
+      }
+    })
   })
 
   void describe('calculateFixItCheatScore', () => {
@@ -183,6 +205,25 @@ void describe('antiCheat', () => {
       const challenge: Challenge = { key: 'scoreBoardChallenge', difficulty: 1 } as any
       const score = await antiCheat.calculateFixItCheatScore(challenge)
       assert.ok(score >= 0 && score <= 1)
+    })
+
+    void it('should return 0 instead of NaN when fewer than 2 fixes exist at same timestamp', async () => {
+      const OriginalDate = globalThis.Date
+      const fixedNow = new OriginalDate('2026-01-01T00:00:00.000Z').getTime()
+      class MockDate extends OriginalDate {
+        constructor (value?: number | string | Date) {
+          super(value ?? fixedNow)
+        }
+      }
+      globalThis.Date = MockDate as DateConstructor
+      try {
+        antiCheat.reset()
+        const score = await antiCheat.calculateFixItCheatScore({ key: 'noFixesChallenge', difficulty: 1 } as any)
+        assert.strictEqual(score, 0)
+        assert.strictEqual(Number.isNaN(antiCheat.totalCheatScore()), false)
+      } finally {
+        globalThis.Date = OriginalDate
+      }
     })
   })
 
@@ -207,6 +248,26 @@ void describe('antiCheat', () => {
 
       const result = await antiCheat.checkForIdenticalSolvedChallenge({ key: 'noSnippetChallenge' })
       assert.strictEqual(result, false)
+    })
+
+    void it('should return false when only an unrelated find it challenge is solved', async () => {
+      const challenges = await codingChallengesModule.getCodeChallenges()
+      challenges.set('sharedSnippetA', { snippet: 'const x = 1', vulnLines: [1], neutralLines: [] })
+      challenges.set('sharedSnippetB', { snippet: 'const x = 1', vulnLines: [1], neutralLines: [] })
+      challenges.set('unrelatedFindIt', { snippet: 'const y = 2', vulnLines: [1], neutralLines: [] })
+      try {
+        await antiCheat.calculateFindItCheatScore({ key: 'unrelatedFindIt', difficulty: 1 } as any)
+        const result = await antiCheat.checkForIdenticalSolvedChallenge({ key: 'sharedSnippetA' })
+        assert.strictEqual(result, false)
+
+        await antiCheat.calculateFindItCheatScore({ key: 'sharedSnippetB', difficulty: 1 } as any)
+        const resultAfterSibling = await antiCheat.checkForIdenticalSolvedChallenge({ key: 'sharedSnippetA' })
+        assert.strictEqual(resultAfterSibling, true)
+      } finally {
+        challenges.delete('sharedSnippetA')
+        challenges.delete('sharedSnippetB')
+        challenges.delete('unrelatedFindIt')
+      }
     })
   })
 

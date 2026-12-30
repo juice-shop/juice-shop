@@ -126,7 +126,9 @@ export const calculateFindItCheatScore = async (challenge: Challenge) => {
   }
   const minutesExpectedToSolve = Math.ceil(snippet.length * timeFactor)
   const minutesSincePreviousSolve = (timestamp.getTime() - previous().timestamp.getTime()) / 60000
-  cheatScore += Math.max(0, 1 - (minutesSincePreviousSolve / minutesExpectedToSolve))
+  if (minutesExpectedToSolve > 0) {
+    cheatScore += Math.max(0, 1 - (minutesSincePreviousSolve / minutesExpectedToSolve))
+  }
 
   logger.info(`Cheat score for "Find it" phase of ${challenge.key === 'scoreBoardChallenge' && config.get('hackingInstructor.isEnabled') ? 'tutorial ' : ''}${colors.cyan(challenge.key)} solved in ${Math.round(minutesSincePreviousSolve)}min (expected ~${minutesExpectedToSolve}min): ${cheatScore < 0.33 ? colors.green(cheatScore.toString()) : (cheatScore < 0.66 ? colors.yellow(cheatScore.toString()) : colors.red(cheatScore.toString()))}`)
   solves.push({ challenge, phase: 'find it', timestamp, cheatScore })
@@ -141,7 +143,9 @@ export const calculateFixItCheatScore = async (challenge: Challenge) => {
   const { fixes } = readFixes(challenge.key)
   const minutesExpectedToSolve = Math.floor(fixes.length / 2)
   const minutesSincePreviousSolve = (timestamp.getTime() - previous().timestamp.getTime()) / 60000
-  cheatScore += Math.max(0, 1 - (minutesSincePreviousSolve / minutesExpectedToSolve))
+  if (minutesExpectedToSolve > 0) {
+    cheatScore += Math.max(0, 1 - (minutesSincePreviousSolve / minutesExpectedToSolve))
+  }
 
   logger.info(`Cheat score for "Fix it" phase of ${colors.cyan(challenge.key)} solved in ${Math.round(minutesSincePreviousSolve)}min (expected ~${minutesExpectedToSolve}min): ${cheatScore < 0.33 ? colors.green(cheatScore.toString()) : (cheatScore < 0.66 ? colors.yellow(cheatScore.toString()) : colors.red(cheatScore.toString()))}`)
   solves.push({ challenge, phase: 'fix it', timestamp, cheatScore })
@@ -247,7 +251,7 @@ export const checkForIdenticalSolvedChallenge = async (challenge: Challenge): Pr
 
     if (snippet === snippetToCompareTo) {
       for (const solvedChallenges of solves) {
-        if (solvedChallenges.phase === 'find it') {
+        if (solvedChallenges.phase === 'find it' && solvedChallenges.challenge.key === challengeKey) {
           return true
         }
       }
