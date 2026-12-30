@@ -1,5 +1,6 @@
-import { describe, it, beforeEach, mock } from 'node:test'
+import { describe, it, beforeEach, afterEach, mock } from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
 import {
   getVerdict,
   retrieveCodeSnippet,
@@ -25,6 +26,10 @@ void describe('vulnCodeSnippet', () => {
     next = mock.fn()
     challenges.weakPasswordChallenge = { key: 'weakPasswordChallenge', name: 'Weak Password', codingChallengeStatus: 0 } as any
     mock.method(ChallengeModel, 'update', async () => [1])
+  })
+
+  afterEach(() => {
+    mock.restoreAll()
   })
 
   void describe('getVerdict', () => {
@@ -137,6 +142,55 @@ void describe('vulnCodeSnippet', () => {
 
       assert.equal(res.status.mock.calls[0].arguments[0], 200)
       assert.equal(res.json.mock.calls[0].arguments[0].verdict, false)
+    })
+
+    void it('returns verdict false without hint when .info.yml is missing (ENOENT)', async () => {
+      mock.method(fs, 'readFile', async () => {
+        const error: NodeJS.ErrnoException = new Error('ENOENT: no such file or directory')
+        error.code = 'ENOENT'
+        throw error
+      })
+      req.body.key = 'weakPasswordChallenge'
+      req.body.selectedLines = [999]
+
+      await checkVulnLines()(req, res, next)
+
+      assert.equal(next.mock.calls.length, 0)
+      assert.equal(res.status.mock.calls[0].arguments[0], 200)
+      assert.deepEqual(res.json.mock.calls[0].arguments[0], { verdict: false, hint: undefined })
+    })
+
+    void it('returns verdict true when .info.yml is missing (ENOENT) and lines are correct', async () => {
+      const snippetData = await retrieveCodeSnippet('weakPasswordChallenge')
+      mock.method(fs, 'readFile', async () => {
+        const error: NodeJS.ErrnoException = new Error('ENOENT: no such file or directory')
+        error.code = 'ENOENT'
+        throw error
+      })
+      req.body.key = 'weakPasswordChallenge'
+      req.body.selectedLines = snippetData?.vulnLines
+
+      await checkVulnLines()(req, res, next)
+
+      assert.equal(next.mock.calls.length, 0)
+      assert.equal(res.status.mock.calls[0].arguments[0], 200)
+      assert.deepEqual(res.json.mock.calls[0].arguments[0], { verdict: true })
+    })
+
+    void it('forwards unexpected filesystem errors to next()', async () => {
+      const readError: NodeJS.ErrnoException = new Error('EACCES: permission denied')
+      readError.code = 'EACCES'
+      mock.method(fs, 'readFile', async () => {
+        throw readError
+      })
+      req.body.key = 'weakPasswordChallenge'
+      req.body.selectedLines = [999]
+
+      await checkVulnLines()(req, res, next)
+
+      assert.equal(next.mock.calls.length, 1)
+      assert.equal(next.mock.calls[0].arguments[0], readError)
+      assert.equal(res.status.mock.calls.length, 0)
     })
   })
 })
