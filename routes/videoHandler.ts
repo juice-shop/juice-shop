@@ -15,6 +15,34 @@ import * as utils from '../lib/utils'
 
 const entities = new Entities()
 
+export function parseRangeHeader (range: string, fileSize: number): { start: number, end: number } | null {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim())
+  if (!match || fileSize <= 0) {
+    return null
+  }
+  const [, startStr, endStr] = match
+  if (startStr === '' && endStr === '') {
+    return null
+  }
+  let start: number
+  let end: number
+  if (startStr === '') {
+    const suffixLength = parseInt(endStr, 10)
+    if (suffixLength <= 0) {
+      return null
+    }
+    start = Math.max(0, fileSize - suffixLength)
+    end = fileSize - 1
+  } else {
+    start = parseInt(startStr, 10)
+    end = endStr === '' ? fileSize - 1 : Math.min(parseInt(endStr, 10), fileSize - 1)
+  }
+  if (Number.isNaN(start) || Number.isNaN(end) || start < 0 || start >= fileSize || start > end) {
+    return null
+  }
+  return { start, end }
+}
+
 export const getVideo = () => {
   return (req: Request, res: Response) => {
     const path = videoPath()
@@ -22,11 +50,21 @@ export const getVideo = () => {
     const fileSize = stat.size
     const range = req.headers.range
     if (range) {
-      const parts = range.replace(/bytes=/, '').split('-')
-      const start = parseInt(parts[0], 10)
-      const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1
+      const parsedRange = parseRangeHeader(range, fileSize)
+      if (!parsedRange) {
+        res.writeHead(416, { 'Content-Range': `bytes */${fileSize}` })
+        res.end()
+        return
+      }
+      const { start, end } = parsedRange
       const chunksize = (end - start) + 1
       const file = fs.createReadStream(path, { start, end })
+      file.on('error', () => {
+        if (!res.headersSent) {
+          res.writeHead(500)
+        }
+        res.end()
+      })
       const head = {
         'Content-Range': `bytes ${start}-${end}/${fileSize}`,
         'Accept-Ranges': 'bytes',
@@ -37,12 +75,19 @@ export const getVideo = () => {
       res.writeHead(206, head)
       file.pipe(res)
     } else {
+      const file = fs.createReadStream(path)
+      file.on('error', () => {
+        if (!res.headersSent) {
+          res.writeHead(500)
+        }
+        res.end()
+      })
       const head = {
         'Content-Length': fileSize,
         'Content-Type': 'video/mp4'
       }
       res.writeHead(200, head)
-      fs.createReadStream(path).pipe(res)
+      file.pipe(res)
     }
   }
 }
