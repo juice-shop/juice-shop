@@ -10,7 +10,7 @@ import {
 import { type ChallengeInstruction } from '../'
 
 export const ForgedFeedbackInstruction: ChallengeInstruction = {
-  name: 'Forged Feedback',
+  name: 'Forged FeedbackService',
   hints: [
     {
       text:

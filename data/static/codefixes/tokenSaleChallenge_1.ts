@@ -1,11 +1,11 @@
 {
     matcher: oauthMatcher,
     data: { params: (window.location.href).substr(window.location.href.indexOf('#')) },
-    component: OAuthComponent
+    component: OAuth
   },
   {
     path: atob('dG9rZW5zYWxlLWljby1lYQ=='),
-    component: TokenSaleComponent
+    component: TokenSale
   },
   {
     path: 'coding-challenge/:challengeKey',
@@ -13,15 +13,13 @@
   },
   {
     path: '403',
-    component: ErrorPageComponent
+    component: Forbidden
   },
   {
     path: '**',
-    component: SearchResultComponent
+    component: SearchResult
   }
 ]
-
-export const Routing = RouterModule.forRoot(routes, { useHash: true, relativeLinkResolution: 'legacy' })
 
 export function oauthMatcher (url: UrlSegment[]): UrlMatchResult {
   if (url.length === 0) {

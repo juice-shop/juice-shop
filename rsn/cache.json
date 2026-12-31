@@ -1297,34 +1297,23 @@
 		"removed": []
 	},
 	"tokenSaleChallenge_1.ts": {
-		"added": [
-			24
-		],
-		"removed": [
-			24
-		]
+		"added": [],
+		"removed": []
 	},
 	"tokenSaleChallenge_2.ts": {
-		"added": [
-			24
-		],
-		"removed": [
-			24
-		]
+		"added": [],
+		"removed": []
 	},
 	"tokenSaleChallenge_3_correct.ts": {
 		"added": [
 			10,
-			24,
-			36,
-			37,
-			44,
-			51,
-			59
+			34,
+			35,
+			42,
+			49,
+			57
 		],
-		"removed": [
-			21
-		]
+		"removed": []
 	},
 	"unionSqlInjectionChallenge_1.ts": {
 		"added": [],

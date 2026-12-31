@@ -91,6 +91,16 @@ Before completing any non-trivial change, verify against the relevant repository
 - `.github/workflows/` - CI/CD pipelines
 - `encryptionkeys/` - Encryption key files
 
+### Frontend Structure & Naming
+
+- `frontend/src/app/core/components/` - app-level components loaded by the app shell (`navbar`, `sidenav`, notifications, etc.).
+- `frontend/src/app/core/interceptors/` - HTTP interceptors follow Angular 22 CLI naming (`foo-interceptor.ts` exports `FooInterceptor`).
+- `frontend/src/app/shared/services/` - root-provided singleton services; files use `.service.ts` and classes keep the `Service` suffix (`address.service.ts` exports `AddressService`).
+- `frontend/src/app/shared/models/` - models keep the `.model.ts` suffix; form schemas keep `.schema.ts`.
+- `frontend/src/app/shared/components/` - reusable presentational components with no business logic.
+- `frontend/src/app/features/<feature>/` - routed pages, feature components (suffixless classes/files), and feature-local `services/` (`features/<feature>/services/<name>.service.ts`).
+- Feature subcomponents stay under `<feature>/components/<name>/<name>.ts`; pipes use `*-pipe.ts` / `*Pipe`; guards stay in `app-guard.ts`; routes live in `app.routes.ts`.
+
 ## Important Constraints
 
 1. **Security Context**: This project contains intentional vulnerabilities for training. New vulnerabilities must be approved by maintainers and well-documented.
