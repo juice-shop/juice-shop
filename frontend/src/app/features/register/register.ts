@@ -3,19 +3,19 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { SecurityAnswer } from './security-answer'
-import { User } from '../../core/services/user'
+import { SecurityAnswerService } from './services/security-answer.service'
+import { UserService } from '../../shared/services/user.service'
 import { FormField, email, form, maxLength, minLength, required, submit, validate } from '@angular/forms/signals'
 import { Component, inject, signal, ChangeDetectionStrategy, type OnInit } from '@angular/core'
-import { SecurityQuestionData } from '../../core/services/security-question-data'
+import { SecurityQuestionService } from '../../shared/services/security-question.service'
 import { Router, RouterLink } from '@angular/router'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { MatSnackBar } from '@angular/material/snack-bar'
 
 import { faExclamationCircle, faUserPlus } from '@fortawesome/free-solid-svg-icons'
-import { SnackBarHelper } from '../../core/services/snack-bar-helper'
+import { SnackBarHelperService } from '../../shared/services/snack-bar-helper.service'
 import { TranslateService, TranslateModule } from '@ngx-translate/core'
-import { type SecurityQuestion } from '../../core/models/security-question.model'
+import { type SecurityQuestion } from '../../shared/models/security-question.model'
 import { MatButtonModule } from '@angular/material/button'
 import { MatOption } from '@angular/material/core'
 import { MatSelect } from '@angular/material/select'
@@ -41,13 +41,13 @@ library.add(faUserPlus, faExclamationCircle)
   imports: [MatCardModule, TranslateModule, MatFormFieldModule, MatLabel, MatInputModule, FormsModule, FormField, MatError, MatHint, MatSlideToggle, PasswordStrength, PasswordStrengthInfo, MatSelect, MatOption, MatButtonModule, RouterLink, MatIconModule]
 })
 export class Register implements OnInit {
-  private readonly securityQuestionService = inject(SecurityQuestionData)
-  private readonly userService = inject(User)
-  private readonly securityAnswerService = inject(SecurityAnswer)
+  private readonly securityQuestionService = inject(SecurityQuestionService)
+  private readonly userService = inject(UserService)
+  private readonly securityAnswerService = inject(SecurityAnswerService)
   private readonly router = inject(Router)
   private readonly translateService = inject(TranslateService)
   private readonly snackBar = inject(MatSnackBar)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
 
   public readonly registerModel = signal({
     email: '',

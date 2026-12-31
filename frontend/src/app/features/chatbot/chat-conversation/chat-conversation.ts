@@ -10,11 +10,11 @@ import { MatButtonModule } from '@angular/material/button'
 import { MatIconModule } from '@angular/material/icon'
 import { TextFieldModule } from '@angular/cdk/text-field'
 import { TranslateModule } from '@ngx-translate/core'
-import { Chat } from '../chat'
-import { ConversationStorage } from '../conversation-storage'
-import { Configuration } from '../../../core/services/configuration'
+import { ChatService } from '../services/chat.service'
+import { ConversationStorageService } from '../services/conversation-storage.service'
+import { ConfigurationService } from '../../../shared/services/configuration.service'
 import { CookieService } from 'ngy-cookie'
-import { User } from '../../../core/services/user'
+import { UserService } from '../../../shared/services/user.service'
 import { LoginGuard } from '../../../app-guard'
 import { ChatInputBox } from '../chat-input-box/chat-input-box'
 import { type ChatMessage, type StoredConversation } from '../chat.model'
@@ -36,11 +36,11 @@ import { type ChatMessage, type StoredConversation } from '../chat.model'
   ]
 })
 export class ChatConversation implements OnInit {
-  private readonly chatService = inject(Chat)
-  private readonly conversationStorage = inject(ConversationStorage)
-  private readonly configurationService = inject(Configuration)
+  private readonly chatService = inject(ChatService)
+  private readonly conversationStorage = inject(ConversationStorageService)
+  private readonly configurationService = inject(ConfigurationService)
   private readonly cookieService = inject(CookieService)
-  private readonly userService = inject(User)
+  private readonly userService = inject(UserService)
   private readonly loginGuard = inject(LoginGuard)
   private readonly route = inject(ActivatedRoute)
   private readonly router = inject(Router)

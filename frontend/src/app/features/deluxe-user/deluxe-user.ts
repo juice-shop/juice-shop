@@ -4,10 +4,10 @@
  */
 
 import { Component, NgZone, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
-import { User } from '../../core/services/user'
+import { UserService } from '../../shared/services/user.service'
 import { ActivatedRoute, Router } from '@angular/router'
-import { Configuration } from '../../core/services/configuration'
-import { SocketIo } from '../../core/services/socket-io'
+import { ConfigurationService } from '../../shared/services/configuration.service'
+import { SocketIoService } from '../../shared/services/socket-io.service'
 import { MatIconModule } from '@angular/material/icon'
 import { MatButtonModule } from '@angular/material/button'
 import { TranslateModule } from '@ngx-translate/core'
@@ -23,11 +23,11 @@ import { MatCardModule } from '@angular/material/card'
 
 export class DeluxeUser implements OnInit {
   private readonly router = inject(Router)
-  private readonly userService = inject(User)
-  private readonly configurationService = inject(Configuration)
+  private readonly userService = inject(UserService)
+  private readonly configurationService = inject(ConfigurationService)
   private readonly route = inject(ActivatedRoute)
   private readonly ngZone = inject(NgZone)
-  private readonly io = inject(SocketIo)
+  private readonly io = inject(SocketIoService)
 
   public membershipCost = 0
   public error?: string = undefined

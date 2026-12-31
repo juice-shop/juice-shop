@@ -3,7 +3,7 @@ import { provideZoneChangeDetection } from '@angular/core'
 import { provideRouter } from '@angular/router'
 
 import { ChallengeCard } from './challenge-card'
-import { type Config } from '../../../../core/services/configuration'
+import { type Config } from '../../../../shared/services/configuration.service'
 import { TranslateModule } from '@ngx-translate/core'
 import { MatIconModule } from '@angular/material/icon'
 import { MatTooltipModule } from '@angular/material/tooltip'

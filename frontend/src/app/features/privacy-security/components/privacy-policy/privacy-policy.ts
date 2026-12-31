@@ -5,7 +5,7 @@
 
 import { Component, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
 import { DOCUMENT } from '@angular/common'
-import { Configuration } from '../../../../core/services/configuration'
+import { ConfigurationService } from '../../../../shared/services/configuration.service'
 import { MatDivider } from '@angular/material/divider'
 import { TranslateModule } from '@ngx-translate/core'
 import { MatCardModule } from '@angular/material/card'
@@ -19,7 +19,7 @@ import { MatCardModule } from '@angular/material/card'
 })
 export class PrivacyPolicy implements OnInit {
   private readonly _document = inject<HTMLDocument>(DOCUMENT)
-  private readonly configurationService = inject(Configuration)
+  private readonly configurationService = inject(ConfigurationService)
 
   public applicationName = 'OWASP Juice Shop'
   public privacyContactEmail!: string

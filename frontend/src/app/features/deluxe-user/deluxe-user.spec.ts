@@ -14,7 +14,7 @@ import { ReactiveFormsModule } from '@angular/forms'
 import { of } from 'rxjs'
 import { RouterTestingModule } from '@angular/router/testing'
 import { DeluxeUser } from './deluxe-user'
-import { User } from '../../core/services/user'
+import { UserService } from '../../shared/services/user.service'
 import { CookieService } from 'ngy-cookie'
 import { Login } from '../login/login'
 import { Location } from '@angular/common'
@@ -26,7 +26,7 @@ import { MatDialogModule } from '@angular/material/dialog'
 import { MatIconModule } from '@angular/material/icon'
 import { MatCheckboxModule } from '@angular/material/checkbox'
 import { MatTooltipModule } from '@angular/material/tooltip'
-import { Configuration } from '../../core/services/configuration'
+import { ConfigurationService } from '../../shared/services/configuration.service'
 import { throwError } from 'rxjs/internal/observable/throwError'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 
@@ -39,13 +39,13 @@ describe('DeluxeUser', () => {
 
     beforeEach(async () => {
         configurationService = {
-            getApplicationConfiguration: vi.fn().mockName("Configuration.getApplicationConfiguration")
+            getApplicationConfiguration: vi.fn().mockName("ConfigurationService.getApplicationConfiguration")
         }
         configurationService.getApplicationConfiguration.mockReturnValue(of({ application: {} }))
         userService = {
-            deluxeStatus: vi.fn().mockName("User.deluxeStatus"),
-            upgradeToDeluxe: vi.fn().mockName("User.upgradeToDeluxe"),
-            saveLastLoginIp: vi.fn().mockName("User.saveLastLoginIp")
+            deluxeStatus: vi.fn().mockName("UserService.deluxeStatus"),
+            upgradeToDeluxe: vi.fn().mockName("UserService.upgradeToDeluxe"),
+            saveLastLoginIp: vi.fn().mockName("UserService.saveLastLoginIp")
         }
         userService.deluxeStatus.mockReturnValue(of({}))
         userService.upgradeToDeluxe.mockReturnValue(of({}))
@@ -77,8 +77,8 @@ describe('DeluxeUser', () => {
                 MatTooltipModule,
                 DeluxeUser, Login],
             providers: [
-                { provide: User, useValue: userService },
-                { provide: Configuration, useValue: configurationService },
+                { provide: UserService, useValue: userService },
+                { provide: ConfigurationService, useValue: configurationService },
                 { provide: CookieService, useValue: cookieService },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()

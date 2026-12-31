@@ -3,15 +3,15 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Feedback } from '../../core/services/feedback'
-import { Captcha } from './captcha'
-import { User } from '../../core/services/user'
+import { FeedbackService } from '../../shared/services/feedback.service'
+import { CaptchaService } from './services/captcha.service'
+import { UserService } from '../../shared/services/user.service'
 import { UntypedFormControl, Validators, FormsModule, ReactiveFormsModule, NgForm } from '@angular/forms'
 import { Component, type OnInit, inject, ChangeDetectionStrategy, ViewChild } from '@angular/core'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faPaperPlane, faStar } from '@fortawesome/free-solid-svg-icons'
 import { TranslateService, TranslateModule } from '@ngx-translate/core'
-import { SnackBarHelper } from '../../core/services/snack-bar-helper'
+import { SnackBarHelperService } from '../../shared/services/snack-bar-helper.service'
 import { MatButtonModule } from '@angular/material/button'
 import { MatSliderModule } from '@angular/material/slider'
 
@@ -31,11 +31,11 @@ library.add(faStar, faPaperPlane)
   imports: [MatCardModule, TranslateModule, FormsModule, ReactiveFormsModule, MatFormFieldModule, MatLabel, MatInputModule, MatHint, MatError, MatSliderModule, MatButtonModule, MatIconModule]
 })
 export class Contact implements OnInit {
-  private readonly userService = inject(User)
-  private readonly captchaService = inject(Captcha)
-  private readonly feedbackService = inject(Feedback)
+  private readonly userService = inject(UserService)
+  private readonly captchaService = inject(CaptchaService)
+  private readonly feedbackService = inject(FeedbackService)
   private readonly translate = inject(TranslateService)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
 
   public authorControl: UntypedFormControl = new UntypedFormControl({ value: '', disabled: true }, [])
   public feedbackControl: UntypedFormControl = new UntypedFormControl('', [Validators.required, Validators.maxLength(160)])

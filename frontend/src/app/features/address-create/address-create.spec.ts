@@ -15,9 +15,9 @@ import { Location } from '@angular/common'
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs'
 import { RouterTestingModule } from '@angular/router/testing'
 import { convertToParamMap } from '@angular/router'
-import { AddressData } from '../../core/services/address-data'
+import { AddressService } from '../../shared/services/address.service'
 import { MatGridListModule } from '@angular/material/grid-list'
-import { SnackBarHelper } from '../../core/services/snack-bar-helper'
+import { SnackBarHelperService } from '../../shared/services/snack-bar-helper.service'
 import { EventEmitter } from '@angular/core'
 import { MatIconModule } from '@angular/material/icon'
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar'
@@ -53,9 +53,9 @@ describe('AddressCreate', () => {
 
     beforeEach(async () => {
         addressService = {
-            getById: vi.fn().mockName("AddressData.getById"),
-            put: vi.fn().mockName("AddressData.put"),
-            save: vi.fn().mockName("AddressData.save")
+            getById: vi.fn().mockName("AddressService.getById"),
+            put: vi.fn().mockName("AddressService.put"),
+            save: vi.fn().mockName("AddressService.save")
         }
         addressService.save.mockReturnValue(of({}))
         addressService.getById.mockReturnValue(of({}))
@@ -84,10 +84,10 @@ describe('AddressCreate', () => {
                 MatSnackBarModule,
                 AddressCreate],
             providers: [
-                { provide: AddressData, useValue: addressService },
+                { provide: AddressService, useValue: addressService },
                 { provide: TranslateService, useValue: translateService },
                 { provide: MatSnackBar, useValue: snackBar },
-                SnackBarHelper,
+                SnackBarHelperService,
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()
             ]
@@ -381,7 +381,7 @@ describe('AddressCreate', () => {
     })
 
     it('should show snackbar error when translation fails after address creation', async () => {
-        const snackBarHelperService = TestBed.inject(SnackBarHelper)
+        const snackBarHelperService = TestBed.inject(SnackBarHelperService)
         const spy = vi.spyOn(snackBarHelperService, 'open')
         addressService.save.mockReturnValue(of({ city: 'NYC' }))
         translateService.get.mockReturnValue(throwError('ADDRESS_ADDED'))
@@ -390,7 +390,7 @@ describe('AddressCreate', () => {
     })
 
     it('should show snackbar error when translation fails after address update', async () => {
-        const snackBarHelperService = TestBed.inject(SnackBarHelper)
+        const snackBarHelperService = TestBed.inject(SnackBarHelperService)
         const spy = vi.spyOn(snackBarHelperService, 'open')
         component.mode = 'edit'
         addressService.put.mockReturnValue(of({ city: 'NYC' }))
@@ -400,7 +400,7 @@ describe('AddressCreate', () => {
     })
 
     it('should show snackbar error when address creation fails', async () => {
-        const snackBarHelperService = TestBed.inject(SnackBarHelper)
+        const snackBarHelperService = TestBed.inject(SnackBarHelperService)
         const spy = vi.spyOn(snackBarHelperService, 'open')
         addressService.save.mockReturnValue(throwError({ error: { error: 'Save failed' } }))
         await component.save()

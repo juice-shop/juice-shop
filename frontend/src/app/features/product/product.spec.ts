@@ -12,13 +12,13 @@ import { MatDialog } from '@angular/material/dialog'
 import { of, Subject, throwError } from 'rxjs'
 
 import { Product } from './product'
-import { ProductData } from '../../core/services/product-data'
-import { BasketData } from '../../core/services/basket-data'
-import { ProductReview } from './product-review'
-import { User } from '../../core/services/user'
-import { SnackBarHelper } from '../../core/services/snack-bar-helper'
+import { ProductService } from '../../shared/services/product.service'
+import { BasketService } from '../../shared/services/basket.service'
+import { ProductReviewService } from './services/product-review.service'
+import { UserService } from '../../shared/services/user.service'
+import { SnackBarHelperService } from '../../shared/services/snack-bar-helper.service'
 import { DeluxeGuard } from '../../app-guard'
-import { type AlternateImage } from '../../core/models/product.model'
+import { type AlternateImage } from '../../shared/models/product.model'
 
 if (typeof globalThis.ResizeObserver === 'undefined') {
     globalThis.ResizeObserver = class ResizeObserver {
@@ -53,19 +53,19 @@ describe('Product', () => {
 
     beforeEach(async () => {
         productService = {
-            get: vi.fn().mockName('ProductData.get'),
-            search: vi.fn().mockName('ProductData.search')
+            get: vi.fn().mockName('ProductService.get'),
+            search: vi.fn().mockName('ProductService.search')
         }
         productService.get.mockReturnValue(of(testProduct))
         productService.search.mockReturnValue(of([]))
 
         basketService = {
-            find: vi.fn().mockName('BasketData.find'),
-            get: vi.fn().mockName('BasketData.get'),
-            put: vi.fn().mockName('BasketData.put'),
-            save: vi.fn().mockName('BasketData.save'),
-            addToGuestBasket: vi.fn().mockName('BasketData.addToGuestBasket'),
-            updateNumberOfCartItems: vi.fn().mockName('BasketData.updateNumberOfCartItems')
+            find: vi.fn().mockName('BasketService.find'),
+            get: vi.fn().mockName('BasketService.get'),
+            put: vi.fn().mockName('BasketService.put'),
+            save: vi.fn().mockName('BasketService.save'),
+            addToGuestBasket: vi.fn().mockName('BasketService.addToGuestBasket'),
+            updateNumberOfCartItems: vi.fn().mockName('BasketService.updateNumberOfCartItems')
         }
         basketService.find.mockReturnValue(of({ Products: [] }))
         basketService.get.mockReturnValue(of({ id: 1, quantity: 1 }))
@@ -73,21 +73,21 @@ describe('Product', () => {
         basketService.save.mockReturnValue(of({ ProductId: 12 }))
 
         productReviewService = {
-            get: vi.fn().mockName('ProductReview.get'),
-            create: vi.fn().mockName('ProductReview.create'),
-            like: vi.fn().mockName('ProductReview.like')
+            get: vi.fn().mockName('ProductReviewService.get'),
+            create: vi.fn().mockName('ProductReviewService.create'),
+            like: vi.fn().mockName('ProductReviewService.like')
         }
         productReviewService.get.mockReturnValue(of([]))
         productReviewService.create.mockReturnValue(of({}))
         productReviewService.like.mockReturnValue(of({}))
 
         userService = {
-            whoAmI: vi.fn().mockName('User.whoAmI')
+            whoAmI: vi.fn().mockName('UserService.whoAmI')
         }
         userService.whoAmI.mockReturnValue(of({ email: 'user@example.com' }))
 
         snackBarHelper = {
-            open: vi.fn().mockName('SnackBarHelper.open')
+            open: vi.fn().mockName('SnackBarHelperService.open')
         }
         dialog = {
             open: vi.fn().mockName('MatDialog.open')
@@ -116,11 +116,11 @@ describe('Product', () => {
                 { provide: ActivatedRoute, useValue: activatedRoute },
                 { provide: Router, useValue: router },
                 { provide: Location, useValue: location },
-                { provide: ProductData, useValue: productService },
-                { provide: BasketData, useValue: basketService },
-                { provide: ProductReview, useValue: productReviewService },
-                { provide: User, useValue: userService },
-                { provide: SnackBarHelper, useValue: snackBarHelper },
+                { provide: ProductService, useValue: productService },
+                { provide: BasketService, useValue: basketService },
+                { provide: ProductReviewService, useValue: productReviewService },
+                { provide: UserService, useValue: userService },
+                { provide: SnackBarHelperService, useValue: snackBarHelper },
                 { provide: MatDialog, useValue: dialog },
                 { provide: DeluxeGuard, useValue: deluxeGuard }
             ]
@@ -380,7 +380,7 @@ describe('Product', () => {
 
         it('should do nothing when no product id is in the route', () => {
             activatedRoute.paramMap = of(convertToParamMap({}))
-            const noIdFixture = TestBed.createComponent(ProductPageComponent)
+            const noIdFixture = TestBed.createComponent(Product)
             noIdFixture.detectChanges()
             noIdFixture.componentInstance.addToBasket()
             expect(basketService.find).not.toHaveBeenCalled()
@@ -389,7 +389,7 @@ describe('Product', () => {
 
         it('should treat a failed product lookup as no product', async () => {
             productService.get.mockReturnValue(throwError(() => new Error('failed')))
-            const failedFixture = TestBed.createComponent(ProductPageComponent)
+            const failedFixture = TestBed.createComponent(Product)
             failedFixture.detectChanges()
             await vi.waitFor(() => expect(failedFixture.componentInstance.productResource.isLoading()).toBe(false))
             expect(failedFixture.componentInstance.points()).toBe(0)
@@ -398,7 +398,7 @@ describe('Product', () => {
 
         it('should show no related products when the search fails', async () => {
             productService.search.mockReturnValue(throwError(() => new Error('failed')))
-            const failedFixture = TestBed.createComponent(ProductPageComponent)
+            const failedFixture = TestBed.createComponent(Product)
             failedFixture.detectChanges()
             await vi.waitFor(() => expect(failedFixture.componentInstance.relatedProductsResource.isLoading()).toBe(false))
             expect(failedFixture.componentInstance.relatedProducts()).toEqual([])
@@ -410,7 +410,7 @@ describe('Product', () => {
                 { id: 12, name: 'Current' },
                 ...Array.from({ length: 5 }, (_, index) => ({ id: index + 1, name: `Product ${index + 1}` }))
             ]))
-            const shuffledFixture = TestBed.createComponent(ProductPageComponent)
+            const shuffledFixture = TestBed.createComponent(Product)
             shuffledFixture.detectChanges()
             await vi.waitFor(() => {
                 const ids = (shuffledFixture.componentInstance.relatedProductsResource.value() as any[]).map((product) => product.id)

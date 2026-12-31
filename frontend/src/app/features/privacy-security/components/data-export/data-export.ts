@@ -5,8 +5,8 @@
 
 import { Component, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
 import { UntypedFormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
-import { ImageCaptcha } from '../../image-captcha'
-import { DataSubject } from '../../data-subject'
+import { ImageCaptchaService } from '../../services/image-captcha.service'
+import { DataSubjectService } from '../../services/data-subject.service'
 import { DomSanitizer } from '@angular/platform-browser'
 import { MatButtonModule } from '@angular/material/button'
 import { MatInputModule } from '@angular/material/input'
@@ -27,8 +27,8 @@ import { MatIconModule } from '@angular/material/icon'
 })
 export class DataExport implements OnInit {
   sanitizer = inject(DomSanitizer)
-  private readonly imageCaptchaService = inject(ImageCaptcha)
-  private readonly dataSubjectService = inject(DataSubject)
+  private readonly imageCaptchaService = inject(ImageCaptchaService)
+  private readonly dataSubjectService = inject(DataSubjectService)
 
   public captchaControl: UntypedFormControl = new UntypedFormControl('', [Validators.required, Validators.minLength(5)])
   public formatControl: UntypedFormControl = new UntypedFormControl('', [Validators.required])

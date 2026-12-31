@@ -7,11 +7,11 @@ import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/cor
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialogContent, MatDialogActions, MatDialogClose } from '@angular/material/dialog'
 import { form, FormField, submit } from '@angular/forms/signals'
 import { firstValueFrom } from 'rxjs'
-import { ProductReview } from '../../product-review'
+import { ProductReviewService } from '../../services/product-review.service'
 
-import { type Review } from '../../../../core/models/review.model'
-import { MAX_REVIEW_LENGTH, reviewFormSchema } from '../../../../core/models/review-form.schema'
-import { SnackBarHelper } from '../../../../core/services/snack-bar-helper'
+import { type Review } from '../../../../shared/models/review.model'
+import { MAX_REVIEW_LENGTH, reviewFormSchema } from '../../../../shared/models/review-form.schema'
+import { SnackBarHelperService } from '../../../../shared/services/snack-bar-helper.service'
 import { MatButtonModule } from '@angular/material/button'
 
 import { MatInputModule } from '@angular/material/input'
@@ -31,9 +31,9 @@ export class ProductReviewEdit {
   data = inject<{
     reviewData: Review;
 }>(MAT_DIALOG_DATA)
-  private readonly productReviewService = inject(ProductReview)
+  private readonly productReviewService = inject(ProductReviewService)
   private readonly dialogRef = inject<MatDialogRef<ProductReviewEdit>>(MatDialogRef)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
 
   private readonly initialModel = {
     message: this.data.reviewData.message

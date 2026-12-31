@@ -16,9 +16,9 @@ import { of } from 'rxjs'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { throwError } from 'rxjs/internal/observable/throwError'
 import { PhotoWall } from './photo-wall'
-import { PhotoWallData } from './photo-wall-data'
+import { PhotoWallService } from './services/photo-wall.service'
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
-import { Configuration } from '../../core/services/configuration'
+import { ConfigurationService } from '../../shared/services/configuration.service'
 import { MatIconModule } from '@angular/material/icon'
 import { MatTooltipModule } from '@angular/material/tooltip'
 import { MatDialogModule } from '@angular/material/dialog'
@@ -38,12 +38,12 @@ describe('PhotoWall', () => {
 
     beforeEach(async () => {
         configurationService = {
-            getApplicationConfiguration: vi.fn().mockName("Configuration.getApplicationConfiguration")
+            getApplicationConfiguration: vi.fn().mockName("ConfigurationService.getApplicationConfiguration")
         }
         configurationService.getApplicationConfiguration.mockReturnValue(of({}))
         photoWallService = {
-            get: vi.fn().mockName("PhotoWallData.get"),
-            addMemory: vi.fn().mockName("PhotoWallData.addMemory")
+            get: vi.fn().mockName("PhotoWallService.get"),
+            addMemory: vi.fn().mockName("PhotoWallService.addMemory")
         }
         photoWallService.get.mockReturnValue(of([]))
         photoWallService.addMemory.mockReturnValue(of({}))
@@ -77,8 +77,8 @@ describe('PhotoWall', () => {
                 MatInputModule,
                 PhotoWall],
             providers: [
-                { provide: PhotoWallData, useValue: photoWallService },
-                { provide: Configuration, useValue: configurationService },
+                { provide: PhotoWallService, useValue: photoWallService },
+                { provide: ConfigurationService, useValue: configurationService },
                 { provide: TranslateService, useValue: translateService },
                 { provide: MatSnackBar, useValue: snackBar },
                 provideHttpClient(withInterceptorsFromDi()),
@@ -175,7 +175,7 @@ describe('PhotoWall', () => {
     })
 
     it('should append uploader username to the caption when memory has a user', () => {
-        photoWallService.get.mockReturnValue(of([{ imagePath: 'a.png', caption: 'Hi', User: { username: 'alice' } }]))
+        photoWallService.get.mockReturnValue(of([{ imagePath: 'a.png', caption: 'Hi', UserService: { username: 'alice' } }]))
         component.ngOnInit()
         expect(component.slideshowDataSource[0].caption).toBe('Hi (© alice)')
     })

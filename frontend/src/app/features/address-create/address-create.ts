@@ -7,12 +7,12 @@ import { Component, type OnInit, DestroyRef, inject, signal, ChangeDetectionStra
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { form, FormField, FormRoot } from '@angular/forms/signals'
 import { catchError, EMPTY, firstValueFrom, of, switchMap } from 'rxjs'
-import { addressFormSchema, type AddressFormModel, MAX_MOBILE_NUMBER, MAX_STREET_ADDRESS_LENGTH, MAX_ZIP_CODE_LENGTH, MIN_MOBILE_NUMBER } from '../../core/models/address-form.schema'
-import { AddressData } from '../../core/services/address-data'
+import { addressFormSchema, type AddressFormModel, MAX_MOBILE_NUMBER, MAX_STREET_ADDRESS_LENGTH, MAX_ZIP_CODE_LENGTH, MIN_MOBILE_NUMBER } from '../../shared/models/address-form.schema'
+import { AddressService } from '../../shared/services/address.service'
 import { ActivatedRoute, type ParamMap, Router } from '@angular/router'
 import { Location } from '@angular/common'
 import { TranslateService, TranslateModule } from '@ngx-translate/core'
-import { SnackBarHelper } from '../../core/services/snack-bar-helper'
+import { SnackBarHelperService } from '../../shared/services/snack-bar-helper.service'
 import { MatIconModule } from '@angular/material/icon'
 import { MatButtonModule } from '@angular/material/button'
 import { MatInputModule } from '@angular/material/input'
@@ -28,11 +28,11 @@ import { MatCardModule } from '@angular/material/card'
 })
 export class AddressCreate implements OnInit {
   private readonly location = inject(Location)
-  private readonly addressService = inject(AddressData)
+  private readonly addressService = inject(AddressService)
   private readonly router = inject(Router)
   activatedRoute = inject(ActivatedRoute)
   private readonly translate = inject(TranslateService)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
   private readonly destroyRef = inject(DestroyRef)
 
   public readonly maxZipCodeLength = MAX_ZIP_CODE_LENGTH

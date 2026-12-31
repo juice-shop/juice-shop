@@ -13,9 +13,9 @@ import { of, Subject, throwError } from 'rxjs'
 
 import { CookieService } from 'ngy-cookie'
 import { CodingChallenge } from './coding-challenge'
-import { CodeSnippetData } from './code-snippet-data'
-import { CodeFixes } from './code-fixes'
-import { ChallengeData } from '../../core/services/challenge-data'
+import { CodeSnippetService } from './services/code-snippet.service'
+import { CodeFixesService } from './services/code-fixes.service'
+import { ChallengeService } from '../../shared/services/challenge.service'
 import { CodingChallengeFindIt } from './components/coding-challenge-find-it/coding-challenge-find-it'
 import { CodingChallengeFixIt } from './components/coding-challenge-fix-it/coding-challenge-fix-it'
 
@@ -55,17 +55,17 @@ describe('CodingChallenge', () => {
 
     beforeEach(async () => {
         codeSnippetService = {
-            get: vi.fn().mockName("CodeSnippetData.get")
+            get: vi.fn().mockName("CodeSnippetService.get")
         }
         codeSnippetService.get.mockReturnValue(of({ snippet: 'code', vulnLines: [1] }))
         codeFixesService = {
-            get: vi.fn().mockName("CodeFixes.get")
+            get: vi.fn().mockName("CodeFixesService.get")
         }
         codeFixesService.get.mockReturnValue(of({ fixes: ['fix1', 'fix2'] }))
         challengeService = {
-            find: vi.fn().mockName("ChallengeData.find"),
-            continueCodeFindIt: vi.fn().mockName("ChallengeData.continueCodeFindIt"),
-            continueCodeFixIt: vi.fn().mockName("ChallengeData.continueCodeFixIt")
+            find: vi.fn().mockName("ChallengeService.find"),
+            continueCodeFindIt: vi.fn().mockName("ChallengeService.continueCodeFindIt"),
+            continueCodeFixIt: vi.fn().mockName("ChallengeService.continueCodeFixIt")
         }
         challengeService.find.mockReturnValue(of([
             { key: 'testChallenge', name: 'Test Challenge', codingChallengeStatus: 0 }
@@ -80,9 +80,9 @@ describe('CodingChallenge', () => {
             ],
             providers: [
                 provideRouter([]),
-                { provide: CodeSnippetData, useValue: codeSnippetService },
-                { provide: CodeFixes, useValue: codeFixesService },
-                { provide: ChallengeData, useValue: challengeService },
+                { provide: CodeSnippetService, useValue: codeSnippetService },
+                { provide: CodeFixesService, useValue: codeFixesService },
+                { provide: ChallengeService, useValue: challengeService },
                 {
                     provide: ActivatedRoute,
                     useValue: { params: of({ challengeKey: 'testChallenge' }) }
@@ -281,9 +281,9 @@ describe('CodingChallenge', () => {
                 imports: [TranslateModule.forRoot(), CodingChallenge],
                 providers: [
                     provideRouter([]),
-                    { provide: CodeSnippetData, useValue: realCodeSnippetService },
-                    { provide: CodeFixes, useValue: realCodeFixesService },
-                    { provide: ChallengeData, useValue: realChallengeService },
+                    { provide: CodeSnippetService, useValue: realCodeSnippetService },
+                    { provide: CodeFixesService, useValue: realCodeFixesService },
+                    { provide: ChallengeService, useValue: realChallengeService },
                     { provide: ActivatedRoute, useValue: { params: of({ challengeKey: 'testChallenge' }) } },
                     { provide: CookieService, useValue: { put: vi.fn(), get: vi.fn(), hasKey: vi.fn().mockReturnValue(false) } },
                     provideHttpClient(withInterceptorsFromDi()),

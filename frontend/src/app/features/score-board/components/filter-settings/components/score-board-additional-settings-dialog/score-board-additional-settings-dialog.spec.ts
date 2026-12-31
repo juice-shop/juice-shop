@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { ScoreBoardAdditionalSettingsDialog } from './score-board-additional-settings-dialog'
 import { TranslateModule } from '@ngx-translate/core'
 import { MatDialogModule } from '@angular/material/dialog'
-import { LocalBackup } from '../../../../local-backup'
+import { LocalBackupService } from '../../../../services/local-backup.service'
 
 describe('ScoreBoardAdditionalSettingsDialog', () => {
     let component: ScoreBoardAdditionalSettingsDialog
@@ -14,7 +14,7 @@ describe('ScoreBoardAdditionalSettingsDialog', () => {
             imports: [TranslateModule.forRoot(), MatDialogModule, ScoreBoardAdditionalSettingsDialog],
             providers: [
                 {
-                    provide: LocalBackup,
+                    provide: LocalBackupService,
                     useValue: {
                         save: () => null,
                         restore: () => null

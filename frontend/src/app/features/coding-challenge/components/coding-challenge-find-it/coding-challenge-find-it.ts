@@ -17,9 +17,9 @@ import { highlightSelectionMatches, searchKeymap } from '@codemirror/search'
 import { getLanguageExtension, readOnlyExtensions, detectLanguage } from '../../../../shared/codemirror-extensions'
 import { juiceShopTheme } from '../../../../shared/codemirror-theme'
 
-import { type CodeSnippet } from '../../code-snippet-data'
-import { VulnLines, type result } from '../../vuln-lines'
-import { ChallengeData } from '../../../../core/services/challenge-data'
+import { type CodeSnippet } from '../../services/code-snippet.service'
+import { VulnLinesService, type result } from '../../services/vuln-lines.service'
+import { ChallengeService } from '../../../../shared/services/challenge.service'
 import { ResultState } from '../../coding-challenge.model'
 import { handleVerdict } from '../../helpers/handle-verdict'
 import { CodingChallengeSection } from '../coding-challenge-section/coding-challenge-section'
@@ -121,8 +121,8 @@ export class CodingChallengeFindIt implements OnInit, AfterViewInit, OnDestroy {
   private editorView!: EditorView
   private readonly cdr = inject(ChangeDetectorRef)
   private readonly destroyRef = inject(DestroyRef)
-  private readonly vulnLinesService = inject(VulnLines)
-  private readonly challengeService = inject(ChallengeData)
+  private readonly vulnLinesService = inject(VulnLinesService)
+  private readonly challengeService = inject(ChallengeService)
   private readonly cookieService = inject(CookieService)
 
   readonly challengeKey = input.required<string>()

@@ -14,12 +14,12 @@ import { TutorialModeWarning } from './components/tutorial-mode-warning/tutorial
 import { WarningCard } from './components/warning-card/warning-card'
 import { ScoreCard } from './components/score-card/score-card'
 import { ScoreBoard } from './score-board'
-import { Configuration } from '../../core/services/configuration'
-import { ChallengeData } from '../../core/services/challenge-data'
-import { type Challenge } from '../../core/models/challenge.model'
+import { ConfigurationService } from '../../shared/services/configuration.service'
+import { ChallengeService } from '../../shared/services/challenge.service'
+import { type Challenge } from '../../shared/models/challenge.model'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
-import { HintData } from './hint-data'
-import { SocketIo } from '../../core/services/socket-io'
+import { HintService } from './services/hint.service'
+import { SocketIoService } from '../../shared/services/socket-io.service'
 import { Router } from '@angular/router'
 
 // allows to easily create a challenge with some overwrites
@@ -53,14 +53,14 @@ describe('ScoreBoard', () => {
 
     beforeEach(async () => {
         challengeService = {
-            find: vi.fn().mockName("ChallengeData.find")
+            find: vi.fn().mockName("ChallengeService.find")
         }
         hintService = {
-            getAll: vi.fn().mockName("HintData.getAll"),
-            put: vi.fn().mockName("HintData.put")
+            getAll: vi.fn().mockName("HintService.getAll"),
+            put: vi.fn().mockName("HintService.put")
         }
         configService = {
-            getApplicationConfiguration: vi.fn().mockName("Configuration.getApplicationConfiguration")
+            getApplicationConfiguration: vi.fn().mockName("ConfigurationService.getApplicationConfiguration")
         }
         socket = { on: vi.fn(), off: vi.fn() }
         await TestBed.configureTestingModule({
@@ -77,10 +77,10 @@ describe('ScoreBoard', () => {
                 TutorialModeWarning,
                 ScoreCard],
             providers: [
-                { provide: ChallengeData, useValue: challengeService },
-                { provide: HintData, useValue: hintService },
-                { provide: Configuration, useValue: configService },
-                { provide: SocketIo, useValue: { socket: () => socket } },
+                { provide: ChallengeService, useValue: challengeService },
+                { provide: HintService, useValue: hintService },
+                { provide: ConfigurationService, useValue: configService },
+                { provide: SocketIoService, useValue: { socket: () => socket } },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()
             ]

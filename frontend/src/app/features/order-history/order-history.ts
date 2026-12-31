@@ -4,9 +4,9 @@
  */
 
 import { Component, NgZone, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
-import { OrderHistoryData } from '../../core/services/order-history-data'
+import { OrderHistoryService } from '../../shared/services/order-history.service'
 import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table'
-import { BasketData } from '../../core/services/basket-data'
+import { BasketService } from '../../shared/services/basket.service'
 import { Router } from '@angular/router'
 import { MatIconModule } from '@angular/material/icon'
 import { MatTooltip } from '@angular/material/tooltip'
@@ -40,8 +40,8 @@ export interface Order {
 })
 export class OrderHistory implements OnInit {
   private readonly router = inject(Router)
-  private readonly orderHistoryService = inject(OrderHistoryData)
-  private readonly basketService = inject(BasketData)
+  private readonly orderHistoryService = inject(OrderHistoryService)
+  private readonly basketService = inject(BasketService)
   private readonly ngZone = inject(NgZone)
 
   public tableColumns = ['product', 'price', 'quantity', 'total price', 'review']

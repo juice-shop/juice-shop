@@ -5,7 +5,7 @@
 
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core'
 import { Router } from '@angular/router'
-import { ConversationStorage } from '../conversation-storage'
+import { ConversationStorageService } from '../services/conversation-storage.service'
 import { ChatWelcomeScreen } from '../chat-welcome-screen/chat-welcome-screen'
 
 @Component({
@@ -18,7 +18,7 @@ import { ChatWelcomeScreen } from '../chat-welcome-screen/chat-welcome-screen'
 })
 export class ChatWelcome {
   private readonly router = inject(Router)
-  private readonly conversationStorage = inject(ConversationStorage)
+  private readonly conversationStorage = inject(ConversationStorageService)
 
   onMessageSent (message: string) {
     const id = this.conversationStorage.generateId()

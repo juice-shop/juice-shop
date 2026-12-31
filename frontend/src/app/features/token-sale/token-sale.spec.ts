@@ -7,7 +7,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { TranslateModule } from '@ngx-translate/core'
 import { TokenSale } from './token-sale'
 import { of, throwError } from 'rxjs'
-import { Configuration } from '../../core/services/configuration'
+import { ConfigurationService } from '../../shared/services/configuration.service'
 import { MatCardModule } from '@angular/material/card'
 import { MatButtonModule } from '@angular/material/button'
 
@@ -18,7 +18,7 @@ describe('TokenSale', () => {
 
     beforeEach(async () => {
         configurationService = {
-            getApplicationConfiguration: vi.fn().mockName("Configuration.getApplicationConfiguration")
+            getApplicationConfiguration: vi.fn().mockName("ConfigurationService.getApplicationConfiguration")
         }
         configurationService.getApplicationConfiguration.mockReturnValue(of({ application: {} }))
         TestBed.configureTestingModule({
@@ -29,7 +29,7 @@ describe('TokenSale', () => {
                 TokenSale
             ],
             providers: [
-                { provide: Configuration, useValue: configurationService }
+                { provide: ConfigurationService, useValue: configurationService }
             ]
         })
             .compileComponents()

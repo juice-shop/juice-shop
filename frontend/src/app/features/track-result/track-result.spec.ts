@@ -10,7 +10,7 @@ import { Status, TrackResult } from './track-result'
 import { MatTableModule } from '@angular/material/table'
 import { MatCardModule } from '@angular/material/card'
 import { RouterTestingModule } from '@angular/router/testing'
-import { TrackOrder } from '../../core/services/track-order'
+import { TrackOrderService } from '../../shared/services/track-order.service'
 import { DomSanitizer } from '@angular/platform-browser'
 import { of } from 'rxjs'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
@@ -24,7 +24,7 @@ describe('TrackResult', () => {
 
     beforeEach(async () => {
         trackOrderService = {
-            find: vi.fn().mockName("TrackOrder.find")
+            find: vi.fn().mockName("TrackOrderService.find")
         }
         trackOrderService.find.mockReturnValue(of({ data: [{}] }))
         sanitizer = {
@@ -41,7 +41,7 @@ describe('TrackResult', () => {
                 MatTableModule,
                 TrackResult],
             providers: [
-                { provide: TrackOrder, useValue: trackOrderService },
+                { provide: TrackOrderService, useValue: trackOrderService },
                 { provide: DomSanitizer, useValue: sanitizer },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()

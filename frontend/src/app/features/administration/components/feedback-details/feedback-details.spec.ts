@@ -5,7 +5,7 @@
 
 import { TranslateModule } from '@ngx-translate/core'
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog'
-import { User } from '../../../../core/services/user'
+import { UserService } from '../../../../shared/services/user.service'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { MatDividerModule } from '@angular/material/divider'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
@@ -24,7 +24,7 @@ describe('FeedbackDetails', () => {
                 MatDialogModule,
                 FeedbackDetails],
             providers: [
-                User,
+                UserService,
                 { provide: MatDialogRef, useValue: {} },
                 { provide: MAT_DIALOG_DATA, useValue: { productData: {} } },
                 provideHttpClient(withInterceptorsFromDi()),

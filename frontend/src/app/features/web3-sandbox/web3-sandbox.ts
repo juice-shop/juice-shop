@@ -1,6 +1,6 @@
 import { Component, ChangeDetectorRef, inject, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core'
-import { Keys } from '../../core/services/keys'
-import { SnackBarHelper } from '../../core/services/snack-bar-helper'
+import { KeysService } from '../../shared/services/keys.service'
+import { SnackBarHelperService } from '../../shared/services/snack-bar-helper.service'
 import { getDefaultProvider, ethers } from 'ethers'
 import {
   createClient,
@@ -50,8 +50,8 @@ const compilerReleases = {
 export class Web3Sandbox implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('editorHost', { static: true }) editorHost!: ElementRef<HTMLDivElement>
   private editorView!: EditorView
-  private readonly keysService = inject(Keys)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly keysService = inject(KeysService)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
   private readonly changeDetectorRef = inject(ChangeDetectorRef)
 
 

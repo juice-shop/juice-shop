@@ -6,13 +6,13 @@ import { DomSanitizer } from '@angular/platform-browser'
 import { TranslateModule } from '@ngx-translate/core'
 import { NgClass } from '@angular/common'
 
-import { HintData } from './hint-data'
+import { HintService } from './services/hint.service'
 import { sortChallenges } from './helpers/challenge-sorting'
-import { SocketIo } from '../../core/services/socket-io'
-import { ChallengeData } from '../../core/services/challenge-data'
+import { SocketIoService } from '../../shared/services/socket-io.service'
+import { ChallengeService } from '../../shared/services/challenge.service'
 import { filterChallenges } from './helpers/challenge-filtering'
 import { type EnrichedChallenge } from './types/enriched-challenge.model'
-import { type Config, Configuration } from '../../core/services/configuration'
+import { type Config, ConfigurationService } from '../../shared/services/configuration.service'
 import { fromQueryParams, toQueryParams } from './filter-settings/query-params-converters'
 import { DEFAULT_FILTER_SETTING, type FilterSetting } from './filter-settings/filter-setting.model'
 import { ChallengeCard } from './components/challenge-card/challenge-card'
@@ -44,12 +44,12 @@ interface CodeChallengeSolvedWebsocket {
   imports: [HackingChallengeProgressScoreCard, CodingChallengeProgressScoreCard, DifficultyOverviewScoreCard, FilterSettings, MatProgressSpinner, ChallengesUnavailableWarning, TutorialModeWarning, ChallengeCard, NgClass, TranslateModule]
 })
 export class ScoreBoard implements OnInit, OnDestroy {
-  private readonly challengeService = inject(ChallengeData)
-  private readonly hintService = inject(HintData)
-  private readonly configurationService = inject(Configuration)
+  private readonly challengeService = inject(ChallengeService)
+  private readonly hintService = inject(HintService)
+  private readonly configurationService = inject(ConfigurationService)
   private readonly sanitizer = inject(DomSanitizer)
   private readonly ngZone = inject(NgZone)
-  private readonly io = inject(SocketIo)
+  private readonly io = inject(SocketIoService)
   private readonly router = inject(Router)
   private readonly route = inject(ActivatedRoute)
 

@@ -1,13 +1,13 @@
 import { Component, input, viewChild, inject, effect, ChangeDetectionStrategy } from '@angular/core'
 import { EnrichedChallenge } from '../../types/enriched-challenge.model'
-import { Config } from '../../../../core/services/configuration'
+import { Config } from '../../../../shared/services/configuration.service'
 import { TranslateModule } from '@ngx-translate/core'
 import { MatIconModule } from '@angular/material/icon'
 import { MatTooltip } from '@angular/material/tooltip'
 import { RouterLink } from '@angular/router'
 import { NgClass } from '@angular/common'
 import { DifficultyStars } from '../difficulty-stars/difficulty-stars'
-import { SnackBarHelper } from '../../../../core/services/snack-bar-helper'
+import { SnackBarHelperService } from '../../../../shared/services/snack-bar-helper.service'
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -18,7 +18,7 @@ import { SnackBarHelper } from '../../../../core/services/snack-bar-helper'
   host: { '[attr.id]': 'challengeId()' }
 })
 export class ChallengeCard {
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
 
   readonly challenge = input.required<EnrichedChallenge>()
   readonly repeatChallengeNotification = input<(challengeKey: string) => void>()

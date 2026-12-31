@@ -6,8 +6,8 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { TranslateModule } from '@ngx-translate/core'
 import { ChatWelcomeScreen } from './chat-welcome-screen'
-import { ConversationStorage } from '../conversation-storage'
-import { Configuration } from '../../../core/services/configuration'
+import { ConversationStorageService } from '../services/conversation-storage.service'
+import { ConfigurationService } from '../../../shared/services/configuration.service'
 import { of } from 'rxjs'
 
 describe('ChatWelcomeScreen', () => {
@@ -18,13 +18,13 @@ describe('ChatWelcomeScreen', () => {
 
     beforeEach(() => {
         conversationStorage = {
-            getAll: vi.fn().mockName("ConversationStorage.getAll"),
-            delete: vi.fn().mockName("ConversationStorage.delete"),
-            deleteAll: vi.fn().mockName("ConversationStorage.deleteAll")
+            getAll: vi.fn().mockName("ConversationStorageService.getAll"),
+            delete: vi.fn().mockName("ConversationStorageService.delete"),
+            deleteAll: vi.fn().mockName("ConversationStorageService.deleteAll")
         }
         conversationStorage.getAll.mockReturnValue([])
         configurationService = {
-            getApplicationConfiguration: vi.fn().mockName("Configuration.getApplicationConfiguration")
+            getApplicationConfiguration: vi.fn().mockName("ConfigurationService.getApplicationConfiguration")
         }
         configurationService.getApplicationConfiguration.mockReturnValue(of({
             application: {
@@ -40,8 +40,8 @@ describe('ChatWelcomeScreen', () => {
                 ChatWelcomeScreen
             ],
             providers: [
-                { provide: ConversationStorage, useValue: conversationStorage },
-                { provide: Configuration, useValue: configurationService }
+                { provide: ConversationStorageService, useValue: conversationStorage },
+                { provide: ConfigurationService, useValue: configurationService }
             ]
         }).compileComponents()
 

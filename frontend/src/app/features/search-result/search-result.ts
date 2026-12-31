@@ -5,19 +5,19 @@
 
 /* eslint-disable @typescript-eslint/prefer-for-of */
 import { ActivatedRoute, Router } from '@angular/router'
-import { ProductData } from '../../core/services/product-data'
+import { ProductService } from '../../shared/services/product.service'
 import { type AfterViewInit, Component, NgZone, type OnDestroy, ViewChild, ChangeDetectorRef, ElementRef, inject, ChangeDetectionStrategy } from '@angular/core'
 import { MatPaginator } from '@angular/material/paginator'
 import { BehaviorSubject, forkJoin, type Subscription } from 'rxjs'
 import { MatTableDataSource } from '@angular/material/table'
 import { DomSanitizer, type SafeHtml } from '@angular/platform-browser'
 import { TranslateModule } from '@ngx-translate/core'
-import { SocketIo } from '../../core/services/socket-io'
+import { SocketIoService } from '../../shared/services/socket-io.service'
 
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faCartPlus, faEye } from '@fortawesome/free-solid-svg-icons'
-import { ProductTableEntry } from '../../core/models/product.model'
-import { Quantity } from '../../core/services/quantity'
+import { ProductTableEntry } from '../../shared/models/product.model'
+import { QuantityService } from '../../shared/services/quantity.service'
 import { DeluxeGuard } from '../../app-guard'
 import { MatButtonModule } from '@angular/material/button'
 import { MatCardModule, MatCardTitle, MatCardContent } from '@angular/material/card'
@@ -35,13 +35,13 @@ library.add(faEye, faCartPlus)
 })
 export class SearchResult implements OnDestroy, AfterViewInit {
   private readonly deluxeGuard = inject(DeluxeGuard)
-  private readonly productService = inject(ProductData)
-  private readonly quantityService = inject(Quantity)
+  private readonly productService = inject(ProductService)
+  private readonly quantityService = inject(QuantityService)
   private readonly router = inject(Router)
   private readonly route = inject(ActivatedRoute)
   private readonly sanitizer = inject(DomSanitizer)
   private readonly ngZone = inject(NgZone)
-  private readonly io = inject(SocketIo)
+  private readonly io = inject(SocketIoService)
   private readonly cdRef = inject(ChangeDetectorRef)
   private readonly elRef = inject(ElementRef)
 

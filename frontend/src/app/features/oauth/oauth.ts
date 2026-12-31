@@ -4,7 +4,7 @@
  */
 
 import { ActivatedRoute, Router } from '@angular/router'
-import { User } from '../../core/services/user'
+import { UserService } from '../../shared/services/user.service'
 import { CookieService } from 'ngy-cookie'
 import { Component, NgZone, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
 import { TranslateModule } from '@ngx-translate/core'
@@ -19,7 +19,7 @@ import { MatCardModule } from '@angular/material/card'
 })
 export class OAuth implements OnInit {
   private readonly cookieService = inject(CookieService)
-  private readonly userService = inject(User)
+  private readonly userService = inject(UserService)
   private readonly router = inject(Router)
   private readonly route = inject(ActivatedRoute)
   private readonly ngZone = inject(NgZone)

@@ -4,9 +4,9 @@
  */
 
 import { Login } from '../login/login'
-import { SecurityAnswer } from './security-answer'
-import { User } from '../../core/services/user'
-import { SecurityQuestionData } from '../../core/services/security-question-data'
+import { SecurityAnswerService } from './services/security-answer.service'
+import { UserService } from '../../shared/services/user.service'
+import { SecurityQuestionService } from '../../shared/services/security-question.service'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { Register } from './register'
@@ -37,15 +37,15 @@ describe('Register', () => {
 
     beforeEach(async () => {
         securityAnswerService = {
-            save: vi.fn().mockName("SecurityAnswer.save")
+            save: vi.fn().mockName("SecurityAnswerService.save")
         }
         securityAnswerService.save.mockReturnValue(of({}))
         securityQuestionService = {
-            find: vi.fn().mockName("SecurityQuestionData.find")
+            find: vi.fn().mockName("SecurityQuestionService.find")
         }
         securityQuestionService.find.mockReturnValue(of([{}]))
         userService = {
-            save: vi.fn().mockName("User.save")
+            save: vi.fn().mockName("UserService.save")
         }
         userService.save.mockReturnValue(of({}))
         TestBed.configureTestingModule({
@@ -66,9 +66,9 @@ describe('Register', () => {
             providers: [
                 provideRouter([{ path: 'login', component: Login }]),
                 provideLocationMocks(),
-                { provide: SecurityAnswer, useValue: securityAnswerService },
-                { provide: SecurityQuestionData, useValue: securityQuestionService },
-                { provide: User, useValue: userService },
+                { provide: SecurityAnswerService, useValue: securityAnswerService },
+                { provide: SecurityQuestionService, useValue: securityQuestionService },
+                { provide: UserService, useValue: userService },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()
             ]

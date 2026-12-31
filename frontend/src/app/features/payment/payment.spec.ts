@@ -17,9 +17,9 @@ import { MatTableModule } from '@angular/material/table'
 import { MatExpansionModule } from '@angular/material/expansion'
 import { MatDividerModule } from '@angular/material/divider'
 import { MatRadioModule } from '@angular/material/radio'
-import { Configuration } from '../../core/services/configuration'
+import { ConfigurationService } from '../../shared/services/configuration.service'
 import { Component, EventEmitter, provideZoneChangeDetection } from '@angular/core'
-import { BasketData } from '../../core/services/basket-data'
+import { BasketService } from '../../shared/services/basket.service'
 import { QrCode } from './components/qr-code/qr-code'
 import { MatDialog, MatDialogModule } from '@angular/material/dialog'
 import { PaymentMethod } from './components/payment-method/payment-method'
@@ -27,9 +27,9 @@ import { RouterModule } from '@angular/router'
 import { OrderSummary } from '../order-summary/order-summary'
 import { PurchaseBasket } from '../basket/components/purchase-basket/purchase-basket'
 import { CookieService } from 'ngy-cookie'
-import { WalletData } from '../../core/services/wallet-data'
-import { Delivery } from '../../core/services/delivery'
-import { User } from '../../core/services/user'
+import { WalletService } from '../../shared/services/wallet.service'
+import { DeliveryService } from '../../shared/services/delivery.service'
+import { UserService } from '../../shared/services/user.service'
 import { Login } from '../login/login'
 import { Location } from '@angular/common'
 import { Wallet } from '../wallet/wallet'
@@ -38,7 +38,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox'
 import { MatTooltipModule } from '@angular/material/tooltip'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
-import { SnackBarHelper } from '../../core/services/snack-bar-helper'
+import { SnackBarHelperService } from '../../shared/services/snack-bar-helper.service'
 
 describe('Payment', () => {
     let component: Payment
@@ -59,7 +59,7 @@ describe('Payment', () => {
 
     beforeEach(async () => {
         configurationService = {
-            getApplicationConfiguration: vi.fn().mockName("Configuration.getApplicationConfiguration")
+            getApplicationConfiguration: vi.fn().mockName("ConfigurationService.getApplicationConfiguration")
         }
         configurationService.getApplicationConfiguration.mockReturnValue(of({}))
         translateService = {
@@ -71,7 +71,7 @@ describe('Payment', () => {
         translateService.onFallbackLangChange = new EventEmitter()
         translateService.onDefaultLangChange = new EventEmitter()
         basketService = {
-            applyCoupon: vi.fn().mockName("BasketData.applyCoupon")
+            applyCoupon: vi.fn().mockName("BasketService.applyCoupon")
         }
         basketService.applyCoupon.mockReturnValue(of({}))
         dialog = {
@@ -83,19 +83,19 @@ describe('Payment', () => {
             put: vi.fn().mockName("CookieService.put")
         }
         walletService = {
-            get: vi.fn().mockName("AddressData.get"),
-            put: vi.fn().mockName("AddressData.put")
+            get: vi.fn().mockName("AddressService.get"),
+            put: vi.fn().mockName("AddressService.put")
         }
         walletService.get.mockReturnValue(of({}))
         walletService.put.mockReturnValue(of({}))
         deliveryService = {
-            getById: vi.fn().mockName("Delivery.getById")
+            getById: vi.fn().mockName("DeliveryService.getById")
         }
         deliveryService.getById.mockReturnValue(of({ price: 10 }))
         userService = {
-            deluxeStatus: vi.fn().mockName("User.deluxeStatus"),
-            upgradeToDeluxe: vi.fn().mockName("User.upgradeToDeluxe"),
-            saveLastLoginIp: vi.fn().mockName("User.saveLastLoginIp")
+            deluxeStatus: vi.fn().mockName("UserService.deluxeStatus"),
+            upgradeToDeluxe: vi.fn().mockName("UserService.upgradeToDeluxe"),
+            saveLastLoginIp: vi.fn().mockName("UserService.saveLastLoginIp")
         }
         userService.deluxeStatus.mockReturnValue(of({}))
         userService.upgradeToDeluxe.mockReturnValue(of({}))
@@ -130,14 +130,14 @@ describe('Payment', () => {
                 MatTooltipModule,
                 Payment, PaymentMethod, OrderSummary, PurchaseBasket, Login, Wallet],
             providers: [
-                { provide: BasketData, useValue: basketService },
+                { provide: BasketService, useValue: basketService },
                 { provide: MatDialog, useValue: dialog },
                 { provide: TranslateService, useValue: translateService },
-                { provide: Configuration, useValue: configurationService },
+                { provide: ConfigurationService, useValue: configurationService },
                 { provide: CookieService, useValue: cookieService },
-                { provide: WalletData, useValue: walletService },
-                { provide: Delivery, useValue: deliveryService },
-                { provide: User, useValue: userService },
+                { provide: WalletService, useValue: walletService },
+                { provide: DeliveryService, useValue: deliveryService },
+                { provide: UserService, useValue: userService },
                 { provide: MatSnackBar, useValue: snackBar },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting(),
@@ -494,7 +494,7 @@ describe('Payment', () => {
 
     describe('choosePayment edge cases', () => {
         it('should block wallet payment when balance is insufficient and notify via snack bar', () => {
-            const helper = TestBed.inject(SnackBarHelper)
+            const helper = TestBed.inject(SnackBarHelperService)
             const openSpy = vi.spyOn(helper, 'open').mockImplementation(() => {})
             component.mode = 'shop'
             component.paymentMode = 'wallet'
@@ -507,7 +507,7 @@ describe('Payment', () => {
         })
 
         it('should log and surface error when wallet charge fails in wallet mode', () => {
-            const helper = TestBed.inject(SnackBarHelper)
+            const helper = TestBed.inject(SnackBarHelperService)
             const openSpy = vi.spyOn(helper, 'open').mockImplementation(() => {})
             walletService.put.mockReturnValue(throwError({ error: { message: 'Wallet down' } }))
             console.log = vi.fn()

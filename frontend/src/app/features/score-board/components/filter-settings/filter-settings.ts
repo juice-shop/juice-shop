@@ -9,7 +9,7 @@ import { MatTooltip } from '@angular/material/tooltip'
 import { MatIconButton } from '@angular/material/button'
 import { DifficultyStars } from '../difficulty-stars/difficulty-stars'
 import { MatOption, MatOptgroup } from '@angular/material/core'
-import { Tags } from '../../tags'
+import { TagsService } from '../../services/tags.service'
 
 import { MatSelect, MatSelectTrigger } from '@angular/material/select'
 import { MatInputModule } from '@angular/material/input'
@@ -33,7 +33,7 @@ export interface TagGroup {
 })
 export class FilterSettings implements OnChanges, OnInit {
   private readonly dialog = inject(MatDialog)
-  private readonly tagsService = inject(Tags)
+  private readonly tagsService = inject(TagsService)
 
   @Input()
   public allChallenges: EnrichedChallenge[]

@@ -6,7 +6,7 @@
 import { ActivatedRoute } from '@angular/router'
 import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table'
 import { Component, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
-import { TrackOrder } from '../../core/services/track-order'
+import { TrackOrderService } from '../../shared/services/track-order.service'
 import { DomSanitizer } from '@angular/platform-browser'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faHome, faSync, faTruck, faTruckLoading, faWarehouse } from '@fortawesome/free-solid-svg-icons'
@@ -32,7 +32,7 @@ export enum Status {
 })
 export class TrackResult implements OnInit {
   private readonly route = inject(ActivatedRoute)
-  private readonly trackOrderService = inject(TrackOrder)
+  private readonly trackOrderService = inject(TrackOrderService)
   private readonly sanitizer = inject(DomSanitizer)
 
   public displayedColumns = ['product', 'price', 'quantity', 'total price']

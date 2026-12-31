@@ -4,18 +4,18 @@
  */
 
 import { CookieService } from 'ngy-cookie'
-import { WindowRef } from '../../core/services/window-ref'
+import { WindowRefService } from '../../shared/services/window-ref.service'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { Component, type OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { FormField, form, minLength, required, submit } from '@angular/forms/signals'
 import { library } from '@fortawesome/fontawesome-svg-core'
-import { User } from '../../core/services/user'
+import { UserService } from '../../shared/services/user.service'
 import { faEye, faEyeSlash, faKey } from '@fortawesome/free-solid-svg-icons'
 import { faGoogle } from '@fortawesome/free-brands-svg-icons'
-import { Configuration } from '../../core/services/configuration'
-import { BasketData } from '../../core/services/basket-data'
-import { Passkey } from '../../core/services/passkey'
+import { ConfigurationService } from '../../shared/services/configuration.service'
+import { BasketService } from '../../shared/services/basket.service'
+import { PasskeyService } from '../../shared/services/passkey.service'
 import { MatCheckbox } from '@angular/material/checkbox'
 import { MatIconModule } from '@angular/material/icon'
 import { MatTooltip } from '@angular/material/tooltip'
@@ -42,14 +42,14 @@ const oauthProviderUrl = 'https://accounts.google.com/o/oauth2/v2/auth'
 })
 
 export class Login implements OnInit {
-  private readonly configurationService = inject(Configuration)
-  private readonly userService = inject(User)
-  private readonly windowRefService = inject(WindowRef)
+  private readonly configurationService = inject(ConfigurationService)
+  private readonly userService = inject(UserService)
+  private readonly windowRefService = inject(WindowRefService)
   private readonly cookieService = inject(CookieService)
   private readonly router = inject(Router)
   private readonly route = inject(ActivatedRoute)
-  private readonly basketService = inject(BasketData)
-  private readonly passkeyService = inject(Passkey)
+  private readonly basketService = inject(BasketService)
+  private readonly passkeyService = inject(PasskeyService)
   private readonly translate = inject(TranslateService)
 
   public readonly loginModel = signal({

@@ -14,7 +14,7 @@ import { TranslateModule } from '@ngx-translate/core'
 import { of, throwError } from 'rxjs'
 
 import { NFTUnlock } from './nft-unlock'
-import { Keys } from '../../core/services/keys'
+import { KeysService } from '../../shared/services/keys.service'
 
 describe('NFTUnlock', () => {
     let component: NFTUnlock
@@ -23,8 +23,8 @@ describe('NFTUnlock', () => {
 
     beforeEach(async () => {
         keysServiceSpy = {
-            nftUnlocked: vi.fn().mockName("Keys.nftUnlocked"),
-            submitKey: vi.fn().mockName("Keys.submitKey")
+            nftUnlocked: vi.fn().mockName("KeysService.nftUnlocked"),
+            submitKey: vi.fn().mockName("KeysService.submitKey")
         }
         keysServiceSpy.nftUnlocked.mockReturnValue(of({ status: false }))
 
@@ -40,7 +40,7 @@ describe('NFTUnlock', () => {
                 NFTUnlock
             ],
             providers: [
-                { provide: Keys, useValue: keysServiceSpy }
+                { provide: KeysService, useValue: keysServiceSpy }
             ]
         }).compileComponents()
     })

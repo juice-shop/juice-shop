@@ -4,7 +4,7 @@
  */
 
 import { Component, NgZone, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
-import { WalletData } from '../../core/services/wallet-data'
+import { WalletService } from '../../shared/services/wallet.service'
 import { UntypedFormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { Router } from '@angular/router'
 import { MatButtonModule } from '@angular/material/button'
@@ -24,7 +24,7 @@ import { MatIconModule } from '@angular/material/icon'
 })
 export class Wallet implements OnInit {
   private readonly router = inject(Router)
-  private readonly walletService = inject(WalletData)
+  private readonly walletService = inject(WalletService)
   private readonly ngZone = inject(NgZone)
 
   public balance: string

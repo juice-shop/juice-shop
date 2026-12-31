@@ -16,7 +16,7 @@ import { MatTableModule } from '@angular/material/table'
 import { MatExpansionModule } from '@angular/material/expansion'
 import { MatDividerModule } from '@angular/material/divider'
 import { MatRadioModule } from '@angular/material/radio'
-import { PaymentData } from '../../../../core/services/payment-data'
+import { PaymentService } from '../../../../shared/services/payment.service'
 import { MatDialogModule } from '@angular/material/dialog'
 import { PaymentMethod } from './payment-method'
 import { EventEmitter } from '@angular/core'
@@ -32,9 +32,9 @@ describe('PaymentMethod', () => {
 
     beforeEach(async () => {
         paymentService = {
-            save: vi.fn().mockName("BasketData.save"),
-            get: vi.fn().mockName("BasketData.get"),
-            del: vi.fn().mockName("BasketData.del")
+            save: vi.fn().mockName("BasketService.save"),
+            get: vi.fn().mockName("BasketService.get"),
+            del: vi.fn().mockName("BasketService.del")
         }
         paymentService.save.mockReturnValue(of([]))
         paymentService.get.mockReturnValue(of([]))
@@ -64,7 +64,7 @@ describe('PaymentMethod', () => {
                 MatDialogModule,
                 PaymentMethod],
             providers: [
-                { provide: PaymentData, useValue: paymentService },
+                { provide: PaymentService, useValue: paymentService },
                 { provide: TranslateService, useValue: translateService },
                 { provide: MatSnackBar, useValue: snackBar },
                 provideHttpClient(withInterceptorsFromDi()),

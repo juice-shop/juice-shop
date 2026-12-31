@@ -15,7 +15,7 @@ import { of, throwError } from 'rxjs'
 import { RouterTestingModule } from '@angular/router/testing'
 import { MatGridListModule } from '@angular/material/grid-list'
 import { Wallet } from './wallet'
-import { WalletData } from '../../core/services/wallet-data'
+import { WalletService } from '../../shared/services/wallet.service'
 import { EventEmitter, provideZoneChangeDetection } from '@angular/core'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
@@ -29,8 +29,8 @@ describe('Wallet', () => {
 
     beforeEach(async () => {
         walletService = {
-            get: vi.fn().mockName("AddressData.get"),
-            put: vi.fn().mockName("AddressData.put")
+            get: vi.fn().mockName("AddressService.get"),
+            put: vi.fn().mockName("AddressService.put")
         }
         walletService.get.mockReturnValue(of({}))
         walletService.put.mockReturnValue(of({}))
@@ -56,7 +56,7 @@ describe('Wallet', () => {
                 MatGridListModule,
                 Wallet],
             providers: [
-                { provide: WalletData, useValue: walletService },
+                { provide: WalletService, useValue: walletService },
                 { provide: TranslateService, useValue: translateService },
                 { provide: MatSnackBar, useValue: snackBar },
                 provideHttpClient(withInterceptorsFromDi()),

@@ -5,9 +5,9 @@
 
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { MatDatepickerModule } from '@angular/material/datepicker'
-import { Configuration } from '../../core/services/configuration'
-import { User } from '../../core/services/user'
-import { RecycleData } from './recycle-data'
+import { ConfigurationService } from '../../shared/services/configuration.service'
+import { UserService } from '../../shared/services/user.service'
+import { RecycleService } from './services/recycle.service'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { MatCardModule } from '@angular/material/card'
 import { MatButtonModule } from '@angular/material/button'
@@ -44,17 +44,17 @@ describe('Recycle', () => {
 
     beforeEach(async () => {
         recycleService = {
-            save: vi.fn().mockName("RecycleData.save"),
-            find: vi.fn().mockName("RecycleData.find")
+            save: vi.fn().mockName("RecycleService.save"),
+            find: vi.fn().mockName("RecycleService.find")
         }
         recycleService.save.mockReturnValue(of({}))
         recycleService.find.mockReturnValue(of([{}]))
         userService = {
-            whoAmI: vi.fn().mockName("User.whoAmI")
+            whoAmI: vi.fn().mockName("UserService.whoAmI")
         }
         userService.whoAmI.mockReturnValue(of({}))
         configurationService = {
-            getApplicationConfiguration: vi.fn().mockName("Configuration.getApplicationConfiguration")
+            getApplicationConfiguration: vi.fn().mockName("ConfigurationService.getApplicationConfiguration")
         }
         configurationService.getApplicationConfiguration.mockReturnValue(of({}))
         translateService = {
@@ -89,9 +89,9 @@ describe('Recycle', () => {
                 MatDividerModule,
                 Recycle, Address],
             providers: [
-                { provide: RecycleData, useValue: recycleService },
-                { provide: User, useValue: userService },
-                { provide: Configuration, useValue: configurationService },
+                { provide: RecycleService, useValue: recycleService },
+                { provide: UserService, useValue: userService },
+                { provide: ConfigurationService, useValue: configurationService },
                 { provide: TranslateService, useValue: translateService },
                 { provide: MatSnackBar, useValue: snackBar },
                 provideHttpClient(withInterceptorsFromDi()),

@@ -19,14 +19,14 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faCrown } from '@fortawesome/free-solid-svg-icons'
 
-import { ProductData } from '../../core/services/product-data'
-import { BasketData } from '../../core/services/basket-data'
-import { SnackBarHelper } from '../../core/services/snack-bar-helper'
+import { ProductService } from '../../shared/services/product.service'
+import { BasketService } from '../../shared/services/basket.service'
+import { SnackBarHelperService } from '../../shared/services/snack-bar-helper.service'
 import { DeluxeGuard } from '../../app-guard'
 import { ProductCard } from './components/product-card/product-card'
 import { ProductImage } from './components/product-image/product-image'
 import { ProductReviews } from './components/product-reviews/product-reviews'
-import { type Product as ProductModel } from '../../core/models/product.model'
+import { type Product as ProductModel } from '../../shared/models/product.model'
 
 const IMAGE_BASE_PATH = 'assets/public/images/products/'
 
@@ -53,10 +53,10 @@ export class Product implements OnDestroy {
   private readonly route = inject(ActivatedRoute)
   private readonly router = inject(Router)
   private readonly location = inject(Location)
-  private readonly productService = inject(ProductData)
-  private readonly basketService = inject(BasketData)
+  private readonly productService = inject(ProductService)
+  private readonly basketService = inject(BasketService)
   private readonly translateService = inject(TranslateService)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
   private readonly deluxeGuard = inject(DeluxeGuard)
   private readonly ngZone = inject(NgZone)
 

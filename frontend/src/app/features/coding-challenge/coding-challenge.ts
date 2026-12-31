@@ -13,9 +13,9 @@ import { TranslateModule } from '@ngx-translate/core'
 import { forkJoin, of } from 'rxjs'
 import { catchError, switchMap } from 'rxjs/operators'
 
-import { CodeSnippetData, type CodeSnippet } from './code-snippet-data'
-import { CodeFixes } from './code-fixes'
-import { ChallengeData } from '../../core/services/challenge-data'
+import { CodeSnippetService, type CodeSnippet } from './services/code-snippet.service'
+import { CodeFixesService } from './services/code-fixes.service'
+import { ChallengeService } from '../../shared/services/challenge.service'
 import { CodingChallengeFindIt } from './components/coding-challenge-find-it/coding-challenge-find-it'
 import { CodingChallengeFixIt } from './components/coding-challenge-fix-it/coding-challenge-fix-it'
 
@@ -29,9 +29,9 @@ import { CodingChallengeFixIt } from './components/coding-challenge-fix-it/codin
 export class CodingChallenge implements OnInit {
   private readonly route = inject(ActivatedRoute)
   private readonly destroyRef = inject(DestroyRef)
-  private readonly codeSnippetService = inject(CodeSnippetData)
-  private readonly codeFixesService = inject(CodeFixes)
-  private readonly challengeService = inject(ChallengeData)
+  private readonly codeSnippetService = inject(CodeSnippetService)
+  private readonly codeFixesService = inject(CodeFixesService)
+  private readonly challengeService = inject(ChallengeService)
 
   readonly fixItSection = viewChild<ElementRef>('fixItSection')
 

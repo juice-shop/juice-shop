@@ -5,8 +5,8 @@
 
 import { Component, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
 import { DomSanitizer } from '@angular/platform-browser'
-import { Configuration } from '../../core/services/configuration'
-import { Feedback } from '../../core/services/feedback'
+import { ConfigurationService } from '../../shared/services/configuration.service'
+import { FeedbackService } from '../../shared/services/feedback.service'
 import { Gallery, type GalleryRef, GalleryComponent, GalleryImageDef } from 'ng-gallery'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faFacebook, faMastodon, faReddit, faSlack, faTwitter } from '@fortawesome/free-brands-svg-icons'
@@ -29,8 +29,8 @@ library.add(faFacebook, faTwitter, faSlack, faReddit, faNewspaper, faStar, fasSt
   imports: [MatCardModule, TranslateModule, GalleryComponent, GalleryImageDef, MatButtonModule]
 })
 export class About implements OnInit {
-  private readonly configurationService = inject(Configuration)
-  private readonly feedbackService = inject(Feedback)
+  private readonly configurationService = inject(ConfigurationService)
+  private readonly feedbackService = inject(FeedbackService)
   private readonly sanitizer = inject(DomSanitizer)
   private readonly gallery = inject(Gallery)
 

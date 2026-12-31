@@ -6,8 +6,8 @@
 import { UserDetails } from './components/user-details/user-details'
 import { FeedbackDetails } from './components/feedback-details/feedback-details'
 
-import { Feedback } from '../../core/services/feedback'
-import { User } from '../../core/services/user'
+import { FeedbackService } from '../../shared/services/feedback.service'
+import { UserService } from '../../shared/services/user.service'
 import { CookieService } from 'ngy-cookie'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 
@@ -38,12 +38,12 @@ describe('Administration', () => {
         }
         dialog.open.mockReturnValue(null)
         userService = {
-            find: vi.fn().mockName("User.find")
+            find: vi.fn().mockName("UserService.find")
         }
         userService.find.mockReturnValue(of([{ email: 'User1' }, { email: 'User2' }]))
         feedbackService = {
-            find: vi.fn().mockName("Feedback.find"),
-            del: vi.fn().mockName("Feedback.del")
+            find: vi.fn().mockName("FeedbackService.find"),
+            del: vi.fn().mockName("FeedbackService.del")
         }
         feedbackService.find.mockReturnValue(of([{ comment: 'Feedback1' }, { comment: 'Feedback2' }]))
         feedbackService.del.mockReturnValue(of(null))
@@ -64,8 +64,8 @@ describe('Administration', () => {
                 Administration],
             providers: [
                 { provide: MatDialog, useValue: dialog },
-                { provide: User, useValue: userService },
-                { provide: Feedback, useValue: feedbackService },
+                { provide: UserService, useValue: userService },
+                { provide: FeedbackService, useValue: feedbackService },
                 { provide: CookieService, useValue: cookieService },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()
@@ -84,14 +84,14 @@ describe('Administration', () => {
         expect(component).toBeTruthy()
     })
 
-    it('should find all users via the User', () => {
+    it('should find all users via the UserService', () => {
         component.findAllUsers()
         expect(component.userDataSource.data.length).toBe(2)
         expect(component.userDataSource.data[0].email.toString()).toContain('User1')
         expect(component.userDataSource.data[1].email.toString()).toContain('User2')
     })
 
-    it('should give an error if User fails to find all users', () => {
+    it('should give an error if UserService fails to find all users', () => {
         vi.spyOn(console, 'log').mockImplementation(() => {})
         userService.find.mockReturnValue(throwError('Error'))
         component.findAllUsers()
@@ -99,14 +99,14 @@ describe('Administration', () => {
         expect(component.error).toBe('Error')
     })
 
-    it('should find all feedbacks via Feedback', () => {
+    it('should find all feedbacks via FeedbackService', () => {
         component.findAllFeedbacks()
         expect(component.feedbackDataSource.data.length).toBe(2)
         expect(component.feedbackDataSource.data[0].comment.toString()).toContain('Feedback1')
         expect(component.feedbackDataSource.data[1].comment.toString()).toContain('Feedback2')
     })
 
-    it('should give an error if Feedback fails to find all feedbacks', () => {
+    it('should give an error if FeedbackService fails to find all feedbacks', () => {
         vi.spyOn(console, 'log').mockImplementation(() => {})
         feedbackService.find.mockReturnValue(throwError('Error'))
         component.findAllFeedbacks()
@@ -121,7 +121,7 @@ describe('Administration', () => {
         expect(feedbackService.del).toHaveBeenCalledWith(1)
     })
 
-    it('should give an error if Feedback fails to delete feedback', () => {
+    it('should give an error if FeedbackService fails to delete feedback', () => {
         vi.spyOn(console, 'log').mockImplementation(() => {})
         feedbackService.del.mockReturnValue(throwError('Error'))
         component.deleteFeedback(1)
@@ -135,8 +135,8 @@ describe('Administration', () => {
     })
 
     it('should open the FeedbackDetails to show details', () => {
-        component.showFeedbackDetails('Feedback', 1)
-        expect(dialog.open).toHaveBeenCalledWith(FeedbackDetails, { data: { feedback: 'Feedback', id: 1 } })
+        component.showFeedbackDetails('FeedbackService', 1)
+        expect(dialog.open).toHaveBeenCalledWith(FeedbackDetails, { data: { feedback: 'FeedbackService', id: 1 } })
     })
 
     it('should have three columns in the user table', () => {

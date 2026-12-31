@@ -5,9 +5,9 @@
 
 import { Component, NgZone, inject, ChangeDetectionStrategy } from '@angular/core'
 import { UntypedFormControl, UntypedFormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
-import { TwoFactorAuthData } from '../../core/services/two-factor-auth-data'
+import { TwoFactorAuthService } from '../../shared/services/two-factor-auth.service'
 import { CookieService } from 'ngy-cookie'
-import { User } from '../../core/services/user'
+import { UserService } from '../../shared/services/user.service'
 import { Router } from '@angular/router'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faUnlockAlt } from '@fortawesome/free-solid-svg-icons'
@@ -34,9 +34,9 @@ interface TokenEnterFormFields {
   imports: [MatCardModule, TranslateModule, FormsModule, ReactiveFormsModule, MatFormFieldModule, MatLabel, MatInputModule, MatIconModule, MatSuffix, MatTooltip, MatHint, MatError, MatButtonModule, MatIconModule]
 })
 export class TwoFactorAuthEnter {
-  private readonly twoFactorAuthService = inject(TwoFactorAuthData)
+  private readonly twoFactorAuthService = inject(TwoFactorAuthService)
   private readonly cookieService = inject(CookieService)
-  private readonly userService = inject(User)
+  private readonly userService = inject(UserService)
   private readonly router = inject(Router)
   private readonly ngZone = inject(NgZone)
 

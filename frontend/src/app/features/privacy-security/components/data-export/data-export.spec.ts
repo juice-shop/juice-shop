@@ -6,13 +6,13 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { DataExport } from './data-export'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
-import { ImageCaptcha } from '../../image-captcha'
+import { ImageCaptchaService } from '../../services/image-captcha.service'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ReactiveFormsModule } from '@angular/forms'
 import { of, throwError } from 'rxjs'
 import { DomSanitizer } from '@angular/platform-browser'
 import { SecurityContext } from '@angular/core'
-import { DataSubject } from '../../data-subject'
+import { DataSubjectService } from '../../services/data-subject.service'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatInputModule } from '@angular/material/input'
 import { MatCardModule } from '@angular/material/card'
@@ -29,11 +29,11 @@ describe('DataExport', () => {
 
     beforeEach(async () => {
         imageCaptchaService = {
-            getCaptcha: vi.fn().mockName("ImageCaptcha.getCaptcha")
+            getCaptcha: vi.fn().mockName("ImageCaptchaService.getCaptcha")
         }
         imageCaptchaService.getCaptcha.mockReturnValue(of({}))
         dataSubjectService = {
-            dataExport: vi.fn().mockName("DataSubject.dataExport")
+            dataExport: vi.fn().mockName("DataSubjectService.dataExport")
         }
 
         TestBed.configureTestingModule({
@@ -46,8 +46,8 @@ describe('DataExport', () => {
                 MatButtonModule,
                 DataExport],
             providers: [
-                { provide: ImageCaptcha, useValue: imageCaptchaService },
-                { provide: DataSubject, useValue: dataSubjectService },
+                { provide: ImageCaptchaService, useValue: imageCaptchaService },
+                { provide: DataSubjectService, useValue: dataSubjectService },
                 TranslateService,
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()

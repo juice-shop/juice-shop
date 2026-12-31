@@ -5,13 +5,13 @@
 
 import { UntypedFormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { Component, EventEmitter, Input, type OnInit, Output, inject, ChangeDetectionStrategy } from '@angular/core'
-import { PaymentData } from '../../../../core/services/payment-data'
+import { PaymentService } from '../../../../shared/services/payment.service'
 import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faPaperPlane } from '@fortawesome/free-solid-svg-icons'
 import { faTrashAlt } from '@fortawesome/free-regular-svg-icons/'
 import { TranslateService, TranslateModule } from '@ngx-translate/core'
-import { SnackBarHelper } from '../../../../core/services/snack-bar-helper'
+import { SnackBarHelperService } from '../../../../shared/services/snack-bar-helper.service'
 import { MatInputModule } from '@angular/material/input'
 import { MatFormFieldModule, MatLabel, MatError, MatHint } from '@angular/material/form-field'
 import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription } from '@angular/material/expansion'
@@ -31,9 +31,9 @@ library.add(faPaperPlane, faTrashAlt)
 })
 
 export class PaymentMethod implements OnInit {
-  paymentService = inject(PaymentData)
+  paymentService = inject(PaymentService)
   private readonly translate = inject(TranslateService)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
 
   @Output() emitSelection = new EventEmitter()
   @Input() public allowDelete = false

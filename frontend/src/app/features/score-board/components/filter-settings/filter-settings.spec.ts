@@ -13,15 +13,15 @@ import { MatSelectModule } from '@angular/material/select'
 import { MatTooltipModule, MatTooltip } from '@angular/material/tooltip'
 import { MatDialogModule, MatDialog } from '@angular/material/dialog'
 import { DifficultySelectionSummaryPipe } from './pipes/difficulty-selection-summary-pipe'
-import { LocalBackup } from '../../local-backup'
-import { Tags } from '../../tags'
+import { LocalBackupService } from '../../services/local-backup.service'
+import { TagsService } from '../../services/tags.service'
 
 const TAG_GROUPS_FIXTURE = {
     Constraints: ['Danger Zone', 'External Dependency', 'Prerequisite'],
     Flavor: ['Contraption', 'Shenanigans'],
     Learning: ['Good for Demos', 'Good Practice', 'Tutorial', 'With Coding Challenge'],
     Technique: ['Brute Force', 'Code Analysis', 'OSINT'],
-    Technology: ['AI/LLM', 'Web3', 'Passkey/WebAuthn', 'JWT', 'NoSQL/MongoDB', 'OAuth', 'SQL', '2FA/TOTP', 'XML']
+    Technology: ['AI/LLM', 'Web3', 'PasskeyService/WebAuthn', 'JWT', 'NoSQL/MongoDB', 'OAuth', 'SQL', '2FA/TOTP', 'XML']
 }
 
 describe('FilterSettings', () => {
@@ -45,14 +45,14 @@ describe('FilterSettings', () => {
             ],
             providers: [
                 {
-                    provide: LocalBackup,
+                    provide: LocalBackupService,
                     useValue: {
                         save: () => null,
                         restore: () => null
                     }
                 },
                 {
-                    provide: Tags,
+                    provide: TagsService,
                     useValue: {
                         getTagGroups: () => of(TAG_GROUPS_FIXTURE)
                     }

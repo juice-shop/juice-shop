@@ -6,13 +6,13 @@
 import { Component, type OnInit, DestroyRef, NgZone, ChangeDetectionStrategy, computed, inject, input, output, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { catchError, EMPTY, Subject, switchMap } from 'rxjs'
-import { AddressData } from '../../core/services/address-data'
+import { AddressService } from '../../shared/services/address.service'
 import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faEdit, faTrashAlt } from '@fortawesome/free-regular-svg-icons/'
 import { TranslateService, TranslateModule } from '@ngx-translate/core'
 import { Router, RouterLink } from '@angular/router'
-import { SnackBarHelper } from '../../core/services/snack-bar-helper'
+import { SnackBarHelperService } from '../../shared/services/snack-bar-helper.service'
 import { SelectionModel } from '@angular/cdk/collections'
 import { MatIconModule } from '@angular/material/icon'
 import { MatIconButton, MatButtonModule } from '@angular/material/button'
@@ -30,11 +30,11 @@ library.add(faEdit, faTrashAlt)
   imports: [MatCardModule, TranslateModule, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatRadioButton, MatIconButton, RouterLink, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatButtonModule, MatIconModule]
 })
 export class Address implements OnInit {
-  private readonly addressService = inject(AddressData)
+  private readonly addressService = inject(AddressService)
   private readonly translate = inject(TranslateService)
   private readonly router = inject(Router)
   private readonly ngZone = inject(NgZone)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
   private readonly destroyRef = inject(DestroyRef)
 
   private readonly reloadAddresses$ = new Subject<void>()

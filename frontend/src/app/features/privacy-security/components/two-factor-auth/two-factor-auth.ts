@@ -6,8 +6,8 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core'
 import { UntypedFormControl, UntypedFormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
 
-import { TwoFactorAuthData } from '../../../../core/services/two-factor-auth-data'
-import { Configuration } from '../../../../core/services/configuration'
+import { TwoFactorAuthService } from '../../../../shared/services/two-factor-auth.service'
+import { ConfigurationService } from '../../../../shared/services/configuration.service'
 
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faSave, faUnlockAlt } from '@fortawesome/free-solid-svg-icons'
@@ -15,7 +15,7 @@ import { faSave, faUnlockAlt } from '@fortawesome/free-solid-svg-icons'
 import { forkJoin } from 'rxjs'
 import { TranslateService, TranslateModule } from '@ngx-translate/core'
 import { MatSnackBar } from '@angular/material/snack-bar'
-import { SnackBarHelper } from '../../../../core/services/snack-bar-helper'
+import { SnackBarHelperService } from '../../../../shared/services/snack-bar-helper.service'
 import { MatTooltip } from '@angular/material/tooltip'
 import { MatIconModule } from '@angular/material/icon'
 import { MatButtonModule } from '@angular/material/button'
@@ -35,11 +35,11 @@ library.add(faUnlockAlt, faSave)
   imports: [MatCardModule, TranslateModule, FormsModule, ReactiveFormsModule, MatFormFieldModule, MatLabel, MatInputModule, MatButtonModule, QRCodeComponent, MatError, MatIconModule, MatSuffix, MatTooltip, MatHint, MatIconModule]
 })
 export class TwoFactorAuth implements OnInit {
-  private readonly twoFactorAuthService = inject(TwoFactorAuthData)
-  private readonly configurationService = inject(Configuration)
+  private readonly twoFactorAuthService = inject(TwoFactorAuthService)
+  private readonly configurationService = inject(ConfigurationService)
   private readonly snackBar = inject(MatSnackBar)
   private readonly translateService = inject(TranslateService)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
 
   public data?: string
 

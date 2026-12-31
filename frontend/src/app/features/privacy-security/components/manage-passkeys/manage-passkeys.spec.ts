@@ -10,8 +10,8 @@ import { By } from '@angular/platform-browser'
 import { MatTooltip } from '@angular/material/tooltip'
 
 import { ManagePasskeys } from './manage-passkeys'
-import { Passkey } from '../../../../core/services/passkey'
-import { SnackBarHelper } from '../../../../core/services/snack-bar-helper'
+import { PasskeyService } from '../../../../shared/services/passkey.service'
+import { SnackBarHelperService } from '../../../../shared/services/snack-bar-helper.service'
 
 const ONE_PASSWORD = 'bada5566-a7aa-401f-bd96-45619a55120d'
 const UNKNOWN = '00000000-0000-0000-0000-000000000000'
@@ -24,20 +24,20 @@ describe('ManagePasskeys', () => {
 
     beforeEach(async () => {
         passkeyService = {
-            listCredentials: vi.fn().mockName('Passkey.listCredentials'),
-            registerOptions: vi.fn().mockName('Passkey.registerOptions'),
-            registerVerify: vi.fn().mockName('Passkey.registerVerify'),
-            deleteCredential: vi.fn().mockName('Passkey.deleteCredential'),
-            createAttestation: vi.fn().mockName('Passkey.createAttestation')
+            listCredentials: vi.fn().mockName('PasskeyService.listCredentials'),
+            registerOptions: vi.fn().mockName('PasskeyService.registerOptions'),
+            registerVerify: vi.fn().mockName('PasskeyService.registerVerify'),
+            deleteCredential: vi.fn().mockName('PasskeyService.deleteCredential'),
+            createAttestation: vi.fn().mockName('PasskeyService.createAttestation')
         }
         passkeyService.listCredentials.mockReturnValue(of([]))
-        snackBarHelperService = { open: vi.fn().mockName('SnackBarHelper.open') }
+        snackBarHelperService = { open: vi.fn().mockName('SnackBarHelperService.open') }
 
         await TestBed.configureTestingModule({
             imports: [TranslateModule.forRoot(), ManagePasskeys],
             providers: [
-                { provide: Passkey, useValue: passkeyService },
-                { provide: SnackBarHelper, useValue: snackBarHelperService }
+                { provide: PasskeyService, useValue: passkeyService },
+                { provide: SnackBarHelperService, useValue: snackBarHelperService }
             ]
         }).compileComponents()
 

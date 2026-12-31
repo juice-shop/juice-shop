@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { type ToolCall } from './chat'
+import { type ToolCall } from './services/chat.service'
 
-export { type ToolCall } from './chat'
+export { type ToolCall } from './services/chat.service'
 
 export interface ChatMessage {
   role: 'user' | 'assistant'

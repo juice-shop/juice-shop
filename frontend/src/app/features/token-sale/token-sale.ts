@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Configuration } from '../../core/services/configuration'
+import { ConfigurationService } from '../../shared/services/configuration.service'
 import { Component, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faBitcoin } from '@fortawesome/free-brands-svg-icons'
@@ -24,7 +24,7 @@ library.add(faBitcoin, faUniversity, faGraduationCap, faCommentAlt, faComments, 
   imports: [MatCardModule, MatCardHeader, MatCardTitle, MatCardSubtitle, TranslateModule, MatButtonModule]
 })
 export class TokenSale implements OnInit {
-  private readonly configurationService = inject(Configuration)
+  private readonly configurationService = inject(ConfigurationService)
 
   public altcoinName = 'Juicycoin'
 

@@ -25,9 +25,9 @@ import { MatSnackBarModule } from '@angular/material/snack-bar'
 import { MatTooltipModule } from '@angular/material/tooltip'
 
 import { of } from 'rxjs'
-import { Configuration } from '../../../../core/services/configuration'
-import { TwoFactorAuthData } from '../../../../core/services/two-factor-auth-data'
-import { SnackBarHelper } from '../../../../core/services/snack-bar-helper'
+import { ConfigurationService } from '../../../../shared/services/configuration.service'
+import { TwoFactorAuthService } from '../../../../shared/services/two-factor-auth.service'
+import { SnackBarHelperService } from '../../../../shared/services/snack-bar-helper.service'
 import { throwError } from 'rxjs/internal/observable/throwError'
 import { QRCodeComponent } from 'angularx-qrcode'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
@@ -42,16 +42,16 @@ describe('TwoFactorAuth', () => {
 
     beforeEach(async () => {
         twoFactorAuthService = {
-            status: vi.fn().mockName("TwoFactorAuthData.status"),
-            setup: vi.fn().mockName("TwoFactorAuthData.setup"),
-            disable: vi.fn().mockName("TwoFactorAuthData.disable")
+            status: vi.fn().mockName("TwoFactorAuthService.status"),
+            setup: vi.fn().mockName("TwoFactorAuthService.setup"),
+            disable: vi.fn().mockName("TwoFactorAuthService.disable")
         }
         twoFactorAuthService.status.mockReturnValue(of({ setup: true, email: '', secret: '', setupToken: '' }))
         configurationService = {
-            getApplicationConfiguration: vi.fn().mockName("Configuration.getApplicationConfiguration")
+            getApplicationConfiguration: vi.fn().mockName("ConfigurationService.getApplicationConfiguration")
         }
         configurationService.getApplicationConfiguration.mockReturnValue(of({ application: { name: 'OWASP Juice Shop' } }))
-        snackBarHelperService = { open: vi.fn().mockName('SnackBarHelper.open') }
+        snackBarHelperService = { open: vi.fn().mockName('SnackBarHelperService.open') }
         TestBed.configureTestingModule({
             imports: [ReactiveFormsModule,
                 TranslateModule.forRoot(),
@@ -70,9 +70,9 @@ describe('TwoFactorAuth', () => {
                 MatTooltipModule,
                 TwoFactorAuth],
             providers: [
-                { provide: Configuration, useValue: configurationService },
-                { provide: TwoFactorAuthData, useValue: twoFactorAuthService },
-                { provide: SnackBarHelper, useValue: snackBarHelperService },
+                { provide: ConfigurationService, useValue: configurationService },
+                { provide: TwoFactorAuthService, useValue: twoFactorAuthService },
+                { provide: SnackBarHelperService, useValue: snackBarHelperService },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting(),
                 provideZoneChangeDetection()

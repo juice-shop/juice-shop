@@ -93,11 +93,12 @@ Before completing any non-trivial change, verify against the relevant repository
 
 ### Frontend Structure & Naming
 
-- `frontend/src/app/core/services/` - root-provided singleton services following Angular 22 CLI naming (`foo.ts` exports `Foo`); use intent-based `*-data.ts` / `*Data` names when the simple name collides with a component or model.
-- `frontend/src/app/core/models/` - models keep the `.model.ts` suffix; form schemas keep `.schema.ts`.
+- `frontend/src/app/core/components/` - app-level components loaded by the app shell (`navbar`, `sidenav`, notifications, etc.).
 - `frontend/src/app/core/interceptors/` - HTTP interceptors follow Angular 22 CLI naming (`foo-interceptor.ts` exports `FooInterceptor`).
-- `frontend/src/app/features/<feature>/` - routed pages, feature components (suffixless classes/files), and feature-local services.
-- `frontend/src/app/shared/` - reusable presentational components and helpers with no business logic.
+- `frontend/src/app/shared/services/` - root-provided singleton services; files use `.service.ts` and classes keep the `Service` suffix (`address.service.ts` exports `AddressService`).
+- `frontend/src/app/shared/models/` - models keep the `.model.ts` suffix; form schemas keep `.schema.ts`.
+- `frontend/src/app/shared/components/` - reusable presentational components with no business logic.
+- `frontend/src/app/features/<feature>/` - routed pages, feature components (suffixless classes/files), and feature-local `services/` (`features/<feature>/services/<name>.service.ts`).
 - Feature subcomponents stay under `<feature>/components/<name>/<name>.ts`; pipes use `*-pipe.ts` / `*Pipe`; guards stay in `app-guard.ts`; routes live in `app.routes.ts`.
 
 ## Important Constraints

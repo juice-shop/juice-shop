@@ -8,17 +8,17 @@ import { MatDividerModule } from '@angular/material/divider'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { Accounting } from './accounting'
-import { ProductData } from '../../core/services/product-data'
+import { ProductService } from '../../shared/services/product.service'
 import { RouterTestingModule } from '@angular/router/testing'
 import { MatGridListModule } from '@angular/material/grid-list'
 import { MatCardModule } from '@angular/material/card'
 import { MatTableModule } from '@angular/material/table'
 import { MatPaginatorModule } from '@angular/material/paginator'
 import { of } from 'rxjs'
-import { Quantity } from '../../core/services/quantity'
+import { QuantityService } from '../../shared/services/quantity.service'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { throwError } from 'rxjs/internal/observable/throwError'
-import { OrderHistoryData } from '../../core/services/order-history-data'
+import { OrderHistoryService } from '../../shared/services/order-history.service'
 import { MatIconModule } from '@angular/material/icon'
 import { MatTooltipModule } from '@angular/material/tooltip'
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar'
@@ -34,22 +34,22 @@ describe('Accounting', () => {
 
     beforeEach(async () => {
         quantityService = {
-            getAll: vi.fn().mockName("Quantity.getAll"),
-            put: vi.fn().mockName("Quantity.put")
+            getAll: vi.fn().mockName("QuantityService.getAll"),
+            put: vi.fn().mockName("QuantityService.put")
         }
         quantityService.getAll.mockReturnValue(of([]))
         quantityService.put.mockReturnValue(of({}))
         productService = {
-            search: vi.fn().mockName("ProductData.search"),
-            get: vi.fn().mockName("ProductData.get"),
-            put: vi.fn().mockName("ProductData.put")
+            search: vi.fn().mockName("ProductService.search"),
+            get: vi.fn().mockName("ProductService.get"),
+            put: vi.fn().mockName("ProductService.put")
         }
         productService.search.mockReturnValue(of([]))
         productService.get.mockReturnValue(of({}))
         productService.put.mockReturnValue(of({}))
         orderHistoryService = {
-            getAll: vi.fn().mockName("OrderHistoryData.getAll"),
-            toggleDeliveryStatus: vi.fn().mockName("OrderHistoryData.toggleDeliveryStatus")
+            getAll: vi.fn().mockName("OrderHistoryService.getAll"),
+            toggleDeliveryStatus: vi.fn().mockName("OrderHistoryService.toggleDeliveryStatus")
         }
         orderHistoryService.getAll.mockReturnValue(of([]))
         orderHistoryService.toggleDeliveryStatus.mockReturnValue(of({}))
@@ -72,9 +72,9 @@ describe('Accounting', () => {
                 MatSnackBarModule,
                 Accounting],
             providers: [
-                { provide: ProductData, useValue: productService },
-                { provide: Quantity, useValue: quantityService },
-                { provide: OrderHistoryData, useValue: orderHistoryService },
+                { provide: ProductService, useValue: productService },
+                { provide: QuantityService, useValue: quantityService },
+                { provide: OrderHistoryService, useValue: orderHistoryService },
                 { provide: MatSnackBar, useValue: snackBar },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()

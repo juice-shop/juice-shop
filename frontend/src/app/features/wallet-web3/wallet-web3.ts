@@ -1,6 +1,6 @@
 import { Component, ChangeDetectorRef, inject, OnInit, ChangeDetectionStrategy } from '@angular/core'
-import { Keys } from '../../core/services/keys'
-import { SnackBarHelper } from '../../core/services/snack-bar-helper'
+import { KeysService } from '../../shared/services/keys.service'
+import { SnackBarHelperService } from '../../shared/services/snack-bar-helper.service'
 import { web3WalletABI } from '../../../assets/public/ContractABIs'
 import { getDefaultProvider, ethers } from 'ethers'
 import {
@@ -34,8 +34,8 @@ const client = createClient({
   imports: [MatCardModule, MatButtonModule, TranslateModule, MatFormFieldModule, MatLabel, MatInputModule, FormsModule, MatIconModule]
 })
 export class WalletWeb3 implements OnInit {
-  private readonly keysService = inject(Keys)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly keysService = inject(KeysService)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
   private readonly changeDetectorRef = inject(ChangeDetectorRef)
 
 

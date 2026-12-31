@@ -4,9 +4,9 @@
  */
 
 import { SearchResult } from '../search-result/search-result'
-import { WindowRef } from '../../core/services/window-ref'
+import { WindowRefService } from '../../shared/services/window-ref.service'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { User } from '../../core/services/user'
+import { UserService } from '../../shared/services/user.service'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { Login } from './login'
 import { provideRouter } from '@angular/router'
@@ -28,9 +28,9 @@ import { TranslateModule } from '@ngx-translate/core'
 import { MatGridListModule } from '@angular/material/grid-list'
 import { MatTooltipModule } from '@angular/material/tooltip'
 import { HttpErrorResponse, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
-import { Configuration } from '../../core/services/configuration'
-import { BasketData } from '../../core/services/basket-data'
-import { Passkey } from '../../core/services/passkey'
+import { ConfigurationService } from '../../shared/services/configuration.service'
+import { BasketService } from '../../shared/services/basket.service'
+import { PasskeyService } from '../../shared/services/passkey.service'
 
 describe('Login', () => {
     let component: Login
@@ -44,7 +44,7 @@ describe('Login', () => {
 
     beforeEach(async () => {
         userService = {
-            login: vi.fn().mockName("User.login")
+            login: vi.fn().mockName("UserService.login")
         }
         userService.login.mockReturnValue(of({}))
         userService.isLoggedIn = {
@@ -59,9 +59,9 @@ describe('Login', () => {
             updateNumberOfCartItems: vi.fn()
         }
         passkeyService = {
-            loginOptions: vi.fn().mockName('Passkey.loginOptions'),
-            loginVerify: vi.fn().mockName('Passkey.loginVerify'),
-            createAssertion: vi.fn().mockName('Passkey.createAssertion')
+            loginOptions: vi.fn().mockName('PasskeyService.loginOptions'),
+            loginVerify: vi.fn().mockName('PasskeyService.loginVerify'),
+            createAssertion: vi.fn().mockName('PasskeyService.createAssertion')
         }
         windowRefService = {
             nativeWindow: {
@@ -92,11 +92,11 @@ describe('Login', () => {
             providers: [
                 provideRouter([{ path: 'search', component: SearchResult }]),
                 provideLocationMocks(),
-                { provide: User, useValue: userService },
-                { provide: Configuration, useValue: configurationService },
-                { provide: BasketData, useValue: basketService },
-                { provide: Passkey, useValue: passkeyService },
-                { provide: WindowRef, useValue: windowRefService },
+                { provide: UserService, useValue: userService },
+                { provide: ConfigurationService, useValue: configurationService },
+                { provide: BasketService, useValue: basketService },
+                { provide: PasskeyService, useValue: passkeyService },
+                { provide: WindowRefService, useValue: windowRefService },
                 CookieService,
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()

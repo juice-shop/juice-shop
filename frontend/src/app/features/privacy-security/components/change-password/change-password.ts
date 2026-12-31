@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { User } from '../../../../core/services/user'
+import { UserService } from '../../../../shared/services/user.service'
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core'
 import { form, FormField, FormRoot, maxLength, minLength, required, validate } from '@angular/forms/signals'
 import { firstValueFrom } from 'rxjs'
@@ -43,7 +43,7 @@ library.add(faSave, faEdit)
   ]
 })
 export class ChangePassword {
-  private readonly userService = inject(User)
+  private readonly userService = inject(UserService)
   private readonly translate = inject(TranslateService)
 
   private readonly initialModel = {

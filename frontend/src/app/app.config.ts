@@ -43,33 +43,33 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms'
 import { TranslateModule, provideTranslateService } from '@ngx-translate/core'
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader'
 import { routes } from './app.routes'
-import { PhotoWallData } from './features/photo-wall/photo-wall-data'
-import { Delivery } from './core/services/delivery'
-import { OrderHistoryData } from './core/services/order-history-data'
-import { WalletData } from './core/services/wallet-data'
-import { Quantity } from './core/services/quantity'
-import { AddressData } from './core/services/address-data'
-import { Keys } from './core/services/keys'
-import { ImageCaptcha } from './features/privacy-security/image-captcha'
-import { PaymentData } from './core/services/payment-data'
+import { PhotoWallService } from './features/photo-wall/services/photo-wall.service'
+import { DeliveryService } from './shared/services/delivery.service'
+import { OrderHistoryService } from './shared/services/order-history.service'
+import { WalletService } from './shared/services/wallet.service'
+import { QuantityService } from './shared/services/quantity.service'
+import { AddressService } from './shared/services/address.service'
+import { KeysService } from './shared/services/keys.service'
+import { ImageCaptchaService } from './features/privacy-security/services/image-captcha.service'
+import { PaymentService } from './shared/services/payment.service'
 import { AdminGuard, LoginGuard, AccountingGuard, DeluxeGuard } from './app-guard'
 import { CookieService, CookieModule } from 'ngy-cookie'
-import { ChallengeData } from './core/services/challenge-data'
-import { BasketData } from './core/services/basket-data'
-import { RecycleData } from './features/recycle/recycle-data'
-import { TrackOrder } from './core/services/track-order'
-import { ComplaintData } from './features/complaint/complaint-data'
-import { ProductReview } from './features/product/product-review'
-import { WindowRef } from './core/services/window-ref'
-import { Feedback } from './core/services/feedback'
-import { Captcha } from './features/contact/captcha'
-import { SecurityAnswer } from './features/register/security-answer'
-import { User } from './core/services/user'
-import { DataSubject } from './features/privacy-security/data-subject'
-import { SecurityQuestionData } from './core/services/security-question-data'
-import { AdministrationData } from './features/app-shell/administration-data'
-import { Configuration } from './core/services/configuration'
-import { ProductData } from './core/services/product-data'
+import { ChallengeService } from './shared/services/challenge.service'
+import { BasketService } from './shared/services/basket.service'
+import { RecycleService } from './features/recycle/services/recycle.service'
+import { TrackOrderService } from './shared/services/track-order.service'
+import { ComplaintService } from './features/complaint/services/complaint.service'
+import { ProductReviewService } from './features/product/services/product-review.service'
+import { WindowRefService } from './shared/services/window-ref.service'
+import { FeedbackService } from './shared/services/feedback.service'
+import { CaptchaService } from './features/contact/services/captcha.service'
+import { SecurityAnswerService } from './features/register/services/security-answer.service'
+import { UserService } from './shared/services/user.service'
+import { DataSubjectService } from './features/privacy-security/services/data-subject.service'
+import { SecurityQuestionService } from './shared/services/security-question.service'
+import { AdministrationService } from './shared/services/administration.service'
+import { ConfigurationService } from './shared/services/configuration.service'
+import { ProductService } from './shared/services/product.service'
 import { RequestInterceptor } from './core/interceptors/request-interceptor'
 
 export const appConfig: ApplicationConfig = {
@@ -82,36 +82,36 @@ export const appConfig: ApplicationConfig = {
             useClass: RequestInterceptor,
             multi: true
         },
-        ProductData,
-        Configuration,
-        AdministrationData,
-        SecurityQuestionData,
-        DataSubject,
-        User,
-        SecurityAnswer,
-        Captcha,
-        Feedback,
-        WindowRef,
-        ProductReview,
-        ComplaintData,
-        TrackOrder,
-        RecycleData,
-        BasketData,
-        ChallengeData,
+        ProductService,
+        ConfigurationService,
+        AdministrationService,
+        SecurityQuestionService,
+        DataSubjectService,
+        UserService,
+        SecurityAnswerService,
+        CaptchaService,
+        FeedbackService,
+        WindowRefService,
+        ProductReviewService,
+        ComplaintService,
+        TrackOrderService,
+        RecycleService,
+        BasketService,
+        ChallengeService,
         CookieService,
         AdminGuard,
         LoginGuard,
-        PaymentData,
+        PaymentService,
         AccountingGuard,
         DeluxeGuard,
-        ImageCaptcha,
-        Keys,
-        AddressData,
-        Quantity,
-        WalletData,
-        OrderHistoryData,
-        Delivery,
-        PhotoWallData,
+        ImageCaptchaService,
+        KeysService,
+        AddressService,
+        QuantityService,
+        WalletService,
+        OrderHistoryService,
+        DeliveryService,
+        PhotoWallService,
         provideHttpClient(withInterceptorsFromDi()),
         provideTranslateService({
           loader: provideTranslateHttpLoader({

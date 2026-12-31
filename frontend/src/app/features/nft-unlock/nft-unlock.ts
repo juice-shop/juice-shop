@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core'
-import { Keys } from '../../core/services/keys'
+import { KeysService } from '../../shared/services/keys.service'
 import { MatDivider } from '@angular/material/divider'
 import { MatInputModule } from '@angular/material/input'
 import { MatFormFieldModule, MatLabel } from '@angular/material/form-field'
@@ -18,7 +18,7 @@ import { MatCardModule, MatCardTitle } from '@angular/material/card'
   imports: [MatCardModule, MatButtonModule, TranslateModule, MatCardTitle, FormsModule, MatFormFieldModule, MatLabel, MatInputModule, MatDivider]
 })
 export class NFTUnlock implements OnInit {
-  private readonly keysService = inject(Keys)
+  private readonly keysService = inject(KeysService)
 
   privateKey: string
   formSubmitted = false

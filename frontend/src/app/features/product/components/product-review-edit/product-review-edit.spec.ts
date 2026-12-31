@@ -10,7 +10,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatButtonModule } from '@angular/material/button'
 import { of, throwError } from 'rxjs'
-import { ProductReview } from '../../product-review'
+import { ProductReviewService } from '../../services/product-review.service'
 import { MatInputModule } from '@angular/material/input'
 import { MatSnackBarModule } from '@angular/material/snack-bar'
 
@@ -24,7 +24,7 @@ describe('ProductReviewEdit', () => {
 
     beforeEach(async () => {
         productReviewService = {
-            patch: vi.fn().mockName("ProductReview.patch")
+            patch: vi.fn().mockName("ProductReviewService.patch")
         }
         productReviewService.patch.mockReturnValue(of({}))
         dialogRef = {
@@ -43,7 +43,7 @@ describe('ProductReviewEdit', () => {
                 ProductReviewEdit
             ],
             providers: [
-                { provide: ProductReview, useValue: productReviewService },
+                { provide: ProductReviewService, useValue: productReviewService },
                 { provide: MAT_DIALOG_DATA, useValue: { reviewData } },
                 { provide: MatDialogRef, useValue: dialogRef }
             ]

@@ -15,15 +15,15 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle'
 import { OrderSummary } from './order-summary'
 import { PurchaseBasket } from '../basket/components/purchase-basket/purchase-basket'
 import { RouterTestingModule } from '@angular/router/testing'
-import { BasketData } from '../../core/services/basket-data'
-import { AddressData } from '../../core/services/address-data'
+import { BasketService } from '../../shared/services/basket.service'
+import { AddressService } from '../../shared/services/address.service'
 import { of } from 'rxjs/internal/observable/of'
 import { throwError } from 'rxjs'
-import { PaymentData } from '../../core/services/payment-data'
+import { PaymentService } from '../../shared/services/payment.service'
 import { OrderCompletion } from '../order-completion/order-completion'
 import { MatIconModule } from '@angular/material/icon'
 import { MatTooltipModule } from '@angular/material/tooltip'
-import { Delivery } from '../../core/services/delivery'
+import { DeliveryService } from '../../shared/services/delivery.service'
 import { DeluxeGuard } from '../../app-guard'
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
@@ -40,25 +40,25 @@ describe('OrderSummary', () => {
 
     beforeEach(async () => {
         addressService = {
-            getById: vi.fn().mockName("AddressData.getById")
+            getById: vi.fn().mockName("AddressService.getById")
         }
         addressService.getById.mockReturnValue(of([]))
         basketService = {
-            checkout: vi.fn().mockName("BasketData.checkout"),
-            find: vi.fn().mockName("BasketData.find"),
-            updateNumberOfCartItems: vi.fn().mockName("BasketData.updateNumberOfCartItems"),
-            getGuestBasketItems: vi.fn().mockName("BasketData.getGuestBasketItems")
+            checkout: vi.fn().mockName("BasketService.checkout"),
+            find: vi.fn().mockName("BasketService.find"),
+            updateNumberOfCartItems: vi.fn().mockName("BasketService.updateNumberOfCartItems"),
+            getGuestBasketItems: vi.fn().mockName("BasketService.getGuestBasketItems")
         }
         basketService.find.mockReturnValue(of({ Products: [] }))
         basketService.checkout.mockReturnValue(of({}))
         basketService.updateNumberOfCartItems.mockReturnValue(of({}))
         basketService.getGuestBasketItems.mockReturnValue([])
         paymentService = {
-            getById: vi.fn().mockName("PaymentData.getById")
+            getById: vi.fn().mockName("PaymentService.getById")
         }
         paymentService.getById.mockReturnValue(of([]))
         deliveryService = {
-            getById: vi.fn().mockName("Delivery.getById")
+            getById: vi.fn().mockName("DeliveryService.getById")
         }
         deliveryService.getById.mockReturnValue(of({ price: 10 }))
         deluxeGuard = {
@@ -85,10 +85,10 @@ describe('OrderSummary', () => {
                 MatSnackBarModule,
                 OrderSummary, PurchaseBasket, OrderCompletion],
             providers: [
-                { provide: BasketData, useValue: basketService },
-                { provide: AddressData, useValue: addressService },
-                { provide: PaymentData, useValue: paymentService },
-                { provide: Delivery, useValue: deliveryService },
+                { provide: BasketService, useValue: basketService },
+                { provide: AddressService, useValue: addressService },
+                { provide: PaymentService, useValue: paymentService },
+                { provide: DeliveryService, useValue: deliveryService },
                 { provide: DeluxeGuard, useValue: deluxeGuard },
                 { provide: MatSnackBar, useValue: snackBar },
                 provideHttpClient(withInterceptorsFromDi()),

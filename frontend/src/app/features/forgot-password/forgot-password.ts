@@ -3,15 +3,15 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { User } from '../../core/services/user'
-import { SecurityQuestionData } from '../../core/services/security-question-data'
+import { UserService } from '../../shared/services/user.service'
+import { SecurityQuestionService } from '../../shared/services/security-question.service'
 import { disabled, email, form, FormField, FormRoot, minLength, required, validate } from '@angular/forms/signals'
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core'
 import { firstValueFrom } from 'rxjs'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faSave } from '@fortawesome/free-solid-svg-icons'
 import { faEdit } from '@fortawesome/free-regular-svg-icons'
-import { type SecurityQuestion } from '../../core/models/security-question.model'
+import { type SecurityQuestion } from '../../shared/models/security-question.model'
 import { TranslateService, TranslateModule } from '@ngx-translate/core'
 import { MatButtonModule } from '@angular/material/button'
 import { PasswordStrength } from '../../shared/components/password-strength/password-strength'
@@ -34,8 +34,8 @@ library.add(faSave, faEdit)
   imports: [MatCardModule, TranslateModule, MatFormFieldModule, MatLabel, MatInputModule, FormRoot, FormField, MatIconModule, MatSuffix, MatTooltip, MatError, MatHint, MatSlideToggle, PasswordStrength, PasswordStrengthInfo, MatButtonModule]
 })
 export class ForgotPassword {
-  private readonly securityQuestionService = inject(SecurityQuestionData)
-  private readonly userService = inject(User)
+  private readonly securityQuestionService = inject(SecurityQuestionService)
+  private readonly userService = inject(UserService)
   private readonly translate = inject(TranslateService)
 
   private readonly initialModel = {

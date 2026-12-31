@@ -2,7 +2,7 @@ import { NgModule, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { ReactiveFormsModule, FormsModule } from '@angular/forms'
 import { RouterModule, type Routes } from '@angular/router'
-import { Configuration } from '../../core/services/configuration'
+import { ConfigurationService } from '../../shared/services/configuration.service'
 import { OverlayContainer } from '@angular/cdk/overlay'
 import { MatCardModule } from '@angular/material/card'
 import { MatInputModule } from '@angular/material/input'
@@ -35,7 +35,7 @@ const routes: Routes = [
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class FaucetModule {
-  configurationService = inject(Configuration)
+  configurationService = inject(ConfigurationService)
   overlayContainer = inject(OverlayContainer)
 
   constructor () {

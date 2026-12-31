@@ -4,16 +4,16 @@
  */
 
 import { Component, EventEmitter, Input, type OnInit, Output, inject, ChangeDetectionStrategy } from '@angular/core'
-import { BasketData, type GuestBasketQuantityInfo } from '../../../../core/services/basket-data'
-import { User } from '../../../../core/services/user'
-import { ProductData } from '../../../../core/services/product-data'
+import { BasketService, type GuestBasketQuantityInfo } from '../../../../shared/services/basket.service'
+import { UserService } from '../../../../shared/services/user.service'
+import { ProductService } from '../../../../shared/services/product.service'
 import { ProductImage } from '../../../product/components/product-image/product-image'
-import { Quantity } from '../../../../core/services/quantity'
+import { QuantityService } from '../../../../shared/services/quantity.service'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faTrashAlt } from '@fortawesome/free-regular-svg-icons/'
 import { faMinusSquare, faPlusSquare } from '@fortawesome/free-solid-svg-icons'
 import { DeluxeGuard } from '../../../../app-guard'
-import { SnackBarHelper } from '../../../../core/services/snack-bar-helper'
+import { SnackBarHelperService } from '../../../../shared/services/snack-bar-helper.service'
 import { TranslateModule } from '@ngx-translate/core'
 import { MatIconButton } from '@angular/material/button'
 import { forkJoin, of } from 'rxjs'
@@ -32,11 +32,11 @@ library.add(faTrashAlt, faMinusSquare, faPlusSquare)
 })
 export class PurchaseBasket implements OnInit {
   private readonly deluxeGuard = inject(DeluxeGuard)
-  private readonly basketService = inject(BasketData)
-  private readonly userService = inject(User)
-  private readonly productService = inject(ProductData)
-  private readonly quantityService = inject(Quantity)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly basketService = inject(BasketService)
+  private readonly userService = inject(UserService)
+  private readonly productService = inject(ProductService)
+  private readonly quantityService = inject(QuantityService)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
 
   @Input() public allowEdit = false
   @Input() public displayTotal = false

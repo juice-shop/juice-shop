@@ -13,9 +13,9 @@ import { ReactiveFormsModule } from '@angular/forms'
 
 import { of, Subject, throwError } from 'rxjs'
 import { RouterTestingModule } from '@angular/router/testing'
-import { AddressData } from '../../core/services/address-data'
+import { AddressService } from '../../shared/services/address.service'
 import { AddressCreate } from '../address-create/address-create'
-import { SnackBarHelper } from '../../core/services/snack-bar-helper'
+import { SnackBarHelperService } from '../../shared/services/snack-bar-helper.service'
 import { MatTableModule } from '@angular/material/table'
 import { MatExpansionModule } from '@angular/material/expansion'
 import { MatDividerModule } from '@angular/material/divider'
@@ -38,8 +38,8 @@ describe('Address', () => {
 
     beforeEach(async () => {
         addressService = {
-            get: vi.fn().mockName("AddressData.get"),
-            del: vi.fn().mockName("AddressData.del")
+            get: vi.fn().mockName("AddressService.get"),
+            del: vi.fn().mockName("AddressService.del")
         }
         addressService.get.mockReturnValue(of([]))
         addressService.del.mockReturnValue(of({}))
@@ -74,10 +74,10 @@ describe('Address', () => {
                 MatTooltipModule,
                 Address, AddressCreate],
             providers: [
-                { provide: AddressData, useValue: addressService },
+                { provide: AddressService, useValue: addressService },
                 { provide: TranslateService, useValue: translateService },
                 { provide: MatSnackBar, useValue: snackBar },
-                SnackBarHelper,
+                SnackBarHelperService,
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()
             ]
@@ -267,7 +267,7 @@ describe('Address', () => {
     })
 
     it('should show snackbar error when loading addresses fails', () => {
-        const snackBarHelperService = TestBed.inject(SnackBarHelper)
+        const snackBarHelperService = TestBed.inject(SnackBarHelperService)
         const spy = vi.spyOn(snackBarHelperService, 'open')
         addressService.get.mockReturnValue(throwError({ error: { error: 'Load failed' } }))
         component.load()
@@ -275,7 +275,7 @@ describe('Address', () => {
     })
 
     it('should show snackbar error when deleting address fails', () => {
-        const snackBarHelperService = TestBed.inject(SnackBarHelper)
+        const snackBarHelperService = TestBed.inject(SnackBarHelperService)
         const spy = vi.spyOn(snackBarHelperService, 'open')
         addressService.del.mockReturnValue(throwError({ error: { error: 'Delete failed' } }))
         component.deleteAddress(1)
@@ -283,7 +283,7 @@ describe('Address', () => {
     })
 
     it('should show translationId on snackbar if translation fails after address deletion', () => {
-        const snackBarHelperService = TestBed.inject(SnackBarHelper)
+        const snackBarHelperService = TestBed.inject(SnackBarHelperService)
         const spy = vi.spyOn(snackBarHelperService, 'open')
         addressService.del.mockReturnValue(of({}))
         translateService.get.mockReturnValue(throwError('ADDRESS_REMOVED'))

@@ -15,13 +15,13 @@ import { MatPaginatorModule } from '@angular/material/paginator'
 import { MatDialogModule } from '@angular/material/dialog'
 import { of, throwError } from 'rxjs'
 import { OrderCompletion } from './order-completion'
-import { TrackOrder } from '../../core/services/track-order'
+import { TrackOrderService } from '../../shared/services/track-order.service'
 import { ActivatedRoute, convertToParamMap } from '@angular/router'
 import { MatIconModule } from '@angular/material/icon'
-import { BasketData } from '../../core/services/basket-data'
+import { BasketService } from '../../shared/services/basket.service'
 import { MatTooltipModule } from '@angular/material/tooltip'
-import { AddressData } from '../../core/services/address-data'
-import { Configuration } from '../../core/services/configuration'
+import { AddressService } from '../../shared/services/address.service'
+import { ConfigurationService } from '../../shared/services/configuration.service'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 import { provideZoneChangeDetection } from '@angular/core'
 
@@ -42,16 +42,16 @@ describe('OrderCompletion', () => {
 
     beforeEach(async () => {
         configurationService = {
-            getApplicationConfiguration: vi.fn().mockName("Configuration.getApplicationConfiguration")
+            getApplicationConfiguration: vi.fn().mockName("ConfigurationService.getApplicationConfiguration")
         }
         configurationService.getApplicationConfiguration.mockReturnValue(of({}))
         trackOrderService = {
-            find: vi.fn().mockName("TrackOrder.find")
+            find: vi.fn().mockName("TrackOrderService.find")
         }
         trackOrderService.find.mockReturnValue(of({ data: [{ products: [] }] }))
         activatedRoute = new MockActivatedRoute()
         addressService = {
-            getById: vi.fn().mockName("AddressData.getById")
+            getById: vi.fn().mockName("AddressService.getById")
         }
         addressService.getById.mockReturnValue(of([]))
 
@@ -68,11 +68,11 @@ describe('OrderCompletion', () => {
                 MatTooltipModule,
                 OrderCompletion],
             providers: [
-                { provide: TrackOrder, useValue: trackOrderService },
+                { provide: TrackOrderService, useValue: trackOrderService },
                 { provide: ActivatedRoute, useValue: activatedRoute },
-                { provide: BasketData, useValue: basketService },
-                { provide: Configuration, useValue: configurationService },
-                { provide: AddressData, useValue: addressService },
+                { provide: BasketService, useValue: basketService },
+                { provide: ConfigurationService, useValue: configurationService },
+                { provide: AddressService, useValue: addressService },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting(),
                 provideZoneChangeDetection()

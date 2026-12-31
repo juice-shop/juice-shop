@@ -6,12 +6,12 @@
 import { Component, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
 import { UntypedFormControl, UntypedFormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { mimeType } from './mime-type.validator'
-import { PhotoWallData } from './photo-wall-data'
-import { Configuration } from '../../core/services/configuration'
+import { PhotoWallService } from './services/photo-wall.service'
+import { ConfigurationService } from '../../shared/services/configuration.service'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faTwitter, faMastodon } from '@fortawesome/free-brands-svg-icons'
 import { faBold } from '@fortawesome/free-solid-svg-icons'
-import { SnackBarHelper } from '../../core/services/snack-bar-helper'
+import { SnackBarHelperService } from '../../shared/services/snack-bar-helper.service'
 import { catchError } from 'rxjs/operators'
 import { EMPTY } from 'rxjs'
 import { MatInputModule } from '@angular/material/input'
@@ -32,9 +32,9 @@ library.add(faTwitter, faMastodon, faBold)
   imports: [MatCardModule, MatIconModule, MatIconButton, MatCardTitle, TranslateModule, MatCardContent, FormsModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatLabel, MatInputModule, MatError]
 })
 export class PhotoWall implements OnInit {
-  private readonly photoWallService = inject(PhotoWallData)
-  private readonly configurationService = inject(Configuration)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly photoWallService = inject(PhotoWallService)
+  private readonly configurationService = inject(ConfigurationService)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
 
   public emptyState = true
   public imagePreview: string
@@ -61,9 +61,9 @@ export class PhotoWall implements OnInit {
         this.emptyState = false
       }
       for (const memory of memories) {
-        if (memory.User?.username) {
+        if (memory.UserService?.username) {
 
-          memory.caption = `${memory.caption} (© ${memory.User.username})`
+          memory.caption = `${memory.caption} (© ${memory.UserService.username})`
         }
         this.slideshowDataSource.push({ url: memory.imagePath, caption: memory.caption })
       }

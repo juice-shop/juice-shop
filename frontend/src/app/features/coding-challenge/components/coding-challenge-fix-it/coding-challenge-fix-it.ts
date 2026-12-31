@@ -17,9 +17,9 @@ import { unifiedMergeView } from '@codemirror/merge'
 import { readOnlyExtensions, getLanguageExtension, detectLanguage } from '../../../../shared/codemirror-extensions'
 import { juiceShopTheme } from '../../../../shared/codemirror-theme'
 
-import { type CodeSnippet } from '../../code-snippet-data'
-import { CodeFixes } from '../../code-fixes'
-import { ChallengeData } from '../../../../core/services/challenge-data'
+import { type CodeSnippet } from '../../services/code-snippet.service'
+import { CodeFixesService } from '../../services/code-fixes.service'
+import { ChallengeService } from '../../../../shared/services/challenge.service'
 import { ResultState, type RandomFixes } from '../../coding-challenge.model'
 import { handleVerdict } from '../../helpers/handle-verdict'
 import { CodingChallengeSection } from '../coding-challenge-section/coding-challenge-section'
@@ -35,8 +35,8 @@ export class CodingChallengeFixIt implements OnInit, AfterViewInit, OnDestroy {
   readonly diffHost = viewChild.required<ElementRef<HTMLDivElement>>('diffHost')
   private diffView: EditorView | null = null
 
-  private readonly codeFixesService = inject(CodeFixes)
-  private readonly challengeService = inject(ChallengeData)
+  private readonly codeFixesService = inject(CodeFixesService)
+  private readonly challengeService = inject(ChallengeService)
   private readonly cookieService = inject(CookieService)
   private readonly destroyRef = inject(DestroyRef)
 

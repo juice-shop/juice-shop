@@ -8,7 +8,7 @@ import { MatDividerModule } from '@angular/material/divider'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { SearchResult } from './search-result'
-import { ProductData } from '../../core/services/product-data'
+import { ProductService } from '../../shared/services/product.service'
 import { ActivatedRoute, provideRouter } from '@angular/router'
 import { MatGridListModule } from '@angular/material/grid-list'
 import { MatCardModule } from '@angular/material/card'
@@ -19,10 +19,10 @@ import { MatPaginatorModule } from '@angular/material/paginator'
 import { MatDialog, MatDialogModule } from '@angular/material/dialog'
 import { of, throwError } from 'rxjs'
 import { DomSanitizer } from '@angular/platform-browser'
-import { BasketData } from '../../core/services/basket-data'
+import { BasketService } from '../../shared/services/basket.service'
 import { EventEmitter } from '@angular/core'
-import { SocketIo } from '../../core/services/socket-io'
-import { Quantity } from '../../core/services/quantity'
+import { SocketIoService } from '../../shared/services/socket-io.service'
+import { QuantityService } from '../../shared/services/quantity.service'
 import { DeluxeGuard } from '../../app-guard'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 
@@ -73,24 +73,24 @@ describe('SearchResult', () => {
         }
         dialog.open.mockReturnValue(null)
         quantityService = {
-            getAll: vi.fn().mockName("Quantity.getAll")
+            getAll: vi.fn().mockName("QuantityService.getAll")
         }
         quantityService.getAll.mockReturnValue(of([]))
         snackBar = {
             open: vi.fn().mockName("MatSnackBar.open")
         }
         productService = {
-            search: vi.fn().mockName("ProductData.search"),
-            get: vi.fn().mockName("ProductData.get")
+            search: vi.fn().mockName("ProductService.search"),
+            get: vi.fn().mockName("ProductService.get")
         }
         productService.search.mockReturnValue(of([]))
         productService.get.mockReturnValue(of({}))
         basketService = {
-            find: vi.fn().mockName("BasketData.find"),
-            get: vi.fn().mockName("BasketData.get"),
-            put: vi.fn().mockName("BasketData.put"),
-            save: vi.fn().mockName("BasketData.save"),
-            updateNumberOfCartItems: vi.fn().mockName("BasketData.updateNumberOfCartItems")
+            find: vi.fn().mockName("BasketService.find"),
+            get: vi.fn().mockName("BasketService.get"),
+            put: vi.fn().mockName("BasketService.put"),
+            save: vi.fn().mockName("BasketService.save"),
+            updateNumberOfCartItems: vi.fn().mockName("BasketService.updateNumberOfCartItems")
         }
         basketService.find.mockReturnValue(of({ Products: [] }))
         basketService.get.mockReturnValue(of({ quantinty: 1 }))
@@ -114,9 +114,9 @@ describe('SearchResult', () => {
         activatedRoute = new MockActivatedRoute()
         mockSocket = new MockSocket()
         socketIoService = {
-            socket: vi.fn().mockName("SocketIo.socket")
+            socket: vi.fn().mockName("SocketIoService.socket")
         }
-        socketIoService.socket.mockReturnValue(mockSocket as unknown as ReturnType<SocketIo['socket']>)
+        socketIoService.socket.mockReturnValue(mockSocket as unknown as ReturnType<SocketIoService['socket']>)
         deluxeGuard = {
             isDeluxe: vi.fn()
         }
@@ -137,12 +137,12 @@ describe('SearchResult', () => {
                 { provide: TranslateService, useValue: translateService },
                 { provide: MatDialog, useValue: dialog },
                 { provide: MatSnackBar, useValue: snackBar },
-                { provide: BasketData, useValue: basketService },
-                { provide: ProductData, useValue: productService },
+                { provide: BasketService, useValue: basketService },
+                { provide: ProductService, useValue: productService },
                 { provide: DomSanitizer, useValue: sanitizer },
                 { provide: ActivatedRoute, useValue: activatedRoute },
-                { provide: SocketIo, useValue: socketIoService },
-                { provide: Quantity, useValue: quantityService },
+                { provide: SocketIoService, useValue: socketIoService },
+                { provide: QuantityService, useValue: quantityService },
                 { provide: DeluxeGuard, useValue: deluxeGuard },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()

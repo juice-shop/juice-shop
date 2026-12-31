@@ -5,7 +5,7 @@
 
 import { TranslateModule } from '@ngx-translate/core'
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog'
-import { User } from '../../../../core/services/user'
+import { UserService } from '../../../../shared/services/user.service'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { MatDividerModule } from '@angular/material/divider'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
@@ -21,7 +21,7 @@ describe('UserDetails', () => {
 
     beforeEach(async () => {
         userService = {
-            get: vi.fn().mockName("User.get")
+            get: vi.fn().mockName("UserService.get")
         }
         userService.get.mockReturnValue(of({}))
 
@@ -31,7 +31,7 @@ describe('UserDetails', () => {
                 MatDialogModule,
                 UserDetails],
             providers: [
-                { provide: User, useValue: userService },
+                { provide: UserService, useValue: userService },
                 { provide: MatDialogRef, useValue: {} },
                 { provide: MAT_DIALOG_DATA, useValue: { dialogData: {} } },
                 provideHttpClient(withInterceptorsFromDi()),
@@ -59,8 +59,8 @@ describe('UserDetails', () => {
     })
 
     it('should set the retrieved user', () => {
-        userService.get.mockReturnValue(of('User'))
+        userService.get.mockReturnValue(of('UserService'))
         component.ngOnInit()
-        expect(component.user).toBe('User')
+        expect(component.user).toBe('UserService')
     })
 })

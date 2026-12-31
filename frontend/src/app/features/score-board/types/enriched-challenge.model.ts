@@ -1,4 +1,4 @@
-import { type Challenge } from '../../../core/models/challenge.model'
+import { type Challenge } from '../../../shared/models/challenge.model'
 
 export interface EnrichedChallenge extends Challenge {
   originalDescription: string

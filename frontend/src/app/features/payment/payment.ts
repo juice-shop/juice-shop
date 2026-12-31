@@ -5,8 +5,8 @@
 
 import { UntypedFormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { Component, NgZone, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
-import { Configuration } from '../../core/services/configuration'
-import { BasketData } from '../../core/services/basket-data'
+import { ConfigurationService } from '../../shared/services/configuration.service'
+import { BasketService } from '../../shared/services/basket.service'
 import { TranslateService, TranslateModule } from '@ngx-translate/core'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import {
@@ -25,12 +25,12 @@ import { faLeanpub, faStripe } from '@fortawesome/free-brands-svg-icons'
 import { QrCode } from './components/qr-code/qr-code'
 import { MatDialog } from '@angular/material/dialog'
 import { ActivatedRoute, type ParamMap, Router } from '@angular/router'
-import { WalletData } from '../../core/services/wallet-data'
-import { Delivery } from '../../core/services/delivery'
-import { User } from '../../core/services/user'
+import { WalletService } from '../../shared/services/wallet.service'
+import { DeliveryService } from '../../shared/services/delivery.service'
+import { UserService } from '../../shared/services/user.service'
 import { CookieService } from 'ngy-cookie'
 import { Location } from '@angular/common'
-import { SnackBarHelper } from '../../core/services/snack-bar-helper'
+import { SnackBarHelperService } from '../../shared/services/snack-bar-helper.service'
 import { MatIconModule } from '@angular/material/icon'
 import { MatInputModule } from '@angular/material/input'
 import { MatFormFieldModule, MatLabel, MatHint, MatError } from '@angular/material/form-field'
@@ -53,17 +53,17 @@ library.add(faCartArrowDown, faGift, faHeart, faLeanpub, faThumbsUp, faTshirt, f
 export class Payment implements OnInit {
   private readonly location = inject(Location)
   private readonly cookieService = inject(CookieService)
-  private readonly userService = inject(User)
-  private readonly deliveryService = inject(Delivery)
-  private readonly walletService = inject(WalletData)
+  private readonly userService = inject(UserService)
+  private readonly deliveryService = inject(DeliveryService)
+  private readonly walletService = inject(WalletService)
   private readonly router = inject(Router)
   private readonly dialog = inject(MatDialog)
-  private readonly configurationService = inject(Configuration)
-  private readonly basketService = inject(BasketData)
+  private readonly configurationService = inject(ConfigurationService)
+  private readonly basketService = inject(BasketService)
   private readonly translate = inject(TranslateService)
   private readonly activatedRoute = inject(ActivatedRoute)
   private readonly ngZone = inject(NgZone)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
 
   public couponConfirmation: any
   public couponError: any

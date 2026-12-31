@@ -4,14 +4,14 @@
  */
 
 import { type DestroyRef, type OutputEmitterRef } from '@angular/core'
-import { type ChallengeData } from '../../../core/services/challenge-data'
+import { type ChallengeService } from '../../../shared/services/challenge.service'
 import { type CookieService } from 'ngy-cookie'
 import { ResultState } from '../coding-challenge.model'
 
 export function handleVerdict (config: {
   verdict: boolean
   variant: 'FindIt' | 'FixIt'
-  challengeService: ChallengeData
+  challengeService: ChallengeService
   cookieService: CookieService
   solved: OutputEmitterRef<void>
   destroyRef: DestroyRef

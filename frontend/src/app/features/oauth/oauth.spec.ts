@@ -20,7 +20,7 @@ import { ReactiveFormsModule } from '@angular/forms'
 import { ActivatedRoute } from '@angular/router'
 import { MatTooltipModule } from '@angular/material/tooltip'
 import { of, throwError } from 'rxjs'
-import { User } from '../../core/services/user'
+import { UserService } from '../../shared/services/user.service'
 import { CookieModule } from 'ngy-cookie'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 
@@ -31,9 +31,9 @@ describe('OAuth', () => {
 
     beforeEach(async () => {
         userService = {
-            oauthLogin: vi.fn().mockName("User.oauthLogin"),
-            login: vi.fn().mockName("User.login"),
-            save: vi.fn().mockName("User.save")
+            oauthLogin: vi.fn().mockName("UserService.oauthLogin"),
+            login: vi.fn().mockName("UserService.login"),
+            save: vi.fn().mockName("UserService.save")
         }
         userService.oauthLogin.mockReturnValue(of({ email: '' }))
         userService.login.mockReturnValue(of({}))
@@ -59,7 +59,7 @@ describe('OAuth', () => {
                 OAuth, Login],
             providers: [
                 { provide: ActivatedRoute, useValue: { snapshot: { data: { params: '?alt=json&access_token=TEST' } } } },
-                { provide: User, useValue: userService },
+                { provide: UserService, useValue: userService },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()
             ]

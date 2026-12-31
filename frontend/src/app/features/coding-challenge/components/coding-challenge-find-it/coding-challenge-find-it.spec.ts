@@ -11,8 +11,8 @@ import { CookieModule, CookieService } from 'ngy-cookie'
 import { of } from 'rxjs'
 
 import { CodingChallengeFindIt } from './coding-challenge-find-it'
-import { VulnLines } from '../../vuln-lines'
-import { ChallengeData } from '../../../../core/services/challenge-data'
+import { VulnLinesService } from '../../services/vuln-lines.service'
+import { ChallengeService } from '../../../../shared/services/challenge.service'
 
 describe('CodingChallengeFindIt', () => {
     let component: CodingChallengeFindIt
@@ -35,10 +35,10 @@ describe('CodingChallengeFindIt', () => {
 
     beforeEach(async () => {
         vulnLinesService = {
-            check: vi.fn().mockName("VulnLines.check")
+            check: vi.fn().mockName("VulnLinesService.check")
         }
         challengeService = {
-            continueCodeFindIt: vi.fn().mockName("ChallengeData.continueCodeFindIt")
+            continueCodeFindIt: vi.fn().mockName("ChallengeService.continueCodeFindIt")
         }
         challengeService.continueCodeFindIt.mockReturnValue(of('continueCodeFindIt'))
         cookieService = {
@@ -52,8 +52,8 @@ describe('CodingChallengeFindIt', () => {
                 CodingChallengeFindIt
             ],
             providers: [
-                { provide: VulnLines, useValue: vulnLinesService },
-                { provide: ChallengeData, useValue: challengeService },
+                { provide: VulnLinesService, useValue: vulnLinesService },
+                { provide: ChallengeService, useValue: challengeService },
                 { provide: CookieService, useValue: cookieService },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()

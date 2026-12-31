@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { ComplaintData } from './complaint-data'
-import { User } from '../../core/services/user'
+import { ComplaintService } from './services/complaint.service'
+import { UserService } from '../../shared/services/user.service'
 import { ReactiveFormsModule } from '@angular/forms'
 import { MatCardModule } from '@angular/material/card'
 import { MatFormFieldModule } from '@angular/material/form-field'
@@ -30,11 +30,11 @@ describe('Complaint', () => {
 
     beforeEach(async () => {
         userService = {
-            whoAmI: vi.fn().mockName("User.whoAmI")
+            whoAmI: vi.fn().mockName("UserService.whoAmI")
         }
         userService.whoAmI.mockReturnValue(of({}))
         complaintService = {
-            save: vi.fn().mockName("ComplaintData.save")
+            save: vi.fn().mockName("ComplaintService.save")
         }
         complaintService.save.mockReturnValue(of({}))
         translateService = {
@@ -56,8 +56,8 @@ describe('Complaint', () => {
                 MatButtonModule,
                 Complaint],
             providers: [
-                { provide: User, useValue: userService },
-                { provide: ComplaintData, useValue: complaintService },
+                { provide: UserService, useValue: userService },
+                { provide: ComplaintService, useValue: complaintService },
                 { provide: TranslateService, useValue: translateService },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()

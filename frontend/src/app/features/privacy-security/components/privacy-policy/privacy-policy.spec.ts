@@ -7,7 +7,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { EventEmitter } from '@angular/core'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
-import { Configuration } from '../../../../core/services/configuration'
+import { ConfigurationService } from '../../../../shared/services/configuration.service'
 import { MatCardModule } from '@angular/material/card'
 import { MatDividerModule } from '@angular/material/divider'
 import { throwError, of } from 'rxjs'
@@ -23,7 +23,7 @@ describe('PrivacyPolicy', () => {
 
     beforeEach(async () => {
         configurationService = {
-            getApplicationConfiguration: vi.fn().mockName("Configuration.getApplicationConfiguration")
+            getApplicationConfiguration: vi.fn().mockName("ConfigurationService.getApplicationConfiguration")
         }
         configurationService.getApplicationConfiguration.mockReturnValue(of({}))
         translateService = {
@@ -41,7 +41,7 @@ describe('PrivacyPolicy', () => {
                 PrivacyPolicy,
                 TranslateModule.forRoot()],
             providers: [
-                { provide: Configuration, useValue: configurationService },
+                { provide: ConfigurationService, useValue: configurationService },
                 { provide: TranslateService, useValue: translateService },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()

@@ -15,13 +15,13 @@ import { MatPaginatorModule } from '@angular/material/paginator'
 import { of } from 'rxjs'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { throwError } from 'rxjs/internal/observable/throwError'
-import { OrderHistoryData } from '../../core/services/order-history-data'
+import { OrderHistoryService } from '../../shared/services/order-history.service'
 import { OrderHistory } from './order-history'
 import { MatIconModule } from '@angular/material/icon'
 import { MatTooltipModule } from '@angular/material/tooltip'
 import { MatExpansionModule } from '@angular/material/expansion'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
-import { BasketData } from '../../core/services/basket-data'
+import { BasketService } from '../../shared/services/basket.service'
 import { Router } from '@angular/router'
 
 describe('Accounting', () => {
@@ -33,7 +33,7 @@ describe('Accounting', () => {
 
     beforeEach(async () => {
         orderHistoryService = {
-            get: vi.fn().mockName("OrderHistoryData.get")
+            get: vi.fn().mockName("OrderHistoryService.get")
         }
         orderHistoryService.get.mockReturnValue(of([]))
         basketService = { hostServer: 'http://host.example' }
@@ -53,8 +53,8 @@ describe('Accounting', () => {
                 MatExpansionModule,
                 OrderHistory],
             providers: [
-                { provide: OrderHistoryData, useValue: orderHistoryService },
-                { provide: BasketData, useValue: basketService },
+                { provide: OrderHistoryService, useValue: orderHistoryService },
+                { provide: BasketService, useValue: basketService },
                 { provide: Router, useValue: router },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()

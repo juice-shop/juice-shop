@@ -10,10 +10,10 @@ import { provideZoneChangeDetection } from '@angular/core'
 import { ActivatedRoute, provideRouter } from '@angular/router'
 
 import { ProductCard } from './product-card'
-import { type AlternateImage, type ProductTableEntry } from '../../../../core/models/product.model'
-import { ProductData } from '../../../../core/services/product-data'
-import { BasketData } from '../../../../core/services/basket-data'
-import { SnackBarHelper } from '../../../../core/services/snack-bar-helper'
+import { type AlternateImage, type ProductTableEntry } from '../../../../shared/models/product.model'
+import { ProductService } from '../../../../shared/services/product.service'
+import { BasketService } from '../../../../shared/services/basket.service'
+import { SnackBarHelperService } from '../../../../shared/services/snack-bar-helper.service'
 
 describe('ProductCard', () => {
     let component: ProductCard
@@ -40,19 +40,19 @@ describe('ProductCard', () => {
             snapshot: { queryParams: { q: 'apple' } }
         }
         productService = {
-            search: vi.fn().mockName("ProductData.search"),
-            get: vi.fn().mockName("ProductData.get")
+            search: vi.fn().mockName("ProductService.search"),
+            get: vi.fn().mockName("ProductService.get")
         }
         productService.search.mockReturnValue(of([]))
         productService.get.mockReturnValue(of({ name: 'test' } as any))
         basketService = {
-            find: vi.fn().mockName("BasketData.find"),
-            get: vi.fn().mockName("BasketData.get"),
-            put: vi.fn().mockName("BasketData.put"),
-            save: vi.fn().mockName("BasketData.save"),
-            updateNumberOfCartItems: vi.fn().mockName("BasketData.updateNumberOfCartItems"),
-            getGuestBasketItems: vi.fn().mockName("BasketData.getGuestBasketItems"),
-            getGuestBasketQuantityViolation: vi.fn().mockName("BasketData.getGuestBasketQuantityViolation")
+            find: vi.fn().mockName("BasketService.find"),
+            get: vi.fn().mockName("BasketService.get"),
+            put: vi.fn().mockName("BasketService.put"),
+            save: vi.fn().mockName("BasketService.save"),
+            updateNumberOfCartItems: vi.fn().mockName("BasketService.updateNumberOfCartItems"),
+            getGuestBasketItems: vi.fn().mockName("BasketService.getGuestBasketItems"),
+            getGuestBasketQuantityViolation: vi.fn().mockName("BasketService.getGuestBasketQuantityViolation")
         }
         basketService.find.mockReturnValue(of({ Products: [] } as any))
         basketService.get.mockReturnValue(of({ id: 1, quantity: 1 } as any))
@@ -61,8 +61,8 @@ describe('ProductCard', () => {
         basketService.getGuestBasketItems.mockReturnValue([])
         basketService.getGuestBasketQuantityViolation.mockReturnValue(null)
         snackBarHelper = {
-            open: vi.fn().mockName("SnackBarHelper.open"),
-            openBasketQuantityViolation: vi.fn().mockName("SnackBarHelper.openBasketQuantityViolation")
+            open: vi.fn().mockName("SnackBarHelperService.open"),
+            openBasketQuantityViolation: vi.fn().mockName("SnackBarHelperService.openBasketQuantityViolation")
         }
 
         await TestBed.configureTestingModule({
@@ -70,9 +70,9 @@ describe('ProductCard', () => {
             providers: [
                 provideRouter([]),
                 { provide: ActivatedRoute, useValue: activatedRoute },
-                { provide: ProductData, useValue: productService },
-                { provide: BasketData, useValue: basketService },
-                { provide: SnackBarHelper, useValue: snackBarHelper },
+                { provide: ProductService, useValue: productService },
+                { provide: BasketService, useValue: basketService },
+                { provide: SnackBarHelperService, useValue: snackBarHelper },
                 provideZoneChangeDetection(),
             ]
         })
@@ -255,7 +255,7 @@ describe('ProductCard', () => {
         beforeEach(() => {
             fixture.componentRef.setInput('isLoggedIn', false)
             fixture.detectChanges()
-            basketService.addToGuestBasket = vi.fn().mockName('BasketData.addToGuestBasket')
+            basketService.addToGuestBasket = vi.fn().mockName('BasketService.addToGuestBasket')
         })
 
         it('should add the product to the guest basket and show a translated confirmation message', () => {

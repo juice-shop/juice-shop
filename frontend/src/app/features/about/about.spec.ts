@@ -11,8 +11,8 @@ import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { MatCardModule } from '@angular/material/card'
 
 import { of, throwError } from 'rxjs'
-import { Configuration } from '../../core/services/configuration'
-import { Feedback } from '../../core/services/feedback'
+import { ConfigurationService } from '../../shared/services/configuration.service'
+import { FeedbackService } from '../../shared/services/feedback.service'
 import { Gallery } from 'ng-gallery'
 import { DomSanitizer } from '@angular/platform-browser'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
@@ -31,7 +31,7 @@ describe('About', () => {
 
     beforeEach(async () => {
         configurationService = {
-            getApplicationConfiguration: vi.fn().mockName("Configuration.getApplicationConfiguration")
+            getApplicationConfiguration: vi.fn().mockName("ConfigurationService.getApplicationConfiguration")
         }
         configurationService.getApplicationConfiguration.mockReturnValue(of({ application: {} }))
         translateService = {
@@ -43,7 +43,7 @@ describe('About', () => {
         translateService.onFallbackLangChange = new EventEmitter()
         translateService.onDefaultLangChange = new EventEmitter()
         feedbackService = {
-            find: vi.fn().mockName("Feedback.find")
+            find: vi.fn().mockName("FeedbackService.find")
         }
         feedbackService.find.mockReturnValue(of([]))
         galleryRef = {
@@ -62,9 +62,9 @@ describe('About', () => {
                 About,
                 TranslateModule.forRoot()],
             providers: [
-                { provide: Configuration, useValue: configurationService },
+                { provide: ConfigurationService, useValue: configurationService },
                 { provide: TranslateService, useValue: translateService },
-                { provide: Feedback, useValue: feedbackService },
+                { provide: FeedbackService, useValue: feedbackService },
                 { provide: Gallery, useValue: gallery },
                 { provide: DomSanitizer, useValue: sanitizer },
                 provideHttpClient(withInterceptorsFromDi()),

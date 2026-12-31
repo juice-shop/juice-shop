@@ -4,12 +4,12 @@
  */
 
 import { Component, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
-import { TrackOrder } from '../../core/services/track-order'
+import { TrackOrderService } from '../../shared/services/track-order.service'
 import { ActivatedRoute, type ParamMap, RouterLink } from '@angular/router'
 import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatFooterCellDef, MatFooterCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatFooterRowDef, MatFooterRow } from '@angular/material/table'
-import { BasketData } from '../../core/services/basket-data'
-import { AddressData } from '../../core/services/address-data'
-import { Configuration } from '../../core/services/configuration'
+import { BasketService } from '../../shared/services/basket.service'
+import { AddressService } from '../../shared/services/address.service'
+import { ConfigurationService } from '../../shared/services/configuration.service'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faTwitter } from '@fortawesome/free-brands-svg-icons'
 import { MatIconModule } from '@angular/material/icon'
@@ -30,11 +30,11 @@ library.add(faTwitter)
   imports: [MatCardModule, TranslateModule, RouterLink, MatIconButton, MatTooltip, MatIconModule, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatFooterCellDef, MatFooterCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatFooterRowDef, MatFooterRow]
 })
 export class OrderCompletion implements OnInit {
-  private readonly configurationService = inject(Configuration)
-  private readonly addressService = inject(AddressData)
-  private readonly trackOrderService = inject(TrackOrder)
+  private readonly configurationService = inject(ConfigurationService)
+  private readonly addressService = inject(AddressService)
+  private readonly trackOrderService = inject(TrackOrderService)
   activatedRoute = inject(ActivatedRoute)
-  private readonly basketService = inject(BasketData)
+  private readonly basketService = inject(BasketService)
 
   public tableColumns = ['product', 'price', 'quantity', 'total price']
   public dataSource

@@ -4,8 +4,8 @@
  */
 
 import { environment } from '../../../environments/environment'
-import { ComplaintData } from './complaint-data'
-import { User } from '../../core/services/user'
+import { ComplaintService } from './services/complaint.service'
+import { UserService } from '../../shared/services/user.service'
 import { Component, ElementRef, type OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core'
 import { UntypedFormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { FileUploader, FileUploadModule } from 'ng2-file-upload'
@@ -30,8 +30,8 @@ library.add(faBomb)
   imports: [MatCardModule, TranslateModule, MatFormFieldModule, MatLabel, MatInputModule, FormsModule, ReactiveFormsModule, MatHint, MatError, FileUploadModule, MatButtonModule, MatIconModule]
 })
 export class Complaint implements OnInit {
-  private readonly userService = inject(User)
-  private readonly complaintService = inject(ComplaintData)
+  private readonly userService = inject(UserService)
+  private readonly complaintService = inject(ComplaintService)
   private readonly translate = inject(TranslateService)
 
   public readonly maxMessageLength = 4096

@@ -17,12 +17,12 @@ import { TranslateModule } from '@ngx-translate/core'
 import { catchError, map, switchMap } from 'rxjs/operators'
 import { EMPTY, finalize, firstValueFrom, of, Subject } from 'rxjs'
 
-import { ProductReview } from '../../product-review'
-import { User } from '../../../../core/services/user'
-import { SnackBarHelper } from '../../../../core/services/snack-bar-helper'
+import { ProductReviewService } from '../../services/product-review.service'
+import { UserService } from '../../../../shared/services/user.service'
+import { SnackBarHelperService } from '../../../../shared/services/snack-bar-helper.service'
 import { ProductReviewEdit } from '../product-review-edit/product-review-edit'
-import { MAX_REVIEW_LENGTH, reviewFormSchema } from '../../../../core/models/review-form.schema'
-import { type Review } from '../../../../core/models/review.model'
+import { MAX_REVIEW_LENGTH, reviewFormSchema } from '../../../../shared/models/review-form.schema'
+import { type Review } from '../../../../shared/models/review.model'
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,9 +50,9 @@ export class ProductReviews {
   readonly expanded = model(false)
 
   private readonly dialog = inject(MatDialog)
-  private readonly productReviewService = inject(ProductReview)
-  private readonly userService = inject(User)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly productReviewService = inject(ProductReviewService)
+  private readonly userService = inject(UserService)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
   private readonly destroyRef = inject(DestroyRef)
 
   readonly maxReviewLength = MAX_REVIEW_LENGTH

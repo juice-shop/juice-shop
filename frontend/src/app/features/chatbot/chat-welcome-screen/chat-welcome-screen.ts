@@ -8,8 +8,8 @@ import { DatePipe } from '@angular/common'
 import { MatIconModule } from '@angular/material/icon'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { ChatInputBox } from '../chat-input-box/chat-input-box'
-import { ConversationStorage } from '../conversation-storage'
-import { Configuration } from '../../../core/services/configuration'
+import { ConversationStorageService } from '../services/conversation-storage.service'
+import { ConfigurationService } from '../../../shared/services/configuration.service'
 import { type StoredConversation } from '../chat.model'
 
 @Component({
@@ -26,9 +26,9 @@ import { type StoredConversation } from '../chat.model'
   ]
 })
 export class ChatWelcomeScreen implements OnInit {
-  private readonly conversationStorage = inject(ConversationStorage)
+  private readonly conversationStorage = inject(ConversationStorageService)
   private readonly translate = inject(TranslateService)
-  private readonly configurationService = inject(Configuration)
+  private readonly configurationService = inject(ConfigurationService)
 
   message = model('')
   messageSent = output<string>()

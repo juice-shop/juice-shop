@@ -5,7 +5,7 @@
 
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { MatInputModule } from '@angular/material/input'
-import { BasketData } from '../../../../core/services/basket-data'
+import { BasketService } from '../../../../shared/services/basket.service'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { MatCardModule } from '@angular/material/card'
 import { MatTableModule } from '@angular/material/table'
@@ -16,9 +16,9 @@ import { of } from 'rxjs'
 import { throwError } from 'rxjs/internal/observable/throwError'
 import { MatButtonToggleModule } from '@angular/material/button-toggle'
 import { PurchaseBasket } from './purchase-basket'
-import { User } from '../../../../core/services/user'
-import { ProductData } from '../../../../core/services/product-data'
-import { Quantity } from '../../../../core/services/quantity'
+import { UserService } from '../../../../shared/services/user.service'
+import { ProductService } from '../../../../shared/services/product.service'
+import { QuantityService } from '../../../../shared/services/quantity.service'
 import { DeluxeGuard } from '../../../../app-guard'
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar'
 import { EventEmitter } from '@angular/core'
@@ -37,15 +37,15 @@ describe('PurchaseBasket', () => {
 
     beforeEach(async () => {
         basketService = {
-            find: vi.fn().mockName("BasketData.find"),
-            del: vi.fn().mockName("BasketData.del"),
-            get: vi.fn().mockName("BasketData.get"),
-            put: vi.fn().mockName("BasketData.put"),
-            updateNumberOfCartItems: vi.fn().mockName("BasketData.updateNumberOfCartItems"),
-            getGuestBasketItems: vi.fn().mockName("BasketData.getGuestBasketItems"),
-            removeGuestBasketItem: vi.fn().mockName("BasketData.removeGuestBasketItem"),
-            updateGuestBasketItemQuantity: vi.fn().mockName("BasketData.updateGuestBasketItemQuantity"),
-            getGuestBasketQuantityViolation: vi.fn().mockName("BasketData.getGuestBasketQuantityViolation")
+            find: vi.fn().mockName("BasketService.find"),
+            del: vi.fn().mockName("BasketService.del"),
+            get: vi.fn().mockName("BasketService.get"),
+            put: vi.fn().mockName("BasketService.put"),
+            updateNumberOfCartItems: vi.fn().mockName("BasketService.updateNumberOfCartItems"),
+            getGuestBasketItems: vi.fn().mockName("BasketService.getGuestBasketItems"),
+            removeGuestBasketItem: vi.fn().mockName("BasketService.removeGuestBasketItem"),
+            updateGuestBasketItemQuantity: vi.fn().mockName("BasketService.updateGuestBasketItemQuantity"),
+            getGuestBasketQuantityViolation: vi.fn().mockName("BasketService.getGuestBasketQuantityViolation")
         }
         basketService.find.mockReturnValue(of({ Products: [] }))
         basketService.del.mockReturnValue(of({}))
@@ -59,15 +59,15 @@ describe('PurchaseBasket', () => {
         })
         basketService.getGuestBasketQuantityViolation.mockReturnValue(null)
         userService = {
-            whoAmI: vi.fn().mockName("User.whoAmI")
+            whoAmI: vi.fn().mockName("UserService.whoAmI")
         }
         userService.whoAmI.mockReturnValue(of({}))
         productService = {
-            get: vi.fn().mockName("ProductData.get")
+            get: vi.fn().mockName("ProductService.get")
         }
         productService.get.mockReturnValue(of({ id: 1, name: 'Product', price: 1, deluxePrice: 1 }))
         quantityService = {
-            getAll: vi.fn().mockName("Quantity.getAll")
+            getAll: vi.fn().mockName("QuantityService.getAll")
         }
         quantityService.getAll.mockReturnValue(of([]))
         translateService = {
@@ -98,11 +98,11 @@ describe('PurchaseBasket', () => {
                 PurchaseBasket],
             providers: [
                 { provide: TranslateService, useValue: translateService },
-                { provide: BasketData, useValue: basketService },
+                { provide: BasketService, useValue: basketService },
                 { provide: MatSnackBar, useValue: snackBar },
-                { provide: User, useValue: userService },
-                { provide: ProductData, useValue: productService },
-                { provide: Quantity, useValue: quantityService },
+                { provide: UserService, useValue: userService },
+                { provide: ProductService, useValue: productService },
+                { provide: QuantityService, useValue: quantityService },
                 { provide: DeluxeGuard, useValue: deluxeGuard },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()
@@ -214,7 +214,7 @@ describe('PurchaseBasket', () => {
         expect(console.log).toHaveBeenCalledWith('Error')
     })
 
-    it('should pass delete request for basket item via BasketData', () => {
+    it('should pass delete request for basket item via BasketService', () => {
         component.delete(1)
         expect(basketService.del).toHaveBeenCalledWith(1)
     })
@@ -345,7 +345,7 @@ describe('PurchaseBasket', () => {
             expect(component.bonus).toBe(0)
         })
 
-        it('should remove guest basket item via BasketData and reload', () => {
+        it('should remove guest basket item via BasketService and reload', () => {
             const loadSpy = vi.spyOn(component, 'load').mockImplementation(() => { })
             component.delete(42)
             expect(basketService.removeGuestBasketItem).toHaveBeenCalledWith(42)

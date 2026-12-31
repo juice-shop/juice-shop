@@ -13,12 +13,12 @@ import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ReactiveFormsModule } from '@angular/forms'
 import { MatButtonToggleModule } from '@angular/material/button-toggle'
 import { RouterTestingModule } from '@angular/router/testing'
-import { AddressData } from '../../core/services/address-data'
+import { AddressService } from '../../shared/services/address.service'
 import { of } from 'rxjs/internal/observable/of'
 import { throwError } from 'rxjs'
 import { MatIconModule } from '@angular/material/icon'
 import { MatTooltipModule } from '@angular/material/tooltip'
-import { Delivery } from '../../core/services/delivery'
+import { DeliveryService } from '../../shared/services/delivery.service'
 import { DeliveryMethod } from './delivery-method'
 import { Payment } from '../payment/payment'
 import { PaymentMethod } from '../payment/components/payment-method/payment-method'
@@ -35,11 +35,11 @@ describe('DeliveryMethod', () => {
 
     beforeEach(async () => {
         addressService = {
-            getById: vi.fn().mockName("AddressData.getById")
+            getById: vi.fn().mockName("AddressService.getById")
         }
         addressService.getById.mockReturnValue(of([]))
         deliveryService = {
-            get: vi.fn().mockName("Delivery.get")
+            get: vi.fn().mockName("DeliveryService.get")
         }
         deliveryService.get.mockReturnValue(of([]))
 
@@ -61,8 +61,8 @@ describe('DeliveryMethod', () => {
                 MatDividerModule,
                 DeliveryMethod, Payment, PaymentMethod],
             providers: [
-                { provide: AddressData, useValue: addressService },
-                { provide: Delivery, useValue: deliveryService },
+                { provide: AddressService, useValue: addressService },
+                { provide: DeliveryService, useValue: deliveryService },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()
             ]

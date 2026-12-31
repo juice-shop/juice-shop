@@ -3,16 +3,16 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { ProductData } from '../../core/services/product-data'
+import { ProductService } from '../../shared/services/product.service'
 import { type AfterViewInit, Component, type OnDestroy, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core'
 import { MatPaginator } from '@angular/material/paginator'
 import { type Subscription } from 'rxjs'
 import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table'
-import { Quantity } from '../../core/services/quantity'
+import { QuantityService } from '../../shared/services/quantity.service'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faCheck } from '@fortawesome/free-solid-svg-icons'
-import { OrderHistoryData } from '../../core/services/order-history-data'
-import { SnackBarHelper } from '../../core/services/snack-bar-helper'
+import { OrderHistoryService } from '../../shared/services/order-history.service'
+import { SnackBarHelperService } from '../../shared/services/snack-bar-helper.service'
 import { MatInputModule } from '@angular/material/input'
 import { MatFormFieldModule, MatSuffix } from '@angular/material/form-field'
 import { MatIconModule } from '@angular/material/icon'
@@ -39,16 +39,16 @@ interface Order {
   imports: [MatCardModule, TranslateModule, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatIconButton, MatTooltip, MatIconModule, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator, MatFormFieldModule, MatInputModule, MatSuffix]
 })
 export class Accounting implements AfterViewInit, OnDestroy {
-  private readonly productService = inject(ProductData)
-  private readonly quantityService = inject(Quantity)
-  private readonly orderHistoryService = inject(OrderHistoryData)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly productService = inject(ProductService)
+  private readonly quantityService = inject(QuantityService)
+  private readonly orderHistoryService = inject(OrderHistoryService)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
 
   public orderHistoryColumns = ['OrderId', 'Price', 'Status', 'StatusButton']
   @ViewChild('paginatorOrderHistory', { static: true }) paginatorOrderHistory: MatPaginator
   public orderData: Order[]
   public orderSource
-  public displayedColumns = ['Product', 'Price', 'Quantity']
+  public displayedColumns = ['Product', 'Price', 'QuantityService']
   public tableData: any[]
   public dataSource
   @ViewChild('paginator', { static: true }) paginator: MatPaginator
@@ -128,7 +128,7 @@ export class Accounting implements AfterViewInit, OnDestroy {
           return
         }
 
-        this.snackBarHelperService.open(`Quantity for ${product.name} has been updated.`, 'confirmBar')
+        this.snackBarHelperService.open(`QuantityService for ${product.name} has been updated.`, 'confirmBar')
         this.loadQuantity()
       },
       error: (err) => {

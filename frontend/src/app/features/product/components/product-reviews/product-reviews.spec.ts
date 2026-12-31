@@ -10,9 +10,9 @@ import { MatDialog } from '@angular/material/dialog'
 import { of, Subject } from 'rxjs'
 
 import { ProductReviews } from './product-reviews'
-import { ProductReview } from '../../product-review'
-import { User } from '../../../../core/services/user'
-import { SnackBarHelper } from '../../../../core/services/snack-bar-helper'
+import { ProductReviewService } from '../../services/product-review.service'
+import { UserService } from '../../../../shared/services/user.service'
+import { SnackBarHelperService } from '../../../../shared/services/snack-bar-helper.service'
 import { ProductReviewEdit } from '../product-review-edit/product-review-edit'
 
 describe('ProductReviews', () => {
@@ -35,21 +35,21 @@ describe('ProductReviews', () => {
 
   beforeEach(async () => {
     productReviewService = {
-      get: vi.fn().mockName('ProductReview.get'),
-      create: vi.fn().mockName('ProductReview.create'),
-      like: vi.fn().mockName('ProductReview.like')
+      get: vi.fn().mockName('ProductReviewService.get'),
+      create: vi.fn().mockName('ProductReviewService.create'),
+      like: vi.fn().mockName('ProductReviewService.like')
     }
     productReviewService.get.mockReturnValue(of([]))
     productReviewService.create.mockReturnValue(of({}))
     productReviewService.like.mockReturnValue(of({}))
 
     userService = {
-      whoAmI: vi.fn().mockName('User.whoAmI')
+      whoAmI: vi.fn().mockName('UserService.whoAmI')
     }
     userService.whoAmI.mockReturnValue(of({ email: 'user@example.com' }))
 
     snackBarHelper = {
-      open: vi.fn().mockName('SnackBarHelper.open')
+      open: vi.fn().mockName('SnackBarHelperService.open')
     }
     dialog = {
       open: vi.fn().mockName('MatDialog.open')
@@ -60,9 +60,9 @@ describe('ProductReviews', () => {
       imports: [TranslateModule.forRoot(), ProductReviews],
       providers: [
         provideZoneChangeDetection(),
-        { provide: ProductReview, useValue: productReviewService },
-        { provide: User, useValue: userService },
-        { provide: SnackBarHelper, useValue: snackBarHelper },
+        { provide: ProductReviewService, useValue: productReviewService },
+        { provide: UserService, useValue: userService },
+        { provide: SnackBarHelperService, useValue: snackBarHelper },
         { provide: MatDialog, useValue: dialog }
       ]
     })

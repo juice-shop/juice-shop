@@ -1,7 +1,7 @@
 import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core'
 
 import { type EnrichedChallenge } from '../../types/enriched-challenge.model'
-import { type Config } from '../../../../core/services/configuration'
+import { type Config } from '../../../../shared/services/configuration.service'
 import { TranslateModule } from '@ngx-translate/core'
 import { MatIconModule } from '@angular/material/icon'
 import { WarningCard } from '../warning-card/warning-card'

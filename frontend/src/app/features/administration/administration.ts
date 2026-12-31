@@ -6,9 +6,9 @@
 import { UserDetails } from './components/user-details/user-details'
 import { FeedbackDetails } from './components/feedback-details/feedback-details'
 import { MatDialog } from '@angular/material/dialog'
-import { Feedback } from '../../core/services/feedback'
+import { FeedbackService } from '../../shared/services/feedback.service'
 import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table'
-import { User } from '../../core/services/user'
+import { UserService } from '../../shared/services/user.service'
 import { Component, type OnInit, ViewChild, inject, signal, ChangeDetectionStrategy } from '@angular/core'
 import { DomSanitizer } from '@angular/platform-browser'
 import { library } from '@fortawesome/fontawesome-svg-core'
@@ -34,8 +34,8 @@ library.add(faUser, faEye, faHome, faArchive, faTrashAlt)
 })
 export class Administration implements OnInit {
   private readonly dialog = inject(MatDialog)
-  private readonly userService = inject(User)
-  private readonly feedbackService = inject(Feedback)
+  private readonly userService = inject(UserService)
+  private readonly feedbackService = inject(FeedbackService)
   private readonly sanitizer = inject(DomSanitizer)
   private readonly cookieService = inject(CookieService)
 

@@ -4,12 +4,12 @@
  */
 
 import { Component, NgZone, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
-import { AddressData } from '../../core/services/address-data'
-import { PaymentData } from '../../core/services/payment-data'
-import { BasketData } from '../../core/services/basket-data'
+import { AddressService } from '../../shared/services/address.service'
+import { PaymentService } from '../../shared/services/payment.service'
+import { BasketService } from '../../shared/services/basket.service'
 import { Router } from '@angular/router'
-import { Delivery } from '../../core/services/delivery'
-import { SnackBarHelper } from '../../core/services/snack-bar-helper'
+import { DeliveryService } from '../../shared/services/delivery.service'
+import { SnackBarHelperService } from '../../shared/services/snack-bar-helper.service'
 import { MatIconModule } from '@angular/material/icon'
 import { MatButtonModule } from '@angular/material/button'
 import { PurchaseBasket } from '../basket/components/purchase-basket/purchase-basket'
@@ -26,12 +26,12 @@ import { MatCardModule } from '@angular/material/card'
 })
 export class OrderSummary implements OnInit {
   private readonly router = inject(Router)
-  private readonly addressService = inject(AddressData)
-  private readonly paymentService = inject(PaymentData)
-  private readonly basketService = inject(BasketData)
-  private readonly deliveryService = inject(Delivery)
+  private readonly addressService = inject(AddressService)
+  private readonly paymentService = inject(PaymentService)
+  private readonly basketService = inject(BasketService)
+  private readonly deliveryService = inject(DeliveryService)
   private readonly ngZone = inject(NgZone)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
 
   public bonus = 0
   public itemTotal = 0

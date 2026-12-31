@@ -7,10 +7,10 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { TranslateModule } from '@ngx-translate/core'
 import { ActivatedRoute } from '@angular/router'
 import { ChatConversation } from './chat-conversation'
-import { Chat } from '../chat'
-import { ConversationStorage } from '../conversation-storage'
-import { Configuration } from '../../../core/services/configuration'
-import { User } from '../../../core/services/user'
+import { ChatService } from '../services/chat.service'
+import { ConversationStorageService } from '../services/conversation-storage.service'
+import { ConfigurationService } from '../../../shared/services/configuration.service'
+import { UserService } from '../../../shared/services/user.service'
 import { LoginGuard } from '../../../app-guard'
 import { CookieService } from 'ngy-cookie'
 import { of } from 'rxjs'
@@ -28,21 +28,21 @@ describe('ChatConversation', () => {
 
     beforeEach(() => {
         chatService = {
-            streamMessages: vi.fn().mockName("Chat.streamMessages")
+            streamMessages: vi.fn().mockName("ChatService.streamMessages")
         }
         conversationStorage = {
-            getById: vi.fn().mockName("ConversationStorage.getById"),
-            save: vi.fn().mockName("ConversationStorage.save"),
-            generateTitle: vi.fn().mockName("ConversationStorage.generateTitle")
+            getById: vi.fn().mockName("ConversationStorageService.getById"),
+            save: vi.fn().mockName("ConversationStorageService.save"),
+            generateTitle: vi.fn().mockName("ConversationStorageService.generateTitle")
         }
         conversationStorage.getById.mockReturnValue(undefined)
         conversationStorage.generateTitle.mockImplementation((msg: string) => msg.substring(0, 50))
         configurationService = {
-            getApplicationConfiguration: vi.fn().mockName("Configuration.getApplicationConfiguration")
+            getApplicationConfiguration: vi.fn().mockName("ConfigurationService.getApplicationConfiguration")
         }
         configurationService.getApplicationConfiguration.mockReturnValue(of({ application: { chatBot: { name: 'Juicy', avatar: 'JuicyBot.png' } } } as any))
         userService = {
-            whoAmI: vi.fn().mockName("User.whoAmI")
+            whoAmI: vi.fn().mockName("UserService.whoAmI")
         }
         loginGuard = {
             tokenDecode: vi.fn().mockName("LoginGuard.tokenDecode")
@@ -58,10 +58,10 @@ describe('ChatConversation', () => {
                 ChatConversation
             ],
             providers: [
-                { provide: Chat, useValue: chatService },
-                { provide: ConversationStorage, useValue: conversationStorage },
-                { provide: Configuration, useValue: configurationService },
-                { provide: User, useValue: userService },
+                { provide: ChatService, useValue: chatService },
+                { provide: ConversationStorageService, useValue: conversationStorage },
+                { provide: ConfigurationService, useValue: configurationService },
+                { provide: UserService, useValue: userService },
                 { provide: LoginGuard, useValue: loginGuard },
                 { provide: CookieService, useValue: cookieService },
                 {

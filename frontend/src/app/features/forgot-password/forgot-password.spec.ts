@@ -7,13 +7,13 @@ import { TranslateModule } from '@ngx-translate/core'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { ForgotPassword } from './forgot-password'
-import { SecurityQuestionData } from '../../core/services/security-question-data'
+import { SecurityQuestionService } from '../../shared/services/security-question.service'
 
 import { MatButtonModule } from '@angular/material/button'
 import { MatInputModule } from '@angular/material/input'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatCardModule } from '@angular/material/card'
-import { User } from '../../core/services/user'
+import { UserService } from '../../shared/services/user.service'
 import { of, throwError } from 'rxjs'
 import { MatTooltipModule } from '@angular/material/tooltip'
 import { MatIconModule } from '@angular/material/icon'
@@ -39,11 +39,11 @@ describe('ForgotPassword', () => {
 
     beforeEach(async () => {
         securityQuestionService = {
-            findBy: vi.fn().mockName("SecurityQuestionData.findBy")
+            findBy: vi.fn().mockName("SecurityQuestionService.findBy")
         }
         securityQuestionService.findBy.mockReturnValue(of(undefined))
         userService = {
-            resetPassword: vi.fn().mockName("User.resetPassword")
+            resetPassword: vi.fn().mockName("UserService.resetPassword")
         }
         userService.resetPassword.mockReturnValue(of({}))
 
@@ -58,8 +58,8 @@ describe('ForgotPassword', () => {
                 MatSlideToggleModule,
                 ForgotPassword],
             providers: [
-                { provide: SecurityQuestionData, useValue: securityQuestionService },
-                { provide: User, useValue: userService },
+                { provide: SecurityQuestionService, useValue: securityQuestionService },
+                { provide: UserService, useValue: userService },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()
             ]

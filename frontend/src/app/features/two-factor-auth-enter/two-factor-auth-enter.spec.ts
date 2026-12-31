@@ -7,8 +7,8 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing'
 
 import { TwoFactorAuthEnter } from './two-factor-auth-enter'
 import { SearchResult } from '../search-result/search-result'
-import { User } from '../../core/services/user'
-import { WindowRef } from '../../core/services/window-ref'
+import { UserService } from '../../shared/services/user.service'
+import { WindowRefService } from '../../shared/services/window-ref.service'
 
 import { ReactiveFormsModule } from '@angular/forms'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
@@ -32,7 +32,7 @@ import { MatSnackBarModule } from '@angular/material/snack-bar'
 import { MatTooltipModule } from '@angular/material/tooltip'
 
 import { of, throwError } from 'rxjs'
-import { TwoFactorAuthData } from '../../core/services/two-factor-auth-data'
+import { TwoFactorAuthService } from '../../shared/services/two-factor-auth.service'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 
 describe('TwoFactorAuthEnter', () => {
@@ -44,7 +44,7 @@ describe('TwoFactorAuthEnter', () => {
 
     beforeEach(async () => {
         userService = {
-            login: vi.fn().mockName("User.login")
+            login: vi.fn().mockName("UserService.login")
         }
         userService.login.mockReturnValue(of({}))
         userService.isLoggedIn = {
@@ -52,7 +52,7 @@ describe('TwoFactorAuthEnter', () => {
         }
         userService.isLoggedIn.next.mockReturnValue({})
         twoFactorAuthService = {
-            verify: vi.fn().mockName("TwoFactorAuthData.verify")
+            verify: vi.fn().mockName("TwoFactorAuthService.verify")
         }
         twoFactorAuthService.verify.mockReturnValue(of({}))
 
@@ -78,10 +78,10 @@ describe('TwoFactorAuthEnter', () => {
                 MatTooltipModule,
                 TwoFactorAuthEnter, SearchResult],
             providers: [
-                { provide: User, useValue: userService },
-                { provide: TwoFactorAuthData, useValue: twoFactorAuthService },
+                { provide: UserService, useValue: userService },
+                { provide: TwoFactorAuthService, useValue: twoFactorAuthService },
                 CookieService,
-                WindowRef,
+                WindowRefService,
                 CookieService,
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()

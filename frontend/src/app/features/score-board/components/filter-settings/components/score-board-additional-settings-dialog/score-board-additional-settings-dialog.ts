@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core'
-import { LocalBackup } from '../../../../local-backup'
+import { LocalBackupService } from '../../../../services/local-backup.service'
 import { MatIconModule } from '@angular/material/icon'
 import { MatButtonModule } from '@angular/material/button'
 import { TranslateModule } from '@ngx-translate/core'
@@ -13,6 +13,6 @@ import { MatDialogContent, MatDialogTitle, MatDialogActions, MatDialogClose } fr
   imports: [MatDialogContent, MatDialogTitle, TranslateModule, MatButtonModule, MatIconModule, MatDialogActions, MatDialogClose]
 })
 export class ScoreBoardAdditionalSettingsDialog {
-  localBackupService = inject(LocalBackup)
+  localBackupService = inject(LocalBackupService)
 
 }

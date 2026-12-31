@@ -6,10 +6,10 @@
 /* eslint-disable @typescript-eslint/prefer-for-of */
 import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core'
 import { ActivatedRoute, RouterLink } from '@angular/router'
-import { BasketData } from '../../../../core/services/basket-data'
-import { ProductData } from '../../../../core/services/product-data'
-import { SnackBarHelper } from '../../../../core/services/snack-bar-helper'
-import { ProductTableEntry } from '../../../../core/models/product.model'
+import { BasketService } from '../../../../shared/services/basket.service'
+import { ProductService } from '../../../../shared/services/product.service'
+import { SnackBarHelperService } from '../../../../shared/services/snack-bar-helper.service'
+import { ProductTableEntry } from '../../../../shared/models/product.model'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { MatCardModule } from '@angular/material/card'
 import { MatTooltip } from '@angular/material/tooltip'
@@ -27,10 +27,10 @@ const IMAGE_BASE_PATH = 'assets/public/images/products/'
   styleUrl: './product-card.scss'
 })
 export class ProductCard {
-  private readonly basketService = inject(BasketData)
-  private readonly productService = inject(ProductData)
+  private readonly basketService = inject(BasketService)
+  private readonly productService = inject(ProductService)
   private readonly translateService = inject(TranslateService)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
   private readonly route = inject(ActivatedRoute)
 
   item = input.required<ProductTableEntry>()

@@ -3,17 +3,17 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { ServerStartedNotification } from './features/app-shell/components/server-started-notification/server-started-notification'
+import { ServerStartedNotification } from './core/components/server-started-notification/server-started-notification'
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { RouterTestingModule } from '@angular/router/testing'
 import { provideZoneChangeDetection } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { App } from './app'
-import { Navbar } from './features/app-shell/components/navbar/navbar'
-import { Sidenav } from './features/app-shell/components/sidenav/sidenav'
-import { Welcome } from './features/app-shell/components/welcome/welcome'
-import { ChallengeSolvedNotification } from './features/app-shell/components/challenge-solved-notification/challenge-solved-notification'
+import { Navbar } from './core/components/navbar/navbar'
+import { Sidenav } from './core/components/sidenav/sidenav'
+import { Welcome } from './core/components/welcome/welcome'
+import { ChallengeSolvedNotification } from './core/components/challenge-solved-notification/challenge-solved-notification'
 
 import { MatSelectModule } from '@angular/material/select'
 import { MatFormFieldModule } from '@angular/material/form-field'

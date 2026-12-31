@@ -1,6 +1,6 @@
 import { Component, ChangeDetectorRef, inject, OnInit, ChangeDetectionStrategy } from '@angular/core'
-import { Keys } from '../../core/services/keys'
-import { SnackBarHelper } from '../../core/services/snack-bar-helper'
+import { KeysService } from '../../shared/services/keys.service'
+import { SnackBarHelperService } from '../../shared/services/snack-bar-helper.service'
 import { TranslateService, TranslateModule } from '@ngx-translate/core'
 import {
   BeeFaucetABI,
@@ -42,8 +42,8 @@ const BeeFaucetAddress = '0x860e3616aD0E0dEDc23352891f3E10C4131EA5BC'
   imports: [MatCardModule, TranslateModule, MatButtonModule, MatFormFieldModule, MatLabel, MatInputModule, FormsModule, MatIconModule]
 })
 export class Faucet implements OnInit {
-  private readonly keysService = inject(Keys)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly keysService = inject(KeysService)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
   private readonly translateService = inject(TranslateService)
   private readonly changeDetectorRef = inject(ChangeDetectorRef)
 

@@ -4,7 +4,7 @@
  */
 
 import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core'
-import { type AlternateImage } from '../../../../core/models/product.model'
+import { type AlternateImage } from '../../../../shared/models/product.model'
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,

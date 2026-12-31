@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { User } from '../../../../core/services/user'
+import { UserService } from '../../../../shared/services/user.service'
 import { Component, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
 import { MAT_DIALOG_DATA, MatDialogContent, MatDialogActions, MatDialogClose } from '@angular/material/dialog'
 import { library } from '@fortawesome/fontawesome-svg-core'
@@ -25,7 +25,7 @@ library.add(faArrowCircleLeft)
 })
 export class UserDetails implements OnInit {
   dialogData = inject(MAT_DIALOG_DATA)
-  private readonly userService = inject(User)
+  private readonly userService = inject(UserService)
 
   public user: any
 

@@ -3,16 +3,16 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Configuration } from '../../core/services/configuration'
-import { User } from '../../core/services/user'
-import { RecycleData } from './recycle-data'
+import { ConfigurationService } from '../../shared/services/configuration.service'
+import { UserService } from '../../shared/services/user.service'
+import { RecycleService } from './services/recycle.service'
 import { Component, type OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core'
 import { UntypedFormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faPaperPlane } from '@fortawesome/free-solid-svg-icons'
 import { Address } from '../address/address'
 import { TranslateService, TranslateModule } from '@ngx-translate/core'
-import { SnackBarHelper } from '../../core/services/snack-bar-helper'
+import { SnackBarHelperService } from '../../shared/services/snack-bar-helper.service'
 import { MatButtonModule } from '@angular/material/button'
 import { MatCheckbox } from '@angular/material/checkbox'
 import { MatDatepickerInput, MatDatepickerToggle, MatDatepicker } from '@angular/material/datepicker'
@@ -32,11 +32,11 @@ library.add(faPaperPlane)
   imports: [MatCardModule, TranslateModule, MatFormFieldModule, MatLabel, MatInputModule, FormsModule, ReactiveFormsModule, MatError, Address, MatDatepickerInput, MatDatepickerToggle, MatSuffix, MatDatepicker, MatCheckbox, MatButtonModule, MatCardImage, MatCardContent]
 })
 export class Recycle implements OnInit {
-  private readonly recycleService = inject(RecycleData)
-  private readonly userService = inject(User)
-  private readonly configurationService = inject(Configuration)
+  private readonly recycleService = inject(RecycleService)
+  private readonly userService = inject(UserService)
+  private readonly configurationService = inject(ConfigurationService)
   private readonly translate = inject(TranslateService)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
 
   @ViewChild('addressComp', { static: true }) public addressComponent: Address
   public requestorControl: UntypedFormControl = new UntypedFormControl({ value: '', disabled: true }, [])

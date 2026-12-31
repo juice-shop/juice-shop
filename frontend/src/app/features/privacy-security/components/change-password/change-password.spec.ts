@@ -4,7 +4,7 @@
  */
 
 import { TranslateModule } from '@ngx-translate/core'
-import { User } from '../../../../core/services/user'
+import { UserService } from '../../../../shared/services/user.service'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
 import { ChangePassword } from './change-password'
@@ -38,7 +38,7 @@ describe('ChangePassword', () => {
 
     beforeEach(async () => {
         userService = {
-            changePassword: vi.fn().mockName("User.changePassword")
+            changePassword: vi.fn().mockName("UserService.changePassword")
         }
         userService.changePassword.mockReturnValue(of({}))
 
@@ -49,7 +49,7 @@ describe('ChangePassword', () => {
                 MatInputModule,
                 MatButtonModule,
                 ChangePassword],
-            providers: [{ provide: User, useValue: userService }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+            providers: [{ provide: UserService, useValue: userService }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
         })
             .compileComponents()
     })

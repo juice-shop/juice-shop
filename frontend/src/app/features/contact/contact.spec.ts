@@ -4,9 +4,9 @@
  */
 
 import { TranslateModule, TranslateService } from '@ngx-translate/core'
-import { Captcha } from './captcha'
+import { CaptchaService } from './services/captcha.service'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { User } from '../../core/services/user'
+import { UserService } from '../../shared/services/user.service'
 import { MatCardModule } from '@angular/material/card'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { type ComponentFixture, TestBed } from '@angular/core/testing'
@@ -15,7 +15,7 @@ import { EventEmitter } from '@angular/core'
 import { Contact } from './contact'
 import { MatInputModule } from '@angular/material/input'
 import { ReactiveFormsModule } from '@angular/forms'
-import { Feedback } from '../../core/services/feedback'
+import { FeedbackService } from '../../shared/services/feedback.service'
 import { MatSliderModule } from '@angular/material/slider'
 import { of, throwError } from 'rxjs'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
@@ -39,18 +39,18 @@ describe('Contact', () => {
         translateService.onFallbackLangChange = new EventEmitter()
         translateService.onDefaultLangChange = new EventEmitter()
         userService = {
-            whoAmI: vi.fn().mockName("User.whoAmI")
+            whoAmI: vi.fn().mockName("UserService.whoAmI")
         }
         userService.whoAmI.mockReturnValue(of({}))
         snackBar = {
             open: vi.fn().mockName("MatSnackBar.open")
         }
         feedbackService = {
-            save: vi.fn().mockName("Feedback.save")
+            save: vi.fn().mockName("FeedbackService.save")
         }
         feedbackService.save.mockReturnValue(of({}))
         captchaService = {
-            getCaptcha: vi.fn().mockName("Captcha.getCaptcha")
+            getCaptcha: vi.fn().mockName("CaptchaService.getCaptcha")
         }
         captchaService.getCaptcha.mockReturnValue(of({}))
 
@@ -64,10 +64,10 @@ describe('Contact', () => {
                 MatSnackBarModule,
                 Contact],
             providers: [
-                { provide: User, useValue: userService },
+                { provide: UserService, useValue: userService },
                 { provide: MatSnackBar, useValue: snackBar },
-                { provide: Feedback, useValue: feedbackService },
-                { provide: Captcha, useValue: captchaService },
+                { provide: FeedbackService, useValue: feedbackService },
+                { provide: CaptchaService, useValue: captchaService },
                 { provide: TranslateService, useValue: translateService },
                 provideHttpClient(withInterceptorsFromDi()),
                 provideHttpClientTesting()

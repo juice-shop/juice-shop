@@ -12,8 +12,8 @@ import { MatCardModule } from '@angular/material/card'
 import { MatIconModule } from '@angular/material/icon'
 import { MatTooltip } from '@angular/material/tooltip'
 
-import { type PasskeyCredential, Passkey } from '../../../../core/services/passkey'
-import { SnackBarHelper } from '../../../../core/services/snack-bar-helper'
+import { type PasskeyCredential, PasskeyService } from '../../../../shared/services/passkey.service'
+import { SnackBarHelperService } from '../../../../shared/services/snack-bar-helper.service'
 import { passkeyProviders } from './passkey-providers'
 
 @Component({
@@ -24,8 +24,8 @@ import { passkeyProviders } from './passkey-providers'
   imports: [MatCardModule, TranslateModule, MatButtonModule, MatIconModule, MatTooltip, DatePipe]
 })
 export class ManagePasskeys implements OnInit {
-  private readonly passkeyService = inject(Passkey)
-  private readonly snackBarHelperService = inject(SnackBarHelper)
+  private readonly passkeyService = inject(PasskeyService)
+  private readonly snackBarHelperService = inject(SnackBarHelperService)
 
   public readonly credentials = signal<PasskeyCredential[]>([])
   public readonly error = signal<string | undefined>(undefined)

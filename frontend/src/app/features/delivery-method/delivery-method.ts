@@ -4,12 +4,12 @@
  */
 
 import { Component, NgZone, type OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
-import { Delivery } from '../../core/services/delivery'
-import { AddressData } from '../../core/services/address-data'
+import { DeliveryService } from '../../shared/services/delivery.service'
+import { AddressService } from '../../shared/services/address.service'
 import { MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table'
 import { Router } from '@angular/router'
 import { Location, NgClass } from '@angular/common'
-import { type DeliveryMethod as DeliveryMethodModel } from '../../core/models/delivery-method.model'
+import { type DeliveryMethod as DeliveryMethodModel } from '../../shared/models/delivery-method.model'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faRocket, faShippingFast, faTruck } from '@fortawesome/free-solid-svg-icons'
 import { SelectionModel } from '@angular/cdk/collections'
@@ -33,8 +33,8 @@ library.add(faRocket, faShippingFast, faTruck)
 })
 export class DeliveryMethod implements OnInit {
   private readonly location = inject(Location)
-  private readonly deliverySerivce = inject(Delivery)
-  private readonly addressService = inject(AddressData)
+  private readonly deliverySerivce = inject(DeliveryService)
+  private readonly addressService = inject(AddressService)
   private readonly router = inject(Router)
   private readonly ngZone = inject(NgZone)
 
