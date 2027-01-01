@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+ * Copyright (c) 2014-2027 Bjoern Kimminich & the OWASP Juice Shop contributors.
  * SPDX-License-Identifier: MIT
  */
 
@@ -273,7 +273,7 @@ describe('AddressCreateComponent', () => {
         saveResult.complete()
         await fixture.whenStable()
     })
-    
+
     it('should update the address model from the native form controls', async () => {
         const nativeElement = fixture.nativeElement as HTMLElement
         const inputs = nativeElement.querySelectorAll('input')
